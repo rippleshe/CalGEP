@@ -996,9 +996,137 @@ def run_factorial_2x2_leakage_vs_stateshift(out_dir: Path) -> None:
     print(f"[exp4_2x2] Saved {len(df_f)} rows in {time.perf_counter() - t0:.1f}s", flush=True)
 
 
+# =============================================================================
+# Experiment 5: Stage-2 vs Stage-3 Orthogonal Background-Residual Coexistence
+# =============================================================================
+
+def run_stage3_background_coexistence_audit(out_dir: Path) -> None:
+    """5-seed Kang PBMC audit testing Stage-2 centering vs Stage-3 uncentered X under persistent orthogonal background b."""
+    t0 = time.perf_counter()
+    X_k, _, obs_k = load_h5ad_filtered(DATA_RAW_DIR / "kang_pbmc.h5ad", min_frac=0.0, sparse_csr=True, return_linear=False)
+    cond = obs_k["condition"].astype(str).values
+    ctrl_idx, stim_idx = np.where(cond == "control")[0], np.where(cond == "stimulated")[0]
+    rows: list[dict] = []
+
+    for seed in range(5):
+        rng = np.random.default_rng(9500 + seed * 31)
+        perm_c = rng.permutation(ctrl_idx)
+        perm_s = rng.permutation(stim_idx)
+        tpl_c, ref_idx, base_idx = perm_c[:500], perm_c[500:3500], perm_c[3500:5000]
+        tpl_s = perm_s[:500]
+
+        gm = ref_gene_mask(X_k[ref_idx], min_frac=0.01)
+        X_ref = slice_genes(X_k[ref_idx], gm, to_dense_f64=True)
+        X_clean = slice_genes(X_k[base_idx], gm, to_dense_f64=True)
+        delta_ifn = np.asarray(
+            slice_genes(X_k[tpl_s], gm).mean(axis=0) - slice_genes(X_k[tpl_c], gm).mean(axis=0),
+            dtype=np.float64,
+        ).ravel()
+        delta_pos = np.maximum(delta_ifn, 0.0)
+        delta_pos_norm = float(np.linalg.norm(delta_pos))
+
+        C_rr, H_ref, R_rr = build_reference_atlas(X_ref, k_ref=10, seed=seed)
+        mu_real = R_rr.mean(axis=0)
+        mu_real_norm = float(np.linalg.norm(mu_real))
+        C_base = fit_nnls_batch(X_clean, H_ref)
+
+        # Persistent non-negative background b supported on genes with minimal H_ref load & disjoint from top IFN genes
+        gene_load = np.linalg.norm(H_ref, axis=0)
+        top_ifn_mask = np.zeros(H_ref.shape[1], dtype=bool)
+        top_ifn_mask[np.argsort(np.abs(delta_ifn))[-200:]] = True
+        cand_genes = np.where(~top_ifn_mask)[0]
+        bg_genes = cand_genes[np.argsort(gene_load[cand_genes])[:100]]
+        b_unit = np.zeros(H_ref.shape[1], dtype=np.float64)
+        b_unit[bg_genes] = rng.uniform(0.5, 1.5, size=len(bg_genes))
+        b_unit /= float(np.linalg.norm(b_unit))
+
+        # Verify near-orthogonality of b_unit to row(H_ref)
+        G_inv = np.linalg.inv(H_ref @ H_ref.T)
+        proj_b = H_ref.T @ (G_inv @ (H_ref @ b_unit))
+        bg_orth_leak = float(np.linalg.norm(proj_b))
+
+        n_q = len(X_clean)
+        w_ifn_all = rng.uniform(0.6, 1.4, size=n_q)
+        act50 = np.zeros(n_q, dtype=bool)
+        act50[: n_q // 2] = True
+        act100 = np.ones(n_q, dtype=bool)
+
+        for bg_mult in (0.0, 1.0, 2.0, 4.0):
+            b_vec = (bg_mult * mu_real_norm) * b_unit
+            X_ref_bg = X_ref + b_vec[None, :]
+            C_rr_bg = fit_nnls_batch(X_ref_bg, H_ref)
+            sk_bg = build_reference_sketch(X_ref_bg, H_ref, C_ref=C_rr_bg, seed=seed)
+
+            X_base_bg = X_clean + b_vec[None, :]
+            C_true_bg = fit_nnls_batch(X_base_bg, H_ref)
+            novel50 = np.zeros_like(X_clean)
+            novel50[act50] = w_ifn_all[act50, None] * delta_ifn[None, :]
+            novel100 = w_ifn_all[:, None] * delta_ifn[None, :]
+
+            regimes = [
+                ("Null_0pct", 0.0, X_base_bg.copy(), None),
+                ("Mixed_50pct", 0.5, np.maximum(X_base_bg + novel50, 0.0), act50),
+                ("Pure_100pct", 1.0, np.maximum(X_base_bg + novel100, 0.0), act100),
+            ]
+            for reg_name, prev, Xq, act_mask in regimes:
+                C0 = fit_nnls_batch(Xq, H_ref)
+                res = fit_calgep(Xq, H_ref, ref_sketch=sk_bg, ortho_beta=1.0, seed=seed)
+                k_hat = int(res["k_new"])
+                s1_tau = float(res["singular_values"][0] / max(res["null_threshold"], 1e-12))
+
+                if act_mask is not None:
+                    err_nnls = float(np.mean(np.linalg.norm(C0[act_mask] - C_true_bg[act_mask], axis=1)))
+                    err_cg = float(np.mean(np.linalg.norm(res["C_ref"][act_mask] - C_true_bg[act_mask], axis=1)))
+                    c_red_pct = 100.0 * (err_nnls - err_cg) / max(err_nnls, 1e-12)
+                    pr_auc = (
+                        float(average_precision_score(act_mask.astype(int), res["novelty_score"]))
+                        if (0.0 < prev < 1.0 and k_hat > 0)
+                        else (float(act_mask.mean()) if (0.0 < prev < 1.0) else float("nan"))
+                    )
+                    if k_hat > 0:
+                        u_bar = res["C_new"].mean(axis=0)
+                        w_agg = u_bar @ res["H_new"]
+                        w_agg_nrm = max(float(np.linalg.norm(w_agg)), 1e-12)
+                        w_pm_agg = u_bar @ res["H_signed"]
+                        w_pm_nrm = max(float(np.linalg.norm(w_pm_agg)), 1e-12)
+                        w_bg_cos_agg = float(abs(np.dot(w_agg, b_unit)) / w_agg_nrm)
+                        w_bg_cos_max = float(np.max(np.abs(res["H_new"] @ b_unit)))
+                        w_pm_bg_cos = float(abs(np.dot(w_pm_agg, b_unit)) / w_pm_nrm)
+                        w_novel_cos = float(np.dot(w_agg, delta_pos) / (w_agg_nrm * max(delta_pos_norm, 1e-12)))
+                        w_pm_de_r = corr_signed(w_pm_agg, delta_ifn)
+                    else:
+                        w_bg_cos_agg = w_bg_cos_max = w_pm_bg_cos = w_novel_cos = w_pm_de_r = 0.0
+                else:
+                    c_red_pct = pr_auc = w_bg_cos_agg = w_bg_cos_max = w_pm_bg_cos = w_novel_cos = w_pm_de_r = float("nan")
+
+                rows.append({
+                    "seed": seed,
+                    "bg_mult_mu": float(bg_mult),
+                    "mu_real_norm": mu_real_norm,
+                    "bg_norm": float(bg_mult * mu_real_norm),
+                    "bg_orth_leak": bg_orth_leak,
+                    "regime": reg_name,
+                    "prevalence": prev,
+                    "k_hat": k_hat,
+                    "detected": int(k_hat > 0),
+                    "s1_over_tau": s1_tau,
+                    "c_l2_red_pct": c_red_pct,
+                    "pr_auc": pr_auc,
+                    "w_bg_cos_agg": w_bg_cos_agg,
+                    "w_bg_cos_max": w_bg_cos_max,
+                    "w_pm_bg_cos": w_pm_bg_cos,
+                    "w_novel_cos": w_novel_cos,
+                    "w_pm_de_r": w_pm_de_r,
+                })
+
+    df_bg = pd.DataFrame(rows)
+    df_bg.to_csv(res_path("stage3_background_coexistence.csv", base_dir=out_dir, mkdir=True), index=False)
+    print(f"[exp5_bg] Saved {len(df_bg)} Stage-2/3 background coexistence rows in {time.perf_counter() - t0:.1f}s", flush=True)
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Donor-isolated gate/mean audit, shrinkage control, M1 stability & 2x2 factorial.")
-    parser.add_argument("--suite", choices=["all", "exp1", "exp2", "m1", "factorial2x2"], default="all")
+    parser = argparse.ArgumentParser(description="Donor-isolated gate/mean audit, shrinkage control, M1 stability, 2x2 factorial & Stage-3 background audit.")
+    parser.add_argument("--suite", choices=["all", "exp1", "exp2", "m1", "factorial2x2", "bg_stage3"], default="all")
     parser.add_argument("--out-dir", type=Path, default=RESULTS_DIR)
     args = parser.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -1011,6 +1139,8 @@ def main() -> None:
         run_m1_invariance_and_stability_audit(args.out_dir)
     if args.suite in ("all", "factorial2x2"):
         run_factorial_2x2_leakage_vs_stateshift(args.out_dir)
+    if args.suite in ("all", "bg_stage3"):
+        run_stage3_background_coexistence_audit(args.out_dir)
 
 
 if __name__ == "__main__":

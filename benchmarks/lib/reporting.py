@@ -183,6 +183,23 @@ def sync_latex_macros_and_manifest(
         f2_coex_cg_sr = float(_f2_sub("Coexisting_Shift_Leakage", "CalGEP_Beta1")["shift_corr_r"].mean())
         f2_coex_nnls_sr = float(_f2_sub("Coexisting_Shift_Leakage", "Closed_NNLS")["shift_corr_r"].mean())
 
+    bg_null_fp, bg_null_tot = 0, 20
+    bg_w_cos_1x, bg_w_cos_4x, bg_wpm_cos_4x = 0.040, 0.168, 0.002
+    bg_c_red_0x, bg_c_red_4x, bg_wpm_r_4x = 50.6, 50.7, 0.945
+    p_bg = res_path("stage3_background_coexistence.csv", base_dir=res_dir)
+    if p_bg.exists():
+        dbg = pd.read_csv(p_bg)
+        dbg_n = dbg[dbg["regime"] == "Null_0pct"]
+        bg_null_fp = int(dbg_n["detected"].sum())
+        bg_null_tot = int(len(dbg_n))
+        dbg_m = dbg[dbg["regime"] == "Mixed_50pct"]
+        bg_w_cos_1x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 1.0)]["w_bg_cos_agg"].mean())
+        bg_w_cos_4x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 4.0)]["w_bg_cos_agg"].mean())
+        bg_wpm_cos_4x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 4.0)]["w_pm_bg_cos"].mean())
+        bg_c_red_0x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 0.0)]["c_l2_red_pct"].mean())
+        bg_c_red_4x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 4.0)]["c_l2_red_pct"].mean())
+        bg_wpm_r_4x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 4.0)]["w_pm_de_r"].mean())
+
     pap_loro_hits, pap_loro_folds, pap_group_p = 3, 3, 1.0 / 65780.0
     pap_loro_frozen_folds, pap_loro_frozen_hits = 2, 14
     p_loro = res_path("papalexi_loro_26target_ranking.csv", base_dir=res_dir)
@@ -515,6 +532,13 @@ def sync_latex_macros_and_manifest(
         "FactCoexBetaZeroRetPct": f"{f2_coex_b0_ret:.1f}\\%",
         "FactCoexCalgepShiftR": f"{f2_coex_cg_sr:.3f}",
         "FactCoexNnlsShiftR": f"{f2_coex_nnls_sr:.3f}",
+        "BgNullFPFrac": f"{bg_null_fp}/{bg_null_tot}",
+        "BgWCosOneX": f"{bg_w_cos_1x:.3f}",
+        "BgWCosFourX": f"{bg_w_cos_4x:.3f}",
+        "BgWpmCosFourX": f"{bg_wpm_cos_4x:.3f}",
+        "BgCRedZeroX": f"{bg_c_red_0x:.1f}\\%",
+        "BgCRedFourX": f"{bg_c_red_4x:.1f}\\%",
+        "BgWpmRFourX": f"{bg_wpm_r_4x:.3f}",
     }
     macro_path = export_latex_macros(macros, out_path=tex_dir / "metrics_macros.tex")
 
@@ -678,6 +702,24 @@ def generate_summary_tables_md(results_dir: str | Path | None = None) -> Path:
                 f"| {reg_n} | {m_n} | {int(g['detected'].sum())}/{len(g)} | "
                 f"{g['truth_l2_err_act'].mean():.3f} ({g['l2_red_vs_nnls_pct'].mean():+.1f}%) | {sr_s} | {sc_s} | {ns_s} |"
             )
+
+    p_bg = res_path("stage3_background_coexistence.csv", base_dir=res_dir)
+    if p_bg.exists():
+        dbg = pd.read_csv(p_bg)
+        lines += [
+            "",
+            "## 六、Stage 2 vs Stage 3 持续正交背景残差共存诊断（Kang PBMC，5 种子）",
+            "",
+            "| 情景 | 背景倍频 ($\\|\\mu_{\\mathrm{real}}\\|_2$) | 门控检出 | $C^*$ 修复% | PR-AUC | $|\\cos(W, b)|$ | $|\\cos(W_\\pm, b)|$ | $r(W_\\pm, \\Delta_{\\mathrm{DE}})$ |",
+            "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        ]
+        for (reg_n, bm), g in dbg.groupby(["regime", "bg_mult_mu"], sort=True):
+            cr_s = f"{g['c_l2_red_pct'].mean():.1f}%" if g["c_l2_red_pct"].notna().any() else "---"
+            pr_s = f"{g['pr_auc'].mean():.3f}" if g["pr_auc"].notna().any() else "---"
+            wb_s = f"{g['w_bg_cos_agg'].mean():.3f}" if g["w_bg_cos_agg"].notna().any() else "---"
+            wpm_s = f"{g['w_pm_bg_cos'].mean():.3f}" if g["w_pm_bg_cos"].notna().any() else "---"
+            wr_s = f"{g['w_pm_de_r'].mean():.3f}" if g["w_pm_de_r"].notna().any() else "---"
+            lines.append(f"| {reg_n} | {bm:.0f}x | {int(g['detected'].sum())}/{len(g)} | {cr_s} | {pr_s} | {wb_s} | {wpm_s} | {wr_s} |")
 
     out_md = res_dir / "SUMMARY_TABLES.md"
     out_md.write_text("\n".join(lines) + "\n", encoding="utf-8")

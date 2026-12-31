@@ -1011,6 +1011,44 @@ def test_cone_boundary_counterexample_distinct_from_theorem1_4():
     print("[PASS] 2-row cone-boundary counterexample (P^perp x = 0, noiseless r_0 = (-1/2, 1/2)) distinct from Theorem 1(4)")
 
 
+def test_stage2_vs_stage3_orthogonal_background_mechanism():
+    """Verify 3-gene orthogonal background mechanism: h=(1,0,0), x=(c, b, a).
+
+    Stage 2 subtracts persistent orthogonal background b via R = X - C_0 H - 1 mu^T so null (a=0) stays silent;
+    when a > 0 triggers Stage 3 on uncentered X, non-negative W absorbs b whereas C stays exact and Stage-1 centered W_pm cancels b.
+    """
+    rng = np.random.default_rng(123)
+    n_ref, n_q = 60, 60
+    H = np.array([[1.0, 0.0, 0.0]], dtype=np.float64)
+    c_ref = rng.uniform(2.0, 4.0, size=(n_ref, 1))
+    b_val = 1.5
+    e_ref = rng.normal(0.0, 0.02, size=(n_ref, 3))
+    X_ref = np.maximum(c_ref @ H + np.array([[0.0, b_val, 0.0]]) + e_ref, 0.0)
+    sk = build_reference_sketch(X_ref, H, seed=0)
+
+    # 1. Null query with same persistent orthogonal background b (a = 0): Stage 2 stays silent
+    c_q = rng.uniform(2.0, 4.0, size=(n_q, 1))
+    X_null = np.maximum(c_q @ H + np.array([[0.0, b_val, 0.0]]) + rng.normal(0.0, 0.02, size=(n_q, 3)), 0.0)
+    res_null = fit_calgep(X_null, H, ref_sketch=sk, seed=0)
+    assert res_null["k_new"] == 0, f"Expected k_new=0 under matched orthogonal background, got {res_null['k_new']}"
+
+    # 2. Pure 100% novel query (a = 2.0 on gene 3) coexisting with persistent orthogonal background b = 1.5 on gene 2
+    X_pert = c_q @ H + np.array([[0.0, b_val, 2.0]])
+    res_p = fit_calgep(X_pert, H, ref_sketch=sk, ortho_beta=1.0, seed=0)
+    assert res_p["k_new"] == 1
+    # Stage-3 reference coordinate C remains exact (unaffected by orthogonal b)
+    assert np.allclose(res_p["C_ref"], c_q, atol=1e-6), "Orthogonal background distorted C_ref"
+    # Stage-3 uncentered W absorbs both b and a on genes (2, 3), with W_0 = 0
+    w_est = res_p["H_new"][0]
+    w_expected = np.array([0.0, b_val, 2.0]) / np.hypot(b_val, 2.0)
+    assert float(np.dot(w_est, w_expected)) > 0.999, f"Expected Stage-3 W aligned to (0,b,a), got {w_est}"
+    # Post-hoc signed readout W_pm regressed on Stage-1 centered R cancels b and isolates gene 3 (0, 0, a)
+    w_pm = res_p["H_signed"][0]
+    assert abs(w_pm[1]) < 0.05 * abs(w_pm[2]), f"Expected W_pm to cancel background b, got {w_pm}"
+    assert w_pm[2] > 0.5, f"Expected strong positive novel gene 3 in W_pm, got {w_pm}"
+    print("[PASS] 3-gene Stage-2/3 orthogonal background mechanism: null k=0, exact C, W absorbs (0,b,a), W_pm cancels b")
+
+
 def test_deliverables_and_structure():
     required = []
     for stem in EXPECTED_FIGURES:
@@ -1042,6 +1080,7 @@ def test_deliverables_and_structure():
         "results/theory/real_leakage_donor_stats.csv",
         "results/theory/spikein_ground_truth_recovery.csv",
         "results/theory/factorial_2x2_leakage_vs_stateshift.csv",
+        "results/theory/stage3_background_coexistence.csv",
         "results/theory/overlap_boundary_sweep.csv",
         "results/benchmarks/harmony_distortion_contrast.csv",
         "results/benchmarks/ablations_five_mechanisms.csv",
@@ -1224,6 +1263,7 @@ def run_unit_suite():
     test_m5_true_signed_r_orientation()
     test_v2_first_principles_upgrades()
     test_cone_boundary_counterexample_distinct_from_theorem1_4()
+    test_stage2_vs_stage3_orthogonal_background_mechanism()
 
 
 def main():

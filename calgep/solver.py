@@ -187,7 +187,7 @@ def _run_anchored_cone_hals(
                     CR_H[m] *= nrm
                     CX[m] *= nrm
                 else:
-                    # Execute exact zero-projection step cleanly to preserve strict monotonic descent
+                    # Finite-precision degeneracy guard (||w_m^+||_2 <= 1e-12): zero tiny component to avoid division-by-zero overflow
                     H_new[m] = 0.0
                     C_new[:, m] = 0.0
                     CC_nn[:, m] = 0.0

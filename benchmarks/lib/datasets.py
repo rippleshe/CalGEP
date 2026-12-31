@@ -76,6 +76,7 @@ RESULT_CATEGORIES: dict[str, str] = {
     "lodo_repair_vs_shrinkage.csv": "theory",
     "spikein_repair_vs_shrinkage.csv": "theory",
     "factorial_2x2_leakage_vs_stateshift.csv": "theory",
+    "stage3_background_coexistence.csv": "theory",
     "m1_invariance_and_init_stability.csv": "theory",
     # Biology & clinical validation
     "biology_enrichment.csv": "biology",
