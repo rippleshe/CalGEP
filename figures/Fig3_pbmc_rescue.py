@@ -210,8 +210,8 @@ def main() -> None:
     style_colorbar(cb, "Loading $W$", ticks=[0.0, 0.15, 0.30])
     panel_tag(ax_j, "j", dx=-0.38, dy=1.13)
 
-    fig.savefig(OUT / "Fig2_pbmc_rescue.pdf")
-    sync_manuscript_copy(fig, OUT / "Fig2_pbmc_rescue.pdf", "Fig2")
+    fig.savefig(OUT / "Fig3_pbmc_rescue.pdf")
+    sync_manuscript_copy(fig, OUT / "Fig3_pbmc_rescue.pdf", "Fig3")
     plt.close(fig)
 
 

@@ -47,10 +47,11 @@ from benchmarks.lib import (
 )
 
 EXPECTED_FIGURES = [
-    "Fig1_null_umaps",
-    "Fig2_pbmc_rescue",
-    "Fig3_crosstissue_discovery",
-    "Fig4_crispr_validation",
+    "Fig1_architecture",
+    "Fig2_null_umaps",
+    "Fig3_pbmc_rescue",
+    "Fig4_crosstissue_discovery",
+    "Fig5_crispr_validation",
     "FigS1_pbmc_lineages_umap",
 ]
 
@@ -1122,12 +1123,13 @@ def test_deliverables_and_structure():
         "reproduce.py",
         "tests/quickstart_anndata.py",
         "figures/build_all_figures.py",
+        "figures/Fig1_architecture.drawio",
     ])
     missing = [p for p in required if not ((REPO_ROOT / p).exists() and (REPO_ROOT / p).stat().st_size > 0)]
     assert not missing, f"Missing or empty deliverables: {missing}"
     stale_exp = sorted(p.name for p in (REPO_ROOT / "results").glob("exp*.csv"))
     assert not stale_exp, f"Orphan legacy exp*.csv files remain in results/: {stale_exp}"
-    assert len(EXPECTED_FIGURES) == 5
+    assert len(EXPECTED_FIGURES) == 6
     print(f"[PASS] All {len(required)} deliverables verified non-empty (0 orphan exp*.csv, {len(EXPECTED_FIGURES)} figures)")
 
 

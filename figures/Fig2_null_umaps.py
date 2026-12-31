@@ -91,8 +91,8 @@ def main() -> None:
     fig.text(0.022, 0.260, "Kang PBMC\n(internal null)", rotation=90, ha="center", va="center",
              fontsize=9.0, fontweight="bold", color=INK)
 
-    fig.savefig(OUT / "Fig1_null_umaps.pdf")
-    sync_manuscript_copy(fig, OUT / "Fig1_null_umaps.pdf", "Fig1")
+    fig.savefig(OUT / "Fig2_null_umaps.pdf")
+    sync_manuscript_copy(fig, OUT / "Fig2_null_umaps.pdf", "Fig2")
     plt.close(fig)
 
 

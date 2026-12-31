@@ -80,7 +80,7 @@ Shuo She\,\orcidlink{0009-0003-9446-9618}\\[4pt]
 \midrule
 \hyperref[sec:noteS1]{\textbf{Supplementary Note S1}} & Complete step-by-step mathematical proofs of Theorems~1--3 and explicit $K = 2$ counterexample \\
 \hyperref[sec:noteS2]{\textbf{Supplementary Note S2}} & Algorithmic specification: thin-QR/SVD NNLS, $\sqrt{N_0}$-truncated $k$-NN weights, BBP shrinkage, unbalanced split-subspace ANOVA donor blocks, mixing-invariant score, cone HALS, and complexity \\
-\hyperref[sec:figs]{\textbf{Supplementary Fig.\ S1}} & Four-method Kang PBMC seven-lineage UMAP embeddings (complementing Main Fig.~2a--d) \\
+\hyperref[sec:figs]{\textbf{Supplementary Fig.\ S1}} & Four-method Kang PBMC seven-lineage UMAP embeddings (complementing Main Fig.~3a--d) \\
 \hyperref[sec:part1]{\textbf{Supplementary Tables S1--S4}} & 400-null audit \& $N$/$K$ sensitivity (S1), 19 covariate shifts, matching \& doublet/ambient QC stress (S2), 12-donor LODO, same-$R_Y$ 3-gate \& donor power (S3), and prevalence floors \& multi-program rank recovery (S4) \\
 \hyperref[sec:part2]{\textbf{Supplementary Tables S5--S8}} & 162 spike-ins, 8-fold LODO shrinkage control \& $2\times 2$ leakage-vs-shift factorial (S5), paired ablation stats, $7\times 7$ confusion \& $\beta$ stability (S6), per-task core-6 benchmark \& Harmony erasure (S7), and cross-paradigm positioning (S8) \\
 \hyperref[sec:part3]{\textbf{Supplementary Tables S9--S11}} & Theorem~1--3 numerical verification \& dictionary robustness (S9), Kang $L=2$ restart stability, Papalexi 3-fold frozen/held-out LORO \& replicate-null audit (S10), and 5-repeat inline-timed CPU scaling \& Track~1 runtimes (S11) \\
@@ -317,7 +317,7 @@ and sweep columns $k = 1,\dots,K + \hat{L}$ of $F = [C, U]$ (guarding $\Omega_{k
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{FigS1.pdf}
-\caption{Four-method Kang PBMC embeddings ($N = 3{,}000$ cells, mixed unstimulated control and IFN-$\beta$) colored by all seven ground-truth PBMC lineages across (\textbf{a}) CalGEP, (\textbf{b}) Closed-NNLS, (\textbf{c}) Harmony, and (\textbf{d}) custom iNMF-MU, complementing the experimental-condition view in Main Fig.~2a--d.}
+\caption{Four-method Kang PBMC embeddings ($N = 3{,}000$ cells, mixed unstimulated control and IFN-$\beta$) colored by all seven ground-truth PBMC lineages across (\textbf{a}) CalGEP, (\textbf{b}) Closed-NNLS, (\textbf{c}) Harmony, and (\textbf{d}) custom iNMF-MU, complementing the experimental-condition view in Main Fig.~3a--d.}
 \label{fig:S1}
 \end{figure}
 
@@ -327,7 +327,7 @@ and sweep columns $k = 1,\dots,K + \hat{L}$ of $F = [C, U]$ (guarding $\Omega_{k
 
 \begin{table}[!htbp]
 \centering
-\caption{400 cell-disjoint reference-null calibration blocks across all four human cohorts with split-level counts (Panel~A; zero cell overlap between queries within any split; Main Fig.~1), alongside query-size $N$ and atlas-rank $K$ sensitivity (Panel~B). Because repeated reference splits reuse the underlying cohort pool (and Zheng-68k derives from a single healthy donor across eight 10x channels), exact block and split counts are reported rather than i.i.d.\ pooled binomial intervals; ScreeNOT targets single-matrix MSE denoising rather than external reference-null testing.}
+\caption{400 cell-disjoint reference-null calibration blocks across all four human cohorts with split-level counts (Panel~A; zero cell overlap between queries within any split; Main Fig.~2), alongside query-size $N$ and atlas-rank $K$ sensitivity (Panel~B). Because repeated reference splits reuse the underlying cohort pool (and Zheng-68k derives from a single healthy donor across eight 10x channels), exact block and split counts are reported rather than i.i.d.\ pooled binomial intervals; ScreeNOT targets single-matrix MSE denoising rather than external reference-null testing.}
 \label{tab:S1}
 \scriptsize
 \setlength{\tabcolsep}{2.4pt}
@@ -499,7 +499,7 @@ Gavish--Donoho / MP & Kang / Baron (50) & 10/10 (100\%) & 0.0 / 0.0\% & 0.0 / 0.
 
 \begin{table}[!htbp]
 \centering
-\caption{Coordinate repair across 27 paired ground-truth Kang spike-in conditions evaluated over six methods (162 solver fits; Panel~A), eight-fold Kang LODO real-cohort drift vs.\ training-fitted shrinkage controls (Panel~B; Mixed 50\% mean across 8 held-out donors; Main Fig.~2i), and five-seed $2\times 2$ semi-synthetic factorial separation of shared-gene leakage vs.\ prescribed reference-state shifts $\Delta C^* \ge 0$ (Panel~C). Centroid shrinkage pulls closed-set coordinates toward the unstimulated reference centroid using the mean drift factor fitted strictly on training data; scalar shrinkage matches training-fitted $\ell_1$ reduction. On real paired donors (8/8 improved, $P = \KangDonorWilcoxonP$), CalGEP reduces centroid drift relative to unstimulated controls by \KangDonorMixHealPct\ (Mix50) and \KangDonorPureHealPct\ (Pure100); across all seven lineages (7/7, $P = \KangCtWilcoxonP$), drift falls by \KangMixHealPct--\KangPureHealPct.}
+\caption{Coordinate repair across 27 paired ground-truth Kang spike-in conditions evaluated over six methods (162 solver fits; Panel~A), eight-fold Kang LODO real-cohort drift vs.\ training-fitted shrinkage controls (Panel~B; Mixed 50\% mean across 8 held-out donors; Main Fig.~3i), and five-seed $2\times 2$ semi-synthetic factorial separation of shared-gene leakage vs.\ prescribed reference-state shifts $\Delta C^* \ge 0$ (Panel~C). Centroid shrinkage pulls closed-set coordinates toward the unstimulated reference centroid using the mean drift factor fitted strictly on training data; scalar shrinkage matches training-fitted $\ell_1$ reduction. On real paired donors (8/8 improved, $P = \KangDonorWilcoxonP$), CalGEP reduces centroid drift relative to unstimulated controls by \KangDonorMixHealPct\ (Mix50) and \KangDonorPureHealPct\ (Pure100); across all seven lineages (7/7, $P = \KangCtWilcoxonP$), drift falls by \KangMixHealPct--\KangPureHealPct.}
 \label{tab:S5}
 \scriptsize
 \setlength{\tabcolsep}{2.2pt}
@@ -632,7 +632,7 @@ Papalexi KO (0/5/50/100\%) & \textbf{0/3} & 0/0$^\dagger$/1/1 & 0.050 ($+.00$) /
 \vspace{5pt}
 \begin{tabularx}{\textwidth}{@{}Lcccccc@{}}
 \toprule
-\multicolumn{7}{@{}l}{\textbf{Panel B: Five-Fold Stratified CV Contrast of \texttt{harmonypy} vs.\ PCA and CalGEP on Kang PBMC (Main Fig.~2c)}} \\
+\multicolumn{7}{@{}l}{\textbf{Panel B: Five-Fold Stratified CV Contrast of \texttt{harmonypy} vs.\ PCA and CalGEP on Kang PBMC (Main Fig.~3c)}} \\
 \textbf{Kang PBMC Scenario} & \textbf{PCA Shift $L_2$} & \textbf{Harmony $L_2$} & \textbf{Shift Erasure} & \textbf{PCA $\to$ Harmony PR} & \textbf{PCA $\to$ Harmony Sil.} & \textbf{CalGEP PR ($\hat{L}$)} \\
 \midrule
 Null Matched (0\%) & 0.166 & 0.052 & --- & --- & --- & \textbf{0.0 FP ($\hat{L}=0$)} \\
@@ -869,7 +869,7 @@ Closed-NNLS & $\log(1+\mathrm{CP10K})$ & Frozen $K$ ($L=0$) & None & Exact thin-
 2Step-ResNMF & $\log(1+\mathrm{CP10K})$ & Known $L$ / CalGEP gate & None & Frozen $C_0$, NMF on $[R]_+$ (120 iter) & 3 seeds; Main T2, S5 \\
 Residual-SVD & $\log(1+\mathrm{CP10K})$ & Known $L$ / Gate / ScreeNOT & None & Frozen $C_0$, truncated SVD on $R$ & 3 seeds; Main T2, S8A \\
 Joint-MU-NMF & $\log(1+\mathrm{CP10K})$ & Known $L$ / CalGEP gate & None & NNDSVD-init.\ multiplicative updates (120 iter), frozen $H$ & 3 seeds; Main T2, S5 \\
-iNMF-MU (custom) & $\log(1+\mathrm{CP10K})$ & $K + L$ (shared+spec.) & Dataset split & Custom Python MU solver ($\lambda_{\mathrm{inmf}} = 5.0$, 80 iter; not official R/C++ LIGER) & 3 seeds; Main T2, Fig.~1--2 \\
+iNMF-MU (custom) & $\log(1+\mathrm{CP10K})$ & $K + L$ (shared+spec.) & Dataset split & Custom Python MU solver ($\lambda_{\mathrm{inmf}} = 5.0$, 80 iter; not official R/C++ LIGER) & 3 seeds; Main T2, Fig.~2--3 \\
 Harmony / Symphony & $\log(1+\mathrm{CP10K})$ & 20 PCs & Batch / ref-query & \texttt{harmonypy} / \texttt{symphonypy} ridge PCA & 2--3 seeds; S7B, S8A--B \\
 LDVAE / scArches & Raw integer UMI & $K+L$ / 10 latent & Ref vs.\ query batch & \texttt{scvi-tools}; 120/80 ep., GPU (Baron) & 3 seeds; S8B \\
 starCAT / cNMF & Linear TPM (native) & Frozen $K$ / auto $K^*$ & None & Official \texttt{starcat} \& \texttt{cnmf==1.7.1} defaults & Seed 42; S8C \\

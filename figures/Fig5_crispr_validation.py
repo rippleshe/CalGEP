@@ -183,8 +183,8 @@ def main() -> None:
     ax_sz.set_xlim(0, 1)
     ax_sz.set_ylim(0, 1)
 
-    fig.savefig(OUT / "Fig4_crispr_validation.pdf")
-    sync_manuscript_copy(fig, OUT / "Fig4_crispr_validation.pdf", "Fig4")
+    fig.savefig(OUT / "Fig5_crispr_validation.pdf")
+    sync_manuscript_copy(fig, OUT / "Fig5_crispr_validation.pdf", "Fig5")
     plt.close(fig)
 
 

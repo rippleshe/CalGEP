@@ -199,8 +199,8 @@ def main() -> None:
     ax_sz.set_xlim(0, 1)
     ax_sz.set_ylim(-0.14, 1.04)
 
-    fig.savefig(OUT / "Fig3_crosstissue_discovery.pdf")
-    sync_manuscript_copy(fig, OUT / "Fig3_crosstissue_discovery.pdf", "Fig3")
+    fig.savefig(OUT / "Fig4_crosstissue_discovery.pdf")
+    sync_manuscript_copy(fig, OUT / "Fig4_crosstissue_discovery.pdf", "Fig4")
     plt.close(fig)
 
 

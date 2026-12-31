@@ -60,7 +60,7 @@ Methods that expand or adapt latent factors encounter complementary barriers. Ma
 
 Two theoretical gaps explain why open-set mapping under a frozen dictionary remains difficult. First, deciding \emph{whether} query residuals warrant opening $H$ cannot rely on single-matrix spectral rules---Marchenko--Pastur \citep{marchenko1967distribution}, Gavish--Donoho \citep{gavish2014optimal}, Horn's parallel analysis \citep{horn1965rationale}, or correlated-noise ScreeNOT \citep{donoho2023screenot}---because those methods optimize single-matrix denoising without an external reference null, whereas unperturbed scRNA-seq residuals retain structured biological covariance and inter-donor variation. Second, classical NMF identifiability theory studies joint estimation of the entire dictionary under separability or sufficiently scattered conditions \citep{donoho2004does,huang2014nonnegative,fu2019nonnegative,gillis2020nonnegative,gillis2023partial}, leaving open when a frozen block $H$ can be expanded without either freezing leaked coordinates (two-step residual NMF) or letting novel factors steal reference markers (unconstrained joint NMF).
 
-Here we introduce CalGEP, a sparse CPU open-set reference-mapping framework designed specifically for matched-protocol, library-normalized $\log(1 + \mathrm{CP10K})$ expression matrices under one user-facing nominal significance level ($\alpha = 0.01$) with fixed canonical defaults and no pathway priors. CalGEP combines exact closed-set leakage--truncation geometry (Theorem~1), idealized interior detectability and noiseless exact-factorization identifiability analyses (Theorems~2A and~2B), and monotonic anchor-constrained cone HALS recovery (Theorem~3) with approximate empirical reference-residual spectral calibration. Across four human scRNA-seq cohorts spanning blood cytokine stimulation, pancreatic islets, an external healthy PBMC atlas, and pooled CRISPR perturbations, we evaluate empirical null calibration and upstream QC boundaries, test within-lineage coordinate repair against matched shrinkage controls and same-paradigm solvers, verify all three theorems numerically, and assess prior-free recovery of unseen lineages and guide-associated gene programs.
+Here we introduce CalGEP, a sparse CPU open-set reference-mapping framework designed specifically for matched-protocol, library-normalized $\log(1 + \mathrm{CP10K})$ expression matrices under one user-facing nominal significance level ($\alpha = 0.01$) with fixed canonical defaults and no pathway priors (Fig.~\ref{fig:architecture}). CalGEP combines exact closed-set leakage--truncation geometry (Theorem~1), idealized interior detectability and noiseless exact-factorization identifiability analyses (Theorems~2A and~2B), and monotonic anchor-constrained cone HALS recovery (Theorem~3) with approximate empirical reference-residual spectral calibration. Across four human scRNA-seq cohorts spanning blood cytokine stimulation, pancreatic islets, an external healthy PBMC atlas, and pooled CRISPR perturbations, we evaluate empirical null calibration and upstream QC boundaries, test within-lineage coordinate repair against matched shrinkage controls and same-paradigm solvers, verify all three theorems numerically, and assess prior-free recovery of unseen lineages and guide-associated gene programs.
 
 \section{Materials and methods}
 
@@ -84,12 +84,19 @@ Zheng-68k PBMC \citep{zheng2017massively} & External healthy null & 68,579 & 6,5
 Papalexi ECCITE-seq \citep{papalexi2021characterizing} (\texttt{GSE153056}) & \textit{IFNGR} CRISPR perturbations & 20,729 & 10,168 & 6 & 26-group guide ranking, LORO, disjoint DE \\
 \bottomrule
 \end{tabular*}
-\par\vspace{2pt}\raggedright\scriptsize\textit{Note:} Kang PBMC profiles paired unstimulated vs.\ IFN-$\beta$-stimulated blood from eight SLE patients ($K = 7$ matches the seven lineages in Track~1 state perturbation; $K = 10$ is used for unseen-lineage, ablation, and theory analyses; $K = 12$ is used for Fig.~2i paired-donor drift, covariate shifts, and prevalence floors). Baron pancreas main benchmarks use the published 2,448-gene panel (full raw-UMI genes verified in Supplementary Table~S8B). Zheng-68k PBMC originates from a single healthy donor across eight 10x Genomics channels and was held untouched during method development.
+\par\vspace{2pt}\raggedright\scriptsize\textit{Note:} Kang PBMC profiles paired unstimulated vs.\ IFN-$\beta$-stimulated blood from eight SLE patients ($K = 7$ matches the seven lineages in Track~1 state perturbation; $K = 10$ is used for unseen-lineage, ablation, and theory analyses; $K = 12$ is used for Fig.~\ref{fig:pbmc_rescue}i paired-donor drift, covariate shifts, and prevalence floors). Baron pancreas main benchmarks use the published 2,448-gene panel (full raw-UMI genes verified in Supplementary Table~S8B). Zheng-68k PBMC originates from a single healthy donor across eight 10x Genomics channels and was held untouched during method development.
 \end{table}
 
 Each benchmark task partitioned unperturbed cells into four cell-disjoint subsets: reference dictionary fitting, reference classifier training, held-out unperturbed controls, and query background. We stratified evaluations into two physical regimes: within-lineage state perturbation (Kang IFN-$\beta$, where perturbed cells co-express reference lineages and shared-gene response programs, triggering coordinate leakage) and unseen-lineage holdouts (Baron acinar; Kang unseen B, NK, and dendritic cells, where seen cells undergo zero leakage), complemented by pooled CRISPR perturbation screening (Papalexi ECCITE-seq).
 
 \subsection{Problem formulation and coordinate leakage (Theorem 1)}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{Fig1.pdf}
+\caption{Geometric mechanism and calibrated three-stage architecture of CalGEP. (\textbf{a}) Offline healthy reference calibration constructs a compact, query-independent reference sketch $(H, \mu, \tau_\alpha)$ from $D$ unperturbed reference donors ($Y \in \mathbb{R}_{\ge 0}^{N_0 \times G}$), freezing the $K \times G$ NMF dictionary $H$ alongside its baseline residual mean $\mu$ and donor-block null spectral cutoff $\tau_\alpha$ ($\alpha = 0.01$). (\textbf{b}) Geometric failure modes under a frozen dictionary: when an active novel program $u^* w^*$ shares genes with reference program $h_1$, closed-set projection $x = c^* h_1 + u^* w^*$ splits signal energy between hidden coordinate leakage $\delta = \rho u^*$ along $\mathrm{span}(H)$ and visible residual $u^*\sqrt{1 - \rho^2}$ orthogonal to $\mathrm{span}(H)$ (Theorem~1, left). Conversely, unregularized joint NMF ($\beta = 0$) allows novel factors $W$ to steal reference markers from $H$ (Theorem~2B), whereas overlap-penalized CalGEP ($\beta = 1$) repairs $C$ while suppressing marker theft (Theorem~3, right). (\textbf{c}) Three-stage online query pipeline: Stage~1 computes initial closed-set usages $C_0$ and matched reference-centered residuals $R = X - C_0 H - \mathbf{1}\mu^\top$ (preserving $100\%$-prevalence perturbations; Theorem~2A); Stage~2 compares leading singular values $\sigma_j(R)$ against the donor-block calibrated cutoff $\tau_\alpha$, returning $C = C_0$ untouched whenever $\hat{L} = 0$ (silent null exit); when $\hat{L} > 0$, Stage~3 jointly optimizes $X \approx CH + UW$ with frozen $H$ and overlap penalty $\frac{\beta}{2}\sum_m \|u_m\|_2^2 \|\bar{H} w_m\|_2^2$ to output repaired reference coordinates $C$ and prior-free novel programs $(U, W)$ paired with post-hoc signed readout $W_\pm$ on Stage-1 $R$.}
+\label{fig:architecture}
+\end{figure}
 
 \textbf{Notation.} Uppercase letters denote matrices: $X \in \mathbb{R}_{\ge 0}^{N \times G}$ is a query cohort of $N$ cells across $G$ genes, $Y \in \mathbb{R}_{\ge 0}^{N_0 \times G}$ is the unperturbed reference cohort, and $H \in \mathbb{R}_{\ge 0}^{K \times G}$ is a frozen full-row-rank reference dictionary ($\sigma_{\min}(H) > 0$) with unit-$\ell_2$ rows. Query profiles follow
 \begin{equation}
@@ -218,7 +225,7 @@ We first tested whether empirical reference-residual calibration keeps unperturb
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\textwidth]{Fig1.pdf}
+\includegraphics[width=\textwidth]{Fig2.pdf}
 \caption{Single-cell visualization of empirical null silence on external and internal unperturbed human PBMC atlases. (\textbf{a}--\textbf{d}) External healthy PBMC null (Zheng-68k, $N = 1{,}500$ cells) evaluated with zero retuning across CalGEP, ScreeNOT, and ungated fixed-rank comparators shown at matched null rank $L = 1$ (NNDSVD Joint-MU-NMF and custom iNMF-MU) solely to place cell-level false signal on a common basis-invariant scale, $\|\hat{x}_i^{\mathrm{new}}\|_2 / \|x_i\|_2 \times 100\%$. (\textbf{e}--\textbf{h}) Internal unstimulated Kang PBMC controls ($N = 1{,}500$ cells) on the same scale. CalGEP stays silent across every cell ($\hat{L} = 0$; \textbf{a},\textbf{e}), whereas all three comparators fire across baseline clusters (\textbf{b}--\textbf{d}, \textbf{f}--\textbf{h}). Empirical false-positive calibration across 400 null blocks, covariate/QC stress tests, and 12-donor LODO controls is established in Supplementary Tables~S1--S3.}
 \label{fig:null_cal}
 \end{figure}
@@ -237,7 +244,7 @@ Projecting IFN-$\beta$-stimulated human PBMC onto a frozen unstimulated dictiona
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\textwidth]{Fig2.pdf}
+\includegraphics[width=\textwidth]{Fig3.pdf}
 \caption{Kang PBMC IFN-$\beta$ stimulation: four-method UMAP geometry, within-lineage coordinate rescue, paired donor repair, and marker-theft suppression. (\textbf{a}--\textbf{d}) Mixed unstimulated control and IFN-$\beta$-stimulated Kang PBMC embeddings ($N = 3{,}000$ cells) colored by condition across CalGEP, Closed-NNLS, Harmony, and custom iNMF-MU. (\textbf{e}--\textbf{h}) Fixed reference UMAP of held-out stimulated PBMC ($N = 1{,}500$ cells; dashed ellipse marks the myeloid lobe) colored by predictions from the identical unstimulated classifier: Closed-NNLS leaks \texttt{CD14+ Mono} (vermilion) into \texttt{FCGR3A+ Mono} (blue; \textbf{f}), CalGEP ($\beta = 1$) restores myeloid identity (\textbf{g}), and dropping the penalty ($\beta = 0$) over-corrects via marker theft (\textbf{h}). (\textbf{i}) Paired reference centroid drift ($L_2$ vs.\ unstimulated control) across all eight PBMC donors (arrows point from Closed-NNLS to CalGEP; 8/8 improved). (\textbf{j}) Novel dictionary $W$ loadings across myeloid IFN, core ISG, and reference backbone genes across four frozen-$H$ solvers.}
 \label{fig:pbmc_rescue}
 \end{figure}
@@ -317,7 +324,7 @@ We next tested whether the same $\alpha = 0.01$ framework isolates qualitatively
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\textwidth]{Fig3.pdf}
+\includegraphics[width=\textwidth]{Fig4.pdf}
 \caption{Prior-free cross-tissue open-set discovery and marker gene specificity. (\textbf{a}--\textbf{c}) Held-out ground-truth single-cell UMAPs highlighting target populations across unseen pancreatic \texttt{acinar} cells (15\% held out; \textbf{a}), IFN-$\beta$-stimulated myeloid PBMC (\textbf{b}), and IFN-$\beta$-stimulated lymphoid PBMC (\textbf{c}). (\textbf{d}--\textbf{f}) Identical UMAP coordinates colored solely by unsupervised CalGEP novel usage $U$: pancreatic acinar isolation ($64\times$, PR-AUC $= 0.991$; \textbf{d}) and autonomous PBMC separation into a myeloid-restricted chemokine program ($U_1$: \textit{CXCL10, APOBEC3A, IDO1}; \textbf{e}) and a pan-lineage core ISG program ($U_2$: \textit{ISG15, IFI6, IFIT3}; \textbf{f}). (\textbf{g}) Cross-tissue marker dotplot matched one-to-one to the three discovered modules across PBMC and pancreas populations: dot area encodes expressing-cell fraction (blank cells denote $< 1.5\%$), color encodes gene-wise min--max scaled mean expression across profiled populations, and $\times$ marks genes absent from a cohort's panel.}
 \label{fig:discovery}
 \end{figure}
@@ -330,7 +337,7 @@ Finally, we tested prior-free recovery of guide-associated RNA responses in pool
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\textwidth]{Fig4.pdf}
+\includegraphics[width=\textwidth]{Fig5.pdf}
 \caption{Prior-free CRISPR guide-associated response recovery on Papalexi ECCITE-seq. (\textbf{a},\textbf{b}) Single-cell UMAPs comparing cells carrying the five \textit{IFNGR}-pathway target guides against \texttt{NT} controls (\textbf{a}) and unsupervised CalGEP novelty $\|UW\|_2$ isolating the perturbed lobe (5.3-fold contrast; \textbf{b}). (\textbf{c}) All 26 target groups (25 gene targets plus \texttt{NT}) ranked solely by mean unsupervised novelty $\|UW\|_2$: the five \textit{IFNGR}-pathway target groups occupy ranks 1--5/26 (exact group-rank $P = \PapGroupRankP$) above 21 off-pathway groups aligned with the dashed \texttt{NT} baseline (black stem at rank 10). (\textbf{d}) Canonical \textit{IFNGR} target repression dotplot contrasting the five pathway groups against \texttt{NT} and off-pathway controls (\textit{STAT2, MYC}) across ten canonical targets: dot area encodes $|\Delta\text{ expr. vs.\ NT}|$ and dot color encodes signed mean log-expression change centered at zero.}
 \label{fig:crispr}
 \end{figure}
@@ -396,13 +403,13 @@ This work was supported by the Hunan Provincial College Students' Innovation Tra
 
 All four public human single-cell cohorts are archived under their original studies: Kang PBMC (GSE96583), Baron human pancreatic islets (GSE84133), 10x Genomics Zheng-68k PBMC, and Papalexi ECCITE-seq (GSE153056).
 
-The MIT-licensed Python package, unit tests, and benchmark reproduction scripts are openly available and version-locked (\texttt{v1.0.3}) at \url{https://github.com/rippleshe/CalGEP}.
+The MIT-licensed Python package, unit tests, and benchmark reproduction scripts are openly available and version-locked (\texttt{v1.0.4}) at \url{https://github.com/rippleshe/CalGEP}.
 
 \section*{Appendix A. Supplementary data}
 
 Supplementary material associated with this article---including complete proofs of Theorems~1--3 (Supplementary Note~S1), algorithmic specification and complexity (Supplementary Note~S2), reproducibility protocol and baseline settings (Supplementary Note~S3), Supplementary Fig.~S1, and Supplementary Tables~S1--S13---is provided in the accompanying Supplementary Material file.
 
-\setlength{\bibsep}{2.5pt}
+\setlength{\bibsep}{0.4pt}
 \bibliographystyle{elsarticle-harv}
 \bibliography{references}
 
