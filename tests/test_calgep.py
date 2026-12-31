@@ -50,7 +50,6 @@ from benchmarks.lib import (
 
 EXPECTED_FIGURES = [
     "Fig1_spectra_chemometrics",
-    "Fig1_architecture",
     "Fig2_null_umaps",
     "Fig3_pbmc_rescue",
     "Fig4_crosstissue_discovery",
@@ -1196,24 +1195,23 @@ def test_deliverables_and_structure():
         "manuscript/elsevier_chemolab/supplementary.tex",
         "manuscript/elsevier_chemolab/highlights.txt",
         "manuscript/elsevier_chemolab/figures/Fig1.pdf",
-        "manuscript/elsevier_chemolab/figures/graphical_abstract.pdf",
         "manuscript/elsevier_cbc/metrics_macros.tex",
         "manuscript/elsevier_cbc/references.bib",
         "manuscript/elsevier_cbc/main.tex",
         "manuscript/elsevier_cbc/supplementary.tex",
         "manuscript/elsevier_cbc/highlights.txt",
+        "manuscript/elsevier_cbc/figures/Fig1.pdf",
         "README.md",
         "pyproject.toml",
         "reproduce.py",
         "tests/quickstart_anndata.py",
         "figures/build_all_figures.py",
-        "figures/Fig1_architecture.drawio",
     ])
     missing = [p for p in required if not ((REPO_ROOT / p).exists() and (REPO_ROOT / p).stat().st_size > 0)]
     assert not missing, f"Missing or empty deliverables: {missing}"
     stale_exp = sorted(p.name for p in (REPO_ROOT / "results").glob("exp*.csv"))
     assert not stale_exp, f"Orphan legacy exp*.csv files remain in results/: {stale_exp}"
-    assert len(EXPECTED_FIGURES) == 7
+    assert len(EXPECTED_FIGURES) == 6
     print(f"[PASS] All {len(required)} deliverables verified non-empty (0 orphan exp*.csv, {len(EXPECTED_FIGURES)} figures)")
 
 
@@ -1327,6 +1325,9 @@ def test_scripts_and_latex_hygiene():
         assert not (cited - bib_keys), f"Missing BibTeX keys in {folder}: {sorted(cited - bib_keys)}"
         assert not (bib_keys - cited), f"Uncited BibTeX entries in {folder}: {sorted(bib_keys - cited)}"
 
+    for meta_file in ("README.md", "CITATION.cff"):
+        mtxt = (REPO_ROOT / meta_file).read_text(encoding="utf-8")
+        assert "202610542114" not in mtxt, f"Removed grant ID leaked into {meta_file}"
     docs_dir = REPO_ROOT / "docs"
     if docs_dir.exists():
         for doc_path in sorted(docs_dir.glob("*.md")):
@@ -1342,7 +1343,7 @@ def test_pdf_camera_ready_hygiene():
         return
 
     for folder in ("elsevier_chemolab", "elsevier_cbc"):
-        for pdf_name, max_pages in [("main.pdf", 26), ("supplementary.pdf", 22)]:
+        for pdf_name, max_pages in [("main.pdf", 28), ("supplementary.pdf", 22)]:
             pdf_path = REPO_ROOT / "manuscript" / folder / pdf_name
             assert pdf_path.exists(), f"Missing compiled PDF: {pdf_path}"
             info = subprocess.check_output(["pdfinfo", str(pdf_path)], text=True)

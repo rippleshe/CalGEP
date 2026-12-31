@@ -299,12 +299,16 @@ def main() -> None:
     ax.legend(loc="upper left", frameon=False, fontsize=7.0, labelspacing=0.26, handlelength=1.45, bbox_to_anchor=(-0.01, 1.02))
     panel_tag(ax, "d", dx=-0.14, dy=1.04)
 
+    CBC_FIG_DIR = REPO_ROOT / "manuscript" / "elsevier_cbc" / "figures"
     CHEMOLAB_FIG_DIR.mkdir(parents=True, exist_ok=True)
+    CBC_FIG_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_LOCAL_PDF)
     fig.savefig(OUT_CHEMOLAB_PDF)
     fig.savefig(OUT_CHEMOLAB_PNG, dpi=300)
+    fig.savefig(CBC_FIG_DIR / "Fig1.pdf")
+    fig.savefig(CBC_FIG_DIR / "Fig1.png", dpi=300)
     plt.close(fig)
-    print(f"Saved {OUT_LOCAL_PDF} and {OUT_CHEMOLAB_PDF}")
+    print(f"Saved {OUT_LOCAL_PDF}, {OUT_CHEMOLAB_PDF}, and {CBC_FIG_DIR / 'Fig1.pdf'}")
 
 
 if __name__ == "__main__":

@@ -144,9 +144,9 @@ CalGEP/
 │   ├── anndata_io.py          # Scanpy / AnnData adapter with gene-alignment and scale guards
 │   └── synthetic.py           # Negative-binomial synthetic open-set scRNA-seq generator
 ├── benchmarks/                # Four-cohort benchmark suites and shared reporting utilities
-├── figures/                   # Editable Draw.io Fig. 1 + Matplotlib scripts & caches for Figs. 2–5, S1
+├── figures/                   # Matplotlib scripts & caches for Figs. 1–5 and S1
 ├── results/                   # Structured CSV outputs, SUMMARY_TABLES.md & consistency manifest
-├── tests/                     # 29 unit tests, hygiene checks, and AnnData quickstart demo
+├── tests/                     # 30 unit tests, hygiene checks, and AnnData quickstart demo
 ├── manuscript/                # Elsevier submission sources & PDFs (CHEMOLAB & CBC)
 ├── reproduce.py               # Unified reproduction CLI
 ├── pyproject.toml             # Package configuration
@@ -163,14 +163,13 @@ If you use CalGEP in your research, please cite this repository (see [`CITATION.
 ```bibtex
 @software{she2026calgep,
   author  = {She, Shuo},
-  title   = {CalGEP: calibrated open-set reference mapping repairs coordinate leakage in single-cell gene expression programs},
+  title   = {CalGEP: calibrated detection and mitigation of coordinate leakage in fixed-dictionary single-cell gene program mapping},
   year    = {2026},
-  version = {1.0.5},
+  version = {1.1.0},
   url     = {https://github.com/rippleshe/CalGEP}
 }
 ```
 
 - **Author:** Shuo She (MOE-LCSM, School of Mathematics and Statistics, Hunan Normal University, Changsha 410081, China; ORCID: [0009-0003-9446-9618](https://orcid.org/0009-0003-9446-9618))
 - **Contact:** `shuoshe@hunnu.edu.cn`
-- **Funding:** Hunan Provincial College Students' Innovation Training Program (Project No. 202610542114)
 - **License:** MIT License ([`LICENSE`](LICENSE))
