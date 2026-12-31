@@ -172,13 +172,13 @@ def main() -> None:
     for yi, x0, x1 in zip(y_pos, nnls_v, cal_v):
         ax_c.annotate(
             "", xy=(x1, yi), xytext=(x0, yi),
-            arrowprops=dict(arrowstyle="-|>", color="#475569", lw=0.95, mutation_scale=6.5, shrinkA=4.5, shrinkB=4.5),
+            arrowprops=dict(arrowstyle="-|>", color="#5A6B7C", lw=0.95, mutation_scale=6.5, shrinkA=4.5, shrinkB=4.5),
             zorder=3,
         )
-    ax_c.scatter(shr_v, y_pos, s=22, marker="d", facecolors="white", edgecolors=OI_SLATE, lw=0.95, label="Shrink (−5%)", zorder=4)
-    ax_c.scatter(mcr_v, y_pos, s=24, marker="^", facecolors="white", edgecolors=OI_TEAL, lw=0.95, label="MCR-ALS (−23%)", zorder=5)
-    ax_c.scatter(nnls_v, y_pos, s=28, color=OI_VERMILION, edgecolors="white", lw=0.45, label="Closed-NNLS", zorder=6)
-    ax_c.scatter(cal_v, y_pos, s=30, color=OI_BLUE, edgecolors="white", lw=0.45, label="CalGEP (−33%)", zorder=7)
+    ax_c.scatter(shr_v, y_pos, s=22, marker="v", facecolors="white", edgecolors=OI_SLATE, lw=0.95, label="Shrink (−5%)", zorder=4)
+    ax_c.scatter(mcr_v, y_pos, s=23, marker="s", facecolors="white", edgecolors=OI_VERMILION, lw=1.05, label="MCR-ALS (−23%)", zorder=5)
+    ax_c.scatter(nnls_v, y_pos, s=26, marker="X", color=INK, edgecolors="white", lw=0.35, label="Closed-NNLS", zorder=6)
+    ax_c.scatter(cal_v, y_pos, s=30, marker="o", color=OI_BLUE, edgecolors="white", lw=0.45, label="CalGEP (−33%)", zorder=7)
 
     ax_c.text(1.62, 6.75, "8/8 donors\nP = 0.0078", ha="left", va="top", fontsize=7.3, fontweight="bold", color=INK)
     ax_c.set_yticks(y_pos)

@@ -124,7 +124,7 @@ def main() -> None:
         "IFNGR2": (4.0, 4.92, "left", "center", INK),
         "IFNGR1": (5.0, 4.46, "left", "center", INK),
         "IRF1": (5.0, 1.85, "left", "bottom", INK),
-        "STAT2": (6.4, 1.32, "left", "bottom", "#475569"),
+        "STAT2": (6.4, 1.32, "left", "bottom", INK),
     }
     for rk, v, tgt in zip(ranks, vals, targets):
         if tgt in offsets:

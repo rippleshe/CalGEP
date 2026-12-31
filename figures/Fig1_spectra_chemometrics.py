@@ -1,22 +1,23 @@
 """Fig. 1 (CILS & CBC): Synthetic overlapping-spectra benchmark & chemometric contrast (K=3, G=512).
 
 2x2 quantitative Elsevier 190 mm vector figure from figures/cache/fig1_*.csv:
-  a. Overlapping non-negative reference spectra (H1-H3) and unknown interferent (W1*)
-     with a high-contrast Theorem 1 orthogonal projection inset (>=7.5 pt, zero color collision).
-  b. Paired dumbbell comparison of CalGEP spectral sigma_1 vs. matched Reference Q-gate
-     (nominal alpha = 0.01) across Null/LODO FPR and low-prevalence perturbation power.
-  c. Initialization-ambiguity collapse across overlap penalty beta (categorical beta = 0
-     showing blind measured-spectrum OPA starts + structured range vs. true log2-spaced beta > 0).
-  d. Blind OPA resolved interferent spectrum overlay comparing true W1*, Fixed-H MCR-ALS
-     (stealing H1's selective anchor peak), and CalGEP (beta = 0.25 and canonical beta = 1).
+  a. Overlapping non-negative reference spectra (H1-H3 shaded slate bands) and unknown
+     interferent W1* (charcoal curve) with direct black peak labels and shared-overlap tint.
+  b. Horizontal paired-bar comparison of CalGEP spectral sigma_1 vs. matched Reference Q-gate
+     (nominal alpha = 0.01) across Null/LODO FPR (top) and low-prevalence power (bottom).
+  c. Categorical initialization-ambiguity comparison: blind OPA raw starts & structured range
+     at beta = 0 (Fixed-H MCR-ALS & unregularized HALS) vs. collapsed CalGEP bars across beta > 0.
+  d. Vertically aligned 2-track resolved spectra (small multiples) from the same blind OPA start:
+     Fixed-H MCR-ALS (top, stealing H1's selective anchor peak) vs. CalGEP (bottom) overlaid on
+     the filled silhouette of ground-truth W1*.
 """
 
 from __future__ import annotations
 
-import csv
 from pathlib import Path
 import sys
 
+import matplotlib.gridspec as gridspec
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -27,11 +28,6 @@ if str(REPO_ROOT) not in sys.path:
 from figures._calgep_style import (
     CBC_FULL_IN,
     INK,
-    OI_AMBER,
-    OI_BLUE,
-    OI_SLATE,
-    OI_TEAL,
-    OI_VERMILION,
     apply_cbc_style,
     load_csv,
     panel_tag,
@@ -41,6 +37,19 @@ from figures._calgep_style import (
 
 FIG_DIR = Path(__file__).resolve().parent
 OUT_LOCAL_PDF = FIG_DIR / "Fig1_spectra_chemometrics.pdf"
+
+# ---- Editorial Scientific Palette (data marks only; ALL typography is pure black INK) ----
+C_NAVY = "#1F4E79"       # CalGEP (primary across b, c, d)
+C_TEAL = "#2A8C82"       # CalGEP secondary (beta = 0.25 / Gaussian tails)
+C_CRIMSON = "#C0392B"    # Rival / failure mode (Ref Q-gate, Fixed-H MCR-ALS)
+C_CRIMSON_LT = "#E79484" # Soft crimson bar/fill tint
+C_OCHRE = "#C67D24"      # Unregularized HALS (beta = 0)
+C_OCHRE_LT = "#F2D29B"   # Soft ochre range fill
+C_CHARCOAL = "#1A202C"   # Ground-truth unknown W1* (consistent in a & d)
+C_REF1 = "#5A6B7C"       # Frozen reference H1 (slate)
+C_REF2 = "#8494A5"       # Frozen reference H2 (light slate)
+C_REF3 = "#9EABB8"       # Frozen reference H3 (muted slate)
+C_SILH = "#DDE3EA"       # Filled silhouette of true W1* in panel d
 
 
 def _col(rows: list[dict[str, str]], key: str) -> np.ndarray:
@@ -61,16 +70,21 @@ def main() -> None:
     rec_rows = load_csv("fig1_spectra_recovery.csv")
     res_rows = load_csv("fig1_spectra_resolved.csv")
 
+    # Independent left/right column grids so Panel b's y-labels have clean breathing room
     fig = plt.figure(figsize=(CBC_FULL_IN, CBC_FULL_IN * 0.75))
-    gs_l = fig.add_gridspec(2, 1, left=0.075, right=0.435, top=0.938, bottom=0.085, hspace=0.39)
-    gs_r = fig.add_gridspec(2, 1, left=0.612, right=0.985, top=0.938, bottom=0.085, hspace=0.39)
-    axes = np.array([[fig.add_subplot(gs_l[0, 0]), fig.add_subplot(gs_r[0, 0])],
-                     [fig.add_subplot(gs_l[1, 0]), fig.add_subplot(gs_r[1, 0])]])
+    gs_l = gridspec.GridSpec(
+        2, 1, left=0.078, right=0.445, top=0.935, bottom=0.105, hspace=0.42,
+        height_ratios=[1.0, 1.04],
+    )
+    gs_r = gridspec.GridSpec(
+        2, 1, left=0.610, right=0.985, top=0.935, bottom=0.105, hspace=0.42,
+        height_ratios=[1.0, 1.04],
+    )
 
     # ------------------------------------------------------------------
-    # Panel a: Overlapping spectra + clean >=7.5 pt Theorem 1 inset
+    # Panel a: Overlapping spectra — shaded slate ref bands + bold W1*
     # ------------------------------------------------------------------
-    ax = axes[0, 0]
+    ax = fig.add_subplot(gs_l[0, 0])
     style_open_axes(ax, grid_axis="y")
     x = _col(prof_rows, "x_axis")
     h1 = _col(prof_rows, "H1_exact")
@@ -78,61 +92,40 @@ def main() -> None:
     h3 = _col(prof_rows, "H3_exact")
     w1 = _col(prof_rows, "W1_exact")
 
-    ax.plot(x, h1, color=OI_BLUE, lw=1.25, label=r"$H_1$ (ref.)")
-    ax.plot(x, h2, color=OI_TEAL, lw=1.15, ls="--", label=r"$H_2$ (ref.)")
-    ax.plot(x, h3, color=OI_SLATE, lw=1.10, ls=":", label=r"$H_3$ (ref.)")
-    ax.plot(x, w1, color=OI_VERMILION, lw=1.55, label=r"$W_1^*$ (unknown)")
+    ax.fill_between(x, 0.0, h1, color=C_REF1, alpha=0.17, zorder=1)
+    ax.fill_between(x, 0.0, h2, color=C_REF2, alpha=0.13, zorder=1)
+    ax.fill_between(x, 0.0, h3, color=C_REF3, alpha=0.10, zorder=1)
+    ax.plot(x, h1, color=C_REF1, lw=1.15, ls="-", zorder=2)
+    ax.plot(x, h2, color=C_REF2, lw=1.05, ls="--", zorder=2)
+    ax.plot(x, h3, color=C_REF3, lw=1.05, ls=":", zorder=2)
 
-    # Crisp brackets for H1 selective anchor vs. shared overlap band
-    y_br = 0.162
-    for x0, x1, txt in [(0.06, 0.21, r"$H_1$ anchor"), (0.36, 0.51, "Shared band")]:
-        ax.plot([x0, x1], [y_br, y_br], color=INK, lw=0.75)
-        ax.plot([x0, x0], [y_br - 0.005, y_br + 0.005], color=INK, lw=0.75)
-        ax.plot([x1, x1], [y_br - 0.005, y_br + 0.005], color=INK, lw=0.75)
-        ax.text(0.5 * (x0 + x1), y_br + 0.006, txt, ha="center", va="bottom", fontsize=7.6, color=INK)
+    overlap_h1_w1 = np.minimum(h1, w1)
+    ax.fill_between(x, 0.0, overlap_h1_w1, color=C_CRIMSON, alpha=0.18, zorder=3)
+    ax.plot(x, w1, color=C_CHARCOAL, lw=1.75, zorder=4)
+
+    # Direct pure-black peak labels (no bloated legend, no colored text)
+    ax.text(0.135, 0.136, r"$H_1$", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=INK)
+    ax.text(0.135, 0.156, "(anchor)", ha="center", va="bottom", fontsize=7.2, color=INK)
+    ax.text(0.280, 0.139, r"$H_2$", ha="center", va="bottom", fontsize=8.0, color=INK)
+    ax.text(0.500, 0.158, r"$W_1^*$ (unknown)", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=INK)
+    ax.text(0.432, 0.022, "Overlap", ha="center", va="bottom", fontsize=7.2, color=INK)
+    ax.text(0.865, 0.140, r"$H_3$", ha="center", va="bottom", fontsize=8.0, color=INK)
 
     ax.set_xlim(0.0, 1.0)
-    ax.set_ylim(0.0, 0.255)
+    ax.set_ylim(0.0, 0.192)
     ax.set_xticks([0.0, 0.25, 0.50, 0.75, 1.0])
-    ax.set_yticks([0.0, 0.05, 0.10, 0.15, 0.20])
+    ax.set_yticks([0.0, 0.05, 0.10, 0.15])
     ax.set_xlabel("Normalized spectral channel")
     ax.set_ylabel("Unit-norm spectral loading")
-    ax.set_title("Overlapping spectra ($K = 3, G = 512$)")
-    ax.legend(loc="upper left", ncol=2, frameon=False, fontsize=7.6, columnspacing=0.65, handlelength=1.4, bbox_to_anchor=(-0.01, 1.01))
-
-    # Theorem 1 inset: neutral black/charcoal geometry + vermilion w* only (zero color collision)
-    ins = ax.inset_axes([0.55, 0.56, 0.43, 0.42])
-    ins.set_xlim(-0.08, 1.32)
-    ins.set_ylim(-0.26, 1.06)
-    ins.set_xticks([])
-    ins.set_yticks([])
-    for sp in ins.spines.values():
-        sp.set_visible(True)
-        sp.set_edgecolor("#CBD5E1")
-        sp.set_linewidth(0.60)
-    ins.set_facecolor("white")
-
-    ins.annotate("", xy=(1.22, 0.0), xytext=(0.0, 0.0),
-                 arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.80, mutation_scale=6))
-    px, py = 0.56, 0.78
-    ins.annotate("", xy=(px, py), xytext=(0.0, 0.0),
-                 arrowprops=dict(arrowstyle="-|>", color=OI_VERMILION, lw=1.40, mutation_scale=7))
-    ins.plot([0.0, px], [0.0, 0.0], color=INK, lw=2.0)
-    ins.plot([px, px], [0.0, py], color="#475569", lw=1.20, ls="--")
-    ins.plot([px - 0.08, px - 0.08, px], [0.0, 0.08, 0.08], color=INK, lw=0.65)
-    ins.text(px * 0.34, py * 0.62, r"$w^*$", fontsize=8.0, color=OI_VERMILION, fontweight="bold")
-    ins.text(px * 0.44, -0.07, r"$\rho$ (leak)", ha="center", va="top", fontsize=7.5, color=INK)
-    ins.text(px + 0.05, py * 0.50, r"$\sqrt{1-\rho^2}$", ha="left", va="center", fontsize=7.5, color=INK)
-    ins.text(1.26, -0.07, r"$\mathrm{row}(H)$", ha="right", va="top", fontsize=7.3, color=INK)
-    panel_tag(ax, "a", dx=-0.18, dy=1.04)
+    ax.set_title("Frozen reference & unknown interferent")
+    panel_tag(ax, "a", dx=-0.18, dy=1.05)
 
     # ------------------------------------------------------------------
-    # Panel b: Paired dumbbell comparison of CalGEP sigma_1 vs Ref Q-gate
+    # Panel b: Clean horizontal paired bars — CalGEP sigma_1 vs Ref Q-gate
     # ------------------------------------------------------------------
-    ax = axes[0, 1]
+    ax = fig.add_subplot(gs_r[0, 0])
     style_open_axes(ax, grid_axis="x")
 
-    # Compute exact nominal alpha=0.01 rates from CSVs
     null_g = [r for r in gate_rows if int(r["is_null"]) == 1]
     synth_cg = 100.0 * float(np.mean([float(r["calgep_triggered"]) for r in null_g]))
     synth_q = 100.0 * float(np.mean([float(r["ref_q_triggered"]) for r in null_g]))
@@ -159,86 +152,62 @@ def main() -> None:
         (f"Zheng-68k ({zh_n})", zh_cg, zh_q),
         (f"Synth. nulls ({len(null_g)})", synth_cg, synth_q),
     ]
-    y_coords = np.array([0.0, 1.0, 2.0, 3.45, 4.45, 5.45], dtype=np.float64)
+    y_coords = np.array([0.0, 1.0, 2.0, 3.35, 4.35, 5.35], dtype=np.float64)
+    bh = 0.34
 
-    ax.plot([1.0, 1.0], [-0.65, 5.65], color="#64748B", lw=0.75, ls=":", zorder=1)
-    ax.axhline(2.72, color=INK, lw=0.70, ls="--", zorder=1)
+    ax.axhline(2.67, color="#94A3B8", lw=0.75, ls="--", zorder=1)
 
-    for yi, (_, v_cg, v_q) in zip(y_coords, items):
-        ax.plot([v_cg, v_q], [yi, yi], color="#475569", lw=1.35, zorder=2)
+    cg_vals = [it[1] for it in items]
+    q_vals = [it[2] for it in items]
 
-    ax.scatter(
-        [it[2] for it in items], y_coords,
-        s=34, marker="s", facecolors="white", edgecolors=OI_VERMILION, linewidths=1.35,
-        label=r"Ref. $Q$-gate ($\alpha=0.01$)", zorder=4,
+    # Paired horizontal bars starting cleanly at 0 (G-002)
+    ax.barh(
+        y_coords + bh * 0.52, cg_vals, height=bh,
+        color=C_NAVY, edgecolor="none", label=r"CalGEP $\sigma_1$", zorder=3,
     )
-    ax.scatter(
-        [it[1] for it in items], y_coords,
-        s=38, marker="o", color=OI_BLUE, edgecolors="white", linewidths=0.45,
-        label=r"CalGEP $\sigma_1$ ($\alpha=0.01$)", zorder=5,
+    ax.barh(
+        y_coords - bh * 0.52, q_vals, height=bh,
+        color=C_CRIMSON_LT, edgecolor=C_CRIMSON, linewidth=0.70, label=r"Ref. $Q$-gate", zorder=3,
     )
 
-    # Crisp direct numeric labels (avoiding overlap cleanly)
-    for idx_i, (yi, (_, v_cg, v_q)) in enumerate(zip(y_coords, items)):
-        if idx_i >= 3:  # Null / LODO FPR block (CalGEP on left, Q on right)
-            if abs(v_q - v_cg) < 6.0:
-                ax.text(max(v_cg, v_q) + 3.2, yi, f"{v_cg:.0f}% vs. {v_q:.0f}%", ha="left", va="center", fontsize=7.5, color=INK)
-            else:
-                ax.text(v_q + 3.2, yi, f"{v_cg:.0f}% vs. {v_q:.0f}%", ha="left", va="center", fontsize=7.5, color=INK)
-        else:  # Low-prevalence power block (Q on left, CalGEP on right)
-            if v_cg >= 98.0:
-                ax.text(v_q - 3.2, yi, f"{v_q:.0f}%", ha="right", va="center", fontsize=7.5, color=INK)
-                ax.text(v_cg + 2.8, yi, f"{v_cg:.0f}%", ha="left", va="center", fontsize=7.5, color=INK, fontweight="bold")
-            else:
-                ax.text(v_cg + 3.2, yi, f"{v_cg:.0f}% vs. {v_q:.0f}%", ha="left", va="center", fontsize=7.5, color=INK)
+    # Pure-black right-tip exact counts/rates (uniform alignment, zero overlap)
+    for yi, v_cg, v_q in zip(y_coords, cg_vals, q_vals):
+        ax.text(v_cg + 2.2, yi + bh * 0.52, f"{v_cg:.0f}%", ha="left", va="center", fontsize=7.3, fontweight="bold", color=INK)
+        ax.text(v_q + 2.2, yi - bh * 0.52, f"{v_q:.0f}%", ha="left", va="center", fontsize=7.3, color=INK)
 
-    ax.text(115.0, 5.45, "Null / LODO FPR ↓", ha="right", va="center", fontsize=7.5, fontweight="bold", color=INK)
-    ax.text(115.0, 2.40, "Low-prev. power ↑", ha="right", va="center", fontsize=7.5, fontweight="bold", color=INK)
+    # Section labels tucked cleanly into open right space (zero overlap with 100% bar)
+    ax.text(118.0, 5.35, "Null / LODO FPR", ha="right", va="center", fontsize=7.3, fontweight="bold", color=INK)
+    ax.text(118.0, 0.00, "Low-prev. power", ha="right", va="center", fontsize=7.3, fontweight="bold", color=INK)
 
     ax.set_yticks(y_coords)
-    ax.set_yticklabels([it[0] for it in items], fontsize=7.7)
-    ax.set_xlim(-6.0, 118.0)
-    ax.set_ylim(-0.65, 6.28)
+    ax.set_yticklabels([it[0] for it in items], fontsize=7.6)
+    ax.set_xlim(0.0, 120.0)
+    ax.set_ylim(-0.62, 6.32)
     ax.set_xticks([0, 25, 50, 75, 100])
-    ax.set_xlabel("Trigger rate at nominal α = 0.01 (%)")
+    ax.set_xlabel("Trigger rate at α = 0.01 (%)")
     ax.set_title(r"Spectral $\sigma_1$ vs. Frobenius $Q$-gate")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.48, 1.04), ncol=2, frameon=False, fontsize=7.4, columnspacing=0.65, handletextpad=0.28)
-    panel_tag(ax, "b", dx=-0.28, dy=1.04)
+    ax.legend(
+        loc="upper center", bbox_to_anchor=(0.48, 1.04),
+        ncol=2, frameon=False, fontsize=7.6, columnspacing=1.0, handlelength=1.1,
+    )
+    panel_tag(ax, "b", dx=-0.34, dy=1.05)
 
     # ------------------------------------------------------------------
-    # Panel c: Blind OPA & structured init. ambiguity vs. true log beta
+    # Panel c: Categorical ambiguity & bias-variance trade-off (NO line chart)
     # ------------------------------------------------------------------
-    ax = axes[1, 0]
+    ax = fig.add_subplot(gs_l[1, 0])
     style_open_axes(ax, grid_axis="y")
 
     pos_betas = [0.1, 0.25, 0.5, 1.0, 2.0, 4.0]
-    # True log2 spacing mapped cleanly onto x in [1.2, 6.2]
-    b_min_l, b_max_l = np.log2(0.1), np.log2(4.0)
-
-    def _x_beta(bv: float) -> float:
-        return 1.25 + 5.05 * (np.log2(bv) - b_min_l) / (b_max_l - b_min_l)
-
-    x_pos_b = [_x_beta(bv) for bv in pos_betas]
-
-    # Vertical dashed divider between categorical beta = 0 and log-spaced beta > 0
-    ax.axvline(0.68, color="#64748B", lw=0.80, ls="--", zorder=1)
-
     nnls_nrmse = float(np.mean([
         float(r["c_nrmse_act"])
         for r in rec_rows
         if r["regime"] == "exact_coupled" and r["method"] == "Closed_NNLS"
     ]))
-    ax.axhline(nnls_nrmse, color=OI_SLATE, lw=0.95, ls=":", zorder=1)
-    ax.text(6.42, nnls_nrmse + 0.018, f"Closed-NNLS ({nnls_nrmse:.2f})", ha="right", va="bottom", fontsize=7.4, color=INK)
 
-    # At beta = 0: show BOTH 10 blind measured-spectrum (OPA) starts (seed 0) AND structured range
     opa_mcr_s0 = [
         float(r["c_nrmse_act"]) for r in opa_rows
         if r["anchor_mode"] == "exact_compact" and r["solver"] == "Fixed_H_MCR_ALS" and int(r["seed"]) == 0
-    ]
-    opa_mcr_all = [
-        float(r["c_nrmse_act"]) for r in opa_rows
-        if r["anchor_mode"] == "exact_compact" and r["solver"] == "Fixed_H_MCR_ALS"
     ]
     band_mcr_all = [
         float(r["c_nrmse_act"]) for r in band_rows
@@ -253,68 +222,104 @@ def main() -> None:
         if r["anchor_mode"] == "exact_compact" and r["solver"] == "CalGEP_HALS" and abs(float(r["beta"])) < 1e-9
     ]
 
-    rng_jit = np.random.default_rng(7)
-    x_mcr = -0.22
-    # Structured transfer range (thin vertical line)
-    ax.vlines(x_mcr, min(band_mcr_all), max(band_mcr_all), color=OI_VERMILION, lw=1.2, alpha=0.65, zorder=3)
-    ax.plot([x_mcr - 0.10, x_mcr + 0.10], [min(band_mcr_all), min(band_mcr_all)], color=OI_VERMILION, lw=1.0, zorder=3)
-    ax.plot([x_mcr - 0.10, x_mcr + 0.10], [max(band_mcr_all), max(band_mcr_all)], color=OI_VERMILION, lw=1.0, zorder=3)
-    # 10 blind OPA starts (jittered filled markers)
-    ax.scatter(
-        x_mcr + rng_jit.uniform(-0.09, 0.09, size=len(opa_mcr_s0)),
-        opa_mcr_s0,
-        s=22, color=OI_VERMILION, alpha=0.80, edgecolors="white", linewidths=0.35,
-        label=r"Fixed-$H$ MCR-ALS ($\beta=0$)", zorder=5,
-    )
-
-    x_h0 = 0.24
-    ax.vlines(x_h0, min(band_h0_all), max(opa_h0_s0), color=OI_AMBER, lw=1.2, alpha=0.65, zorder=3)
-    ax.plot([x_h0 - 0.10, x_h0 + 0.10], [min(band_h0_all), min(band_h0_all)], color=OI_AMBER, lw=1.0, zorder=3)
-    ax.plot([x_h0 - 0.10, x_h0 + 0.10], [max(opa_h0_s0), max(opa_h0_s0)], color=OI_AMBER, lw=1.0, zorder=3)
-    ax.scatter(
-        x_h0 + rng_jit.uniform(-0.08, 0.08, size=len(opa_h0_s0)),
-        opa_h0_s0,
-        s=20, marker="s", color=OI_AMBER, alpha=0.85, edgecolors="white", linewidths=0.35,
-        label=r"Unreg. HALS ($\beta=0$)", zorder=5,
-    )
-
-    # Positive beta curves (mean over 5 seeds x 10 blind OPA starts; identical to structured starts within <2e-4)
-    ex_means, ga_means = [], []
+    ex_means, ex_sds, ga_means = [], [], []
     for bv in pos_betas:
-        ex_v = [
-            float(r["c_nrmse_act"]) for r in opa_rows
-            if r["anchor_mode"] == "exact_compact" and r["solver"] == "CalGEP_HALS" and abs(float(r["beta"]) - bv) < 1e-9
+        # Compute per-seed means first so SD reflects the 5 independent simulation seeds cleanly
+        ex_seed_means = [
+            float(np.mean([
+                float(r["c_nrmse_act"]) for r in opa_rows
+                if r["anchor_mode"] == "exact_compact" and r["solver"] == "CalGEP_HALS"
+                and abs(float(r["beta"]) - bv) < 1e-9 and int(r["seed"]) == sd
+            ]))
+            for sd in range(5)
         ]
-        ga_v = [
-            float(r["c_nrmse_act"]) for r in opa_rows
-            if r["anchor_mode"] == "gaussian_tail" and r["solver"] == "CalGEP_HALS" and abs(float(r["beta"]) - bv) < 1e-9
+        ga_seed_means = [
+            float(np.mean([
+                float(r["c_nrmse_act"]) for r in opa_rows
+                if r["anchor_mode"] == "gaussian_tail" and r["solver"] == "CalGEP_HALS"
+                and abs(float(r["beta"]) - bv) < 1e-9 and int(r["seed"]) == sd
+            ]))
+            for sd in range(5)
         ]
-        ex_means.append(float(np.mean(ex_v)))
-        ga_means.append(float(np.mean(ga_v)))
+        ex_means.append(float(np.mean(ex_seed_means)))
+        ex_sds.append(float(np.std(ex_seed_means, ddof=1)))
+        ga_means.append(float(np.mean(ga_seed_means)))
 
-    ax.plot(x_pos_b, ex_means, color=OI_BLUE, lw=1.55, marker="o", ms=4.5, label="CalGEP (exact anchors)", zorder=6)
-    ax.plot(x_pos_b, ga_means, color=OI_TEAL, lw=1.35, ls="--", marker="^", ms=4.3, label="CalGEP (Gaussian tails)", zorder=5)
+    x_unreg = [0.0, 1.0]
+    x_cal = [2.25, 3.25, 4.25, 5.25, 6.25, 7.25]
 
-    ax.text(6.42, 0.028, "All blind OPA & structured\n" + r"starts collapse ($\mathrm{span} < 2\times 10^{-4}$)",
-            ha="right", va="bottom", fontsize=7.2, color=INK)
-    ax.text(-0.02, 0.885, f"OPA:\n{min(opa_mcr_all):.2f}–{max(opa_mcr_all):.2f}", ha="center", va="top", fontsize=7.0, color=INK)
+    ax.axvline(1.62, color="#94A3B8", lw=0.75, ls="--", zorder=1)
+    ax.axhline(nnls_nrmse, color=INK, lw=0.80, ls=":", zorder=1)
+    ax.text(7.70, nnls_nrmse + 0.018, f"Closed-NNLS ({nnls_nrmse:.2f})", ha="right", va="bottom", fontsize=7.2, color=INK)
 
-    ax.set_xlim(-0.65, 6.55)
-    ax.set_ylim(0.0, 0.92)
-    ax.set_xticks([0.0] + x_pos_b)
-    ax.set_xticklabels(["0", "0.1", "0.25", "0.5", "1", "2", "4"])
+    rng_jit = np.random.default_rng(7)
+    bar_w = 0.52
+
+    # Slot 0: Fixed-H MCR-ALS structured range + 10 blind OPA starts
+    ax.bar(
+        x_unreg[0], max(band_mcr_all) - min(band_mcr_all), bottom=min(band_mcr_all),
+        width=bar_w, color=C_CRIMSON_LT, alpha=0.35, edgecolor=C_CRIMSON, lw=0.85, zorder=2,
+        label=r"$\beta=0$ range",
+    )
+    ax.scatter(
+        x_unreg[0] + rng_jit.uniform(-0.14, 0.14, size=len(opa_mcr_s0)),
+        opa_mcr_s0,
+        s=20, color=C_CRIMSON, edgecolors="white", linewidths=0.35, zorder=5,
+        label="Blind OPA starts",
+    )
+
+    # Slot 1: Unreg. HALS structured range + 10 blind OPA starts
+    ax.bar(
+        x_unreg[1], max(opa_h0_s0) - min(band_h0_all), bottom=min(band_h0_all),
+        width=bar_w, color=C_OCHRE_LT, alpha=0.45, edgecolor=C_OCHRE, lw=0.85, zorder=2,
+    )
+    ax.scatter(
+        x_unreg[1] + rng_jit.uniform(-0.14, 0.14, size=len(opa_h0_s0)),
+        opa_h0_s0,
+        s=19, marker="s", color=C_OCHRE, edgecolors="white", linewidths=0.35, zorder=5,
+    )
+
+    # Slots 2..7: CalGEP bars (exact anchors, 5-seed mean +/- SD) + sea-teal diamonds (Gaussian tails)
+    ax.bar(
+        x_cal, ex_means, yerr=ex_sds, width=bar_w,
+        color=C_NAVY, alpha=0.90, edgecolor="none",
+        error_kw=dict(ecolor=INK, elinewidth=0.75, capsize=2.0, capthick=0.75),
+        zorder=3, label="CalGEP (exact)",
+    )
+    ax.scatter(
+        x_cal, ga_means, s=26, marker="D",
+        facecolors="white", edgecolors=C_TEAL, linewidths=1.25, zorder=6,
+        label="CalGEP (Gauss.)",
+    )
+
+    # Clean direct span label centered over the low beta=0.1..1 bars (well clear of beta=4)
+    ax.text(
+        4.10, 0.405, r"Init. span $< 2\times 10^{-4}$",
+        ha="center", va="bottom", fontsize=7.3, color=INK,
+    )
+
+    ax.set_xlim(-0.55, 7.82)
+    ax.set_ylim(0.0, 0.90)
+    ax.set_xticks(x_unreg + x_cal)
+    ax.set_xticklabels(["MCR\n(0)", "HALS\n(0)", "0.1", "0.25", "0.5", "1", "2", "4"], fontsize=7.5)
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8])
-    ax.set_xlabel(r"Overlap penalty $\beta$ (log scale for $\beta > 0$)")
+    ax.set_xlabel(r"Solver / overlap penalty $\beta$")
     ax.set_ylabel(r"Active-cell $C^*$ NRMSE")
-    ax.set_title("Blind OPA & structured init. ambiguity")
-    ax.legend(loc="upper right", frameon=False, fontsize=7.1, labelspacing=0.22, bbox_to_anchor=(1.02, 1.02))
-    panel_tag(ax, "c", dx=-0.18, dy=1.04)
+    ax.set_title("Initialization ambiguity vs. penalty")
+    ax.legend(
+        loc="upper right", ncol=2, frameon=False, fontsize=7.0,
+        columnspacing=0.60, handlelength=1.05, handletextpad=0.32,
+        bbox_to_anchor=(1.02, 1.02),
+    )
+    panel_tag(ax, "c", dx=-0.18, dy=1.05)
 
     # ------------------------------------------------------------------
-    # Panel d: Blind OPA resolved interferent spectrum overlay
+    # Panel d: Vertically aligned 2-track resolved spectra (small multiples)
     # ------------------------------------------------------------------
-    ax = axes[1, 1]
-    style_open_axes(ax, grid_axis="y")
+    gs_d = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=gs_r[1, 0], hspace=0.18)
+    ax_d1 = fig.add_subplot(gs_d[0, 0])
+    ax_d2 = fig.add_subplot(gs_d[1, 0])
+
     xr = _col(res_rows, "x_axis")
     w_true = _col(res_rows, "W1_true")
     w_mcr = _col(res_rows, "W1_mcr_blind_opa")
@@ -325,27 +330,42 @@ def main() -> None:
     cos_b025 = float(np.dot(w_b025, w_true))
     cos_b1 = float(np.dot(w_b1, w_true))
 
-    ax.plot(xr, w_true, color=INK, lw=1.60, label=r"True interferent $W_1^*$", zorder=5)
-    ax.plot(xr, w_mcr, color=OI_VERMILION, lw=1.35, ls="--", label=rf"Fixed-$H$ MCR-ALS ($\cos = {cos_mcr:.2f}$)", zorder=4)
-    ax.plot(xr, w_b025, color=OI_TEAL, lw=1.30, ls="-.", label=rf"CalGEP $\beta = 0.25$ ($\cos = {cos_b025:.2f}$)", zorder=6)
-    ax.plot(xr, w_b1, color=OI_BLUE, lw=1.30, ls="-", label=rf"CalGEP $\beta = 1$ ($\cos = {cos_b1:.2f}$)", zorder=3)
+    # Top track: Fixed-H MCR-ALS vs. grey filled silhouette of true W1*
+    style_open_axes(ax_d1, grid_axis="y")
+    ax_d1.fill_between(xr, 0.0, w_true, color=C_SILH, alpha=0.85, zorder=1, label=r"True $W_1^*$")
+    ax_d1.plot(xr, w_true, color=C_CHARCOAL, lw=0.95, zorder=2)
+    ax_d1.fill_between(xr, 0.0, w_mcr, where=(xr < 0.24), color=C_CRIMSON, alpha=0.22, zorder=3)
+    ax_d1.plot(xr, w_mcr, color=C_CRIMSON, lw=1.45, ls="--", zorder=4, label=rf"MCR-ALS ($\cos={cos_mcr:.2f}$)")
+    ax_d1.text(0.135, 0.082, r"Stolen $H_1$" + "\nanchor", ha="center", va="bottom", fontsize=7.2, color=INK)
+    ax_d1.set_xlim(0.0, 0.96)
+    ax_d1.set_ylim(0.0, 0.235)
+    ax_d1.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8])
+    ax_d1.set_xticklabels([])
+    ax_d1.set_yticks([0.0, 0.10, 0.20])
+    ax_d1.set_ylabel("Loading", fontsize=8.2)
+    ax_d1.set_title("Blind OPA resolved spectrum")
+    ax_d1.legend(
+        loc="upper right", frameon=False, fontsize=7.1,
+        handlelength=1.25, labelspacing=0.16, bbox_to_anchor=(1.02, 1.05),
+    )
+    panel_tag(ax_d1, "d", dx=-0.20, dy=1.10)
 
-    # Crisp bracket marking the stolen H1 anchor peak
-    y_st = 0.128
-    ax.plot([0.06, 0.21], [y_st, y_st], color=OI_VERMILION, lw=0.85)
-    ax.plot([0.06, 0.06], [y_st - 0.004, y_st + 0.004], color=OI_VERMILION, lw=0.85)
-    ax.plot([0.21, 0.21], [y_st - 0.004, y_st + 0.004], color=OI_VERMILION, lw=0.85)
-    ax.text(0.135, y_st + 0.006, r"$H_1$ anchor theft" + "\n(MCR-ALS)", ha="center", va="bottom", fontsize=7.4, color=INK)
-
-    ax.set_xlim(0.0, 0.85)
-    ax.set_ylim(0.0, 0.300)
-    ax.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8])
-    ax.set_yticks([0.0, 0.05, 0.10, 0.15, 0.20, 0.25])
-    ax.set_xlabel("Normalized spectral channel")
-    ax.set_ylabel("Unit-norm resolved loading")
-    ax.set_title("Blind OPA resolved spectrum")
-    ax.legend(loc="upper right", frameon=False, fontsize=7.2, labelspacing=0.24, handlelength=1.45, bbox_to_anchor=(1.01, 1.01))
-    panel_tag(ax, "d", dx=-0.18, dy=1.04)
+    # Bottom track: CalGEP (beta=0.25 & beta=1) vs. identical true W1* silhouette
+    style_open_axes(ax_d2, grid_axis="y")
+    ax_d2.fill_between(xr, 0.0, w_true, color=C_SILH, alpha=0.85, zorder=1)
+    ax_d2.plot(xr, w_true, color=C_CHARCOAL, lw=0.95, zorder=2)
+    ax_d2.plot(xr, w_b025, color=C_NAVY, lw=1.45, ls="-", zorder=4, label=rf"CalGEP $\beta=0.25$ ({cos_b025:.2f})")
+    ax_d2.plot(xr, w_b1, color=C_TEAL, lw=1.20, ls="-.", zorder=3, label=rf"CalGEP $\beta=1$ ({cos_b1:.2f})")
+    ax_d2.set_xlim(0.0, 0.96)
+    ax_d2.set_ylim(0.0, 0.235)
+    ax_d2.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8])
+    ax_d2.set_yticks([0.0, 0.10, 0.20])
+    ax_d2.set_ylabel("Loading", fontsize=8.2)
+    ax_d2.set_xlabel("Normalized spectral channel")
+    ax_d2.legend(
+        loc="upper right", frameon=False, fontsize=7.1,
+        handlelength=1.25, labelspacing=0.16, bbox_to_anchor=(1.02, 1.05),
+    )
 
     fig.savefig(OUT_LOCAL_PDF)
     sync_manuscript_copy(fig, OUT_LOCAL_PDF, "Fig1")

@@ -28,14 +28,14 @@ CHEMOLAB_FIG_DIR = FIG_DIR.parent / "manuscript" / "elsevier_chemolab" / "figure
 CBC_FULL_MM = 190.0
 CBC_FULL_IN = CBC_FULL_MM / 25.4  # 7.4803 in
 
-# ---- Colorblind-Safe Okabe-Ito Scientific Discrete Palette ----
-OI_BLUE = "#0072B2"          # Crisp deep ocean blue (Control / FCGR3A+ / CalGEP)
-OI_VERMILION = "#D55E00"     # Warm vermilion (IFN-beta / CD14+ / Severe / Target)
-OI_TEAL = "#009E73"          # Balanced bluish-green (Healthy / CD4+ T / Repair)
-OI_SKY = "#56B4E9"           # Clean sky blue (CD8+ T)
-OI_AMBER = "#E69F00"         # Clear goldenrod (B cells / Mild / Ductal)
-OI_PURPLE = "#CC79A7"        # Muted reddish-purple (DC)
-OI_SLATE = "#6C757D"         # Neutral charcoal-slate (Flu / NK / off-pathway)
+# ---- Refined Editorial Scientific Discrete Palette (consistent across Figs. 1-5) ----
+OI_BLUE = "#1F4E79"          # Deep editorial navy (CalGEP / primary)
+OI_VERMILION = "#C0392B"     # Editorial crimson (MCR-ALS / Q-gate / IFN-beta / target)
+OI_TEAL = "#2A8C82"          # Refined sea-teal (Joint-MU / secondary / Baron)
+OI_SKY = "#4B86B4"           # Clean steel-blue
+OI_AMBER = "#C67D24"         # Warm ochre (Unreg. beta=0 / uniform)
+OI_PURPLE = "#7E5A8A"        # Muted plum
+OI_SLATE = "#5A6B7C"         # Cool slate (Closed-NNLS / reference / neutral)
 
 INK = "#000000"              # Pure high-contrast black for ALL text and axes
 GRID_COLOR = "#EAECEF"       # Ultra-subtle neutral guide line
@@ -101,14 +101,28 @@ def _build_seq_cmap() -> LinearSegmentedColormap:
     return LinearSegmentedColormap.from_list("cbc_seq_crimson", list(zip(stops, cols)), N=256)
 
 
+def _build_navy_cmap() -> LinearSegmentedColormap:
+    """Clean white -> soft slate-blue -> deep editorial navy ramp for confusion/calibration matrices."""
+    stops = [0.0, 0.22, 0.50, 0.78, 1.0]
+    cols = [
+        "#FFFFFF",
+        "#DCE7F2",
+        "#7FA6CB",
+        "#2F6290",
+        "#153654",
+    ]
+    return LinearSegmentedColormap.from_list("cbc_seq_navy", list(zip(stops, cols)), N=256)
+
+
 def _build_repression_cmap() -> LinearSegmentedColormap:
-    """Perceptually uniform diverging blue-white-vermilion ramp centered at 0 for KO delta."""
-    cols = ["#08306B", "#1D619B", "#6BAED6", "#CFE3F2", "#FFFFFF", "#F8CFC4", "#D55E00"]
+    """Perceptually uniform diverging navy-white-crimson ramp centered at 0 for KO delta."""
+    cols = ["#0E3054", "#245A8E", "#70A4CE", "#D1E2F0", "#FFFFFF", "#F4CAC2", "#C0392B"]
     return LinearSegmentedColormap.from_list("cbc_repression", cols, N=256)
 
 
 CMAP_ACTIVITY = _build_activity_cmap()
 CMAP_SEQ = _build_seq_cmap()
+CMAP_NAVY = _build_navy_cmap()
 CMAP_REPRESS = _build_repression_cmap()
 
 

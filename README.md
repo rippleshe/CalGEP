@@ -8,11 +8,11 @@
 
 Projecting perturbed single-cell RNA-seq queries onto a frozen unperturbed gene expression program (GEP) dictionary $H \in \mathbb{R}_{\ge 0}^{K \times G}$ preserves comparable biological coordinates across experiments, yet low reconstruction error does not imply accurate reference coordinates. Whenever an unmodeled response $W^*$ shares genes with $H$, closed-set non-negative least squares (Closed-NNLS) absorbs shared expression into correlated reference usages (**coordinate leakage**) while truncating the observable residual. Opening the dictionary naively fails in reverse: single-matrix spectral denoising rules retain spurious components on unperturbed tissue carrying biological covariance and donor variation, whereas unconstrained joint expansion steals reference markers.
 
-**CalGEP** is a sparse CPU Python package for matched-protocol, QC-cleaned $\log(1 + \mathrm{CP10K})$ scRNA-seq matrices. Operating under one user-facing nominal significance level ($\alpha = 0.01$) with fixed canonical defaults and no pathway priors, it holds $H$ strictly frozen across three stages:
+**CalGEP** is a sparse CPU Python package for matched-protocol, quality-controlled $\log(1 + \mathrm{CP10K})$ scRNA-seq matrices. Operating under one nominal significance level ($\alpha = 0.01$) with fixed canonical defaults and no pathway priors, it holds $H$ fixed across three stages:
 
-1. **Exact Closed-Set Projection & Reference-Centered Residuals (Theorems 1 & 2A):** Solves $C_0 = \arg\min_{C \ge 0} \frac{1}{2}\|X - C H\|_F^2$ via zero-jitter thin-QR/SVD active-set NNLS and subtracts the usage-matched reference residual mean $\mu$ (preventing rank collapse at 100% perturbation prevalence).
-2. **Empirical Reference-Residual Spectral Calibration:** Compares leading singular values of $R = X - C_0 H - \mathbf{1}\mu^\top$ against a raw-count-free low-rank `ReferenceSketch` combining truncated $k$-NN importance weighting (Ionides, 2008), rectangular BBP singular-value shrinkage with orthogonal quadrature, and split-subspace ANOVA donor-block resampling ($D \ge 6$ reference donors recommended). Returns $C_0$ untouched whenever $\hat{L} = 0$.
-3. **Anchor-Constrained Cone HALS & Signed Readout (Theorems 2B & 3):** When $\hat{L} > 0$, holds $H$ fixed and minimizes
+1. **Exact Closed-Set Projection & Reference-Centered Residuals (Theorems 1 & 2A):** Solves $C_0 = \arg\min_{C \ge 0} \frac{1}{2}\|X - C H\|_F^2$ via thin-QR/SVD active-set NNLS and subtracts the usage-matched reference residual mean $\mu$ (preserving detectability at 100% perturbation prevalence).
+2. **Empirical Reference-Residual Spectral Calibration:** Compares leading singular values of $R = X - C_0 H - \mathbf{1}\mu^\top$ against a compact low-rank `ReferenceSketch` combining truncated $k$-NN importance weighting (Ionides, 2008), rectangular BBP singular-value shrinkage with orthogonal quadrature, and split-subspace ANOVA donor-block resampling ($D \ge 6$ reference donors recommended). Whenever $\hat{L} = 0$, $C_0$ is returned directly.
+3. **Anchor-Motivated Overlap-Regularized HALS & Signed Readout (Theorems 2B & 3):** When $\hat{L} > 0$, holds $H$ fixed and minimizes
 
 $$\min_{C, U, W \ge 0}\; \mathcal{J}_\beta(C, U, W) = \frac{1}{2}\|X - C H - U W\|_F^2 + \frac{\beta}{2}\sum_{m=1}^{\hat{L}} \|u_m\|_2^2 \|\bar{H} w_m\|_2^2, \qquad \bar{H} = \frac{H}{\|H\|_2},$$
 
@@ -112,7 +112,7 @@ pwsh -File manuscript/elsevier_chemolab/compile.ps1
 pwsh -File manuscript/elsevier_cbc/compile.ps1
 ```
 
-All benchmark scripts in `benchmarks/` operate strictly on the four public human scRNA-seq cohorts below (placed under `data/raw/`, excluded from version control):
+All benchmark scripts in `benchmarks/` operate on the four public human scRNA-seq cohorts below (placed under `data/raw/`, excluded from version control):
 
 | Cohort | Accession / Source | Expected Local File(s) |
 | :--- | :--- | :--- |
@@ -125,9 +125,9 @@ All benchmark scripts in `benchmarks/` operate strictly on the four public human
 
 ## Operating Scope & Boundaries
 
-- **Matched-protocol QC-cleaned log1p scope:** CalGEP is designed for downstream linear program mapping on matched-protocol $\log(1 + \mathrm{CP10K})$ matrices, not cross-protocol batch integration or raw-UMI droplet count modeling. High-ambient droplet datasets should undergo upstream decontamination (e.g., CellBender or SoupX) before mapping.
-- **Conservative finite-reference calibration:** Spectral calibration acts as a conservative finite-reference false-alarm filter ($\mathrm{FPR} < \alpha$ empirically) rather than a distribution-free universal 1% FPR guarantee; donor-block resampling trades moderate-shift power when few reference donors are available ($D \ge 6$ recommended).
-- **Approximate anchors & Stage-2/3 separation:** Real NMF dictionaries satisfy Theorem 2B's zero-overlap anchor conditions only approximately. Because Stage 3 fits non-negative uncentered $X$ to protect $C$ from baseline-mean shift, persistent shared background can enter non-negative $W$ once $\hat{L} > 0$, while coordinate mitigation $C$ and Stage-1 centered readout $W_\pm$ remained empirically stable under tested near-orthogonal and near-$H$ shared backgrounds.
+- **Matched-protocol $\log(1 + \mathrm{CP10K})$ scope:** CalGEP targets linear program mapping on matched-protocol, quality-controlled $\log(1 + \mathrm{CP10K})$ matrices; workflows centered on cross-protocol batch integration or raw-UMI droplet count modeling remain better served by dedicated integration tools. High-ambient droplet datasets benefit from upstream decontamination (e.g., CellBender or SoupX) prior to mapping.
+- **Finite-reference nonparametric calibration:** Spectral calibration provides conservative finite-reference filtering ($\mathrm{FPR} < \alpha$ empirically across $\alpha \in [0.005, 0.50]$); donor-block resampling trades moderate-shift sensitivity when few reference donors are available ($D \ge 6$ recommended).
+- **Approximate anchors & two-stage centering:** Biological NMF dictionaries satisfy Theorem 2B's zero-overlap anchor conditions approximately. Because Stage 3 fits uncentered non-negative $X$ to keep $C$ anchored when $H\mu < 0$, persistent shared backgrounds can partially enter non-negative $W$ once $\hat{L} > 0$, while coordinate mitigation $C$ and Stage-1 centered readout $W_\pm$ remain stable across tested near-orthogonal and near-$H$ backgrounds.
 
 ---
 
