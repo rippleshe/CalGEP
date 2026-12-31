@@ -1167,12 +1167,15 @@ def test_deliverables_and_structure():
         "results/calibration/papalexi_loro_null.csv",
         "results/theory/chemometrics_spectra_profiles.csv",
         "results/theory/chemometrics_spectra_gate.csv",
+        "results/theory/chemometrics_spectra_gate_val.csv",
         "results/theory/chemometrics_spectra_recovery.csv",
         "results/theory/chemometrics_spectra_beta.csv",
         "results/theory/chemometrics_spectra_rank.csv",
         "results/theory/chemometrics_spectra_band.csv",
+        "results/theory/chemometrics_spectra_init_summary.csv",
         "results/theory/monocyte_precision_recall_audit.csv",
         "results/calibration/ref_q_gate_comparison.csv",
+        "results/calibration/fullgene_q_vs_sigma1_audit.csv",
         "results/calibration/disjoint_dict_cal_audit.csv",
         "results/calibration/neff_covariate_audit.csv",
         "results/calibration/qc_doublet_ambient_stress.csv",
@@ -1301,6 +1304,15 @@ def test_scripts_and_latex_hygiene():
             assert "`" not in txt, f"Unconverted Markdown backtick found in {folder}/{tex_name}"
             assert "202610542114" not in txt, f"Removed grant ID leaked into {folder}/{tex_name}"
             assert "Funding acquisition" not in txt, f"Removed CRediT Funding acquisition leaked into {folder}/{tex_name}"
+            for bad_claim in (
+                "entire feasible band",
+                "deterministic point",
+                "Q blind",
+                "stayed silent on \\FprFourHundredFrac",
+                "remained \\DisjNullFPFrac\\ silent",
+                "\\phi = 0.65",
+            ):
+                assert bad_claim not in txt, f"Overclaim/typo {bad_claim!r} leaked into {folder}/{tex_name}"
             dev_tags = re.findall(r"exp\d+[a-z]?", txt)
             assert not dev_tags, f"Developer ID tags {dev_tags[:5]} leaked into {folder}/{tex_name}"
         main_tex = (mdir / "main.tex").read_text(encoding="utf-8")

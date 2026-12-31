@@ -1,5 +1,5 @@
 Closed-set NMF projection couples coordinate leakage to residual truncation.
-Reference-residual rank gating holds 400 nulls and 12 LODO donors silent.
-Overlap-regularized HALS collapses Fixed-H MCR-ALS rotational ambiguity bands.
-CalGEP preserves true state shifts while cutting coexisting error by 40.0%.
+Reference-residual rank gating triggers 0/400 nulls and 0/12 LODO donors.
+Overlap-regularized HALS curbs Fixed-H MCR-ALS initialization sensitivity.
+CalGEP preserves shift magnitude while cutting coexisting error by 40.0%.
 Prior-free recovery mitigates blood drift, isolates acinar cells, and ranks IFNGR.

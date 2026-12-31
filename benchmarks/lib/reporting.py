@@ -198,7 +198,7 @@ def sync_latex_macros_and_manifest(
             f2_coex_mcr_sr = float(_f2_sub("Coexisting_Shift_Leakage", "Fixed_H_MCR_ALS_Gated")["shift_corr_r"].mean())
 
     bg_null_fp, bg_null_tot = 0, 20
-    bg_w_cos_1x, bg_w_cos_4x, bg_wpm_cos_4x = 0.040, 0.168, 0.002
+    bg_w_cos_0x, bg_w_cos_1x, bg_w_cos_4x, bg_wpm_cos_4x = 0.004, 0.040, 0.168, 0.002
     bg_c_red_0x, bg_c_red_4x, bg_wpm_r_4x = 50.6, 50.7, 0.945
     bg_nh_null_fp, bg_nh_null_tot = 0, 20
     bg_nh_w_cos_0x, bg_nh_w_cos_4x = 0.260, 0.302
@@ -211,6 +211,7 @@ def sync_latex_macros_and_manifest(
         bg_null_fp = int(dbg_n["detected"].sum())
         bg_null_tot = int(len(dbg_n))
         dbg_m = dbg_o[dbg_o["regime"] == "Mixed_50pct"]
+        bg_w_cos_0x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 0.0)]["w_bg_cos_agg"].mean())
         bg_w_cos_1x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 1.0)]["w_bg_cos_agg"].mean())
         bg_w_cos_4x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 4.0)]["w_bg_cos_agg"].mean())
         bg_wpm_cos_4x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 4.0)]["w_pm_bg_cos"].mean())
@@ -282,6 +283,28 @@ def sync_latex_macros_and_manifest(
         dsrk = pd.read_csv(p_srk)
         spec_rank_exact = int(dsrk["exact_rank"].sum())
         spec_rank_tot = int(len(dsrk))
+
+    spec_mcr_cdiff, spec_cg_b1_cdiff, spec_fg_q_agree, spec_fg_tot = 0.605, 8.7e-6, 33, 34
+    spec_fg_q_rmin, spec_fg_q_rmax = 0.994, 1.015
+    spec_val_cg_fp, spec_val_q_fp = 0, 3
+    p_isum = res_path("chemometrics_spectra_init_summary.csv", base_dir=res_dir)
+    if p_isum.exists():
+        dis = pd.read_csv(p_isum)
+        dis_ex = dis[dis["anchor_mode"] == "exact_compact"]
+        spec_mcr_cdiff = float(dis_ex[dis_ex["solver"] == "Fixed_H_MCR_ALS"]["max_c_pair_diff"].mean())
+        spec_cg_b1_cdiff = float(dis_ex[(dis_ex["solver"] == "CalGEP_HALS") & np.isclose(dis_ex["beta"], 1.0)]["max_c_pair_diff"].mean())
+    p_fgq = res_path("fullgene_q_vs_sigma1_audit.csv", base_dir=res_dir)
+    if p_fgq.exists():
+        dfgq = pd.read_csv(p_fgq)
+        spec_fg_q_agree = int(dfgq["q_agree"].sum())
+        spec_fg_tot = int(len(dfgq))
+        spec_fg_q_rmin = float(dfgq["tau_q_sk_over_fg"].min())
+        spec_fg_q_rmax = float(dfgq["tau_q_sk_over_fg"].max())
+    p_valn = res_path("chemometrics_spectra_gate_val.csv", base_dir=res_dir)
+    if p_valn.exists():
+        dvn = pd.read_csv(p_valn)
+        spec_val_cg_fp = int(dvn["calgep_triggered_nom"].sum())
+        spec_val_q_fp = int(dvn["ref_q_triggered_nom"].sum())
 
     disj_null_fp, disj_null_tot, disj_pert_det, disj_pert_tot = 0, 10, 15, 15
     p_disj = res_path("disjoint_dict_cal_audit.csv", base_dir=res_dir)
@@ -664,6 +687,7 @@ def sync_latex_macros_and_manifest(
         "FactCoexCalgepShiftR": f"{f2_coex_cg_sr:.3f}",
         "FactCoexNnlsShiftR": f"{f2_coex_nnls_sr:.3f}",
         "BgNullFPFrac": f"{bg_null_fp}/{bg_null_tot}",
+        "BgWCosZeroX": f"{bg_w_cos_0x:.3f}",
         "BgWCosOneX": f"{bg_w_cos_1x:.3f}",
         "BgWCosFourX": f"{bg_w_cos_4x:.3f}",
         "BgWpmCosFourX": f"{bg_wpm_cos_4x:.3f}",
@@ -721,6 +745,13 @@ def sync_latex_macros_and_manifest(
         "SpecCalgepBetaOneNrmse": f"{spec_cg_b1_nrmse:.3f}",
         "SpecNnlsNrmse": f"{spec_nnls_nrmse:.3f}",
         "SpecRankExactFrac": f"{spec_rank_exact}/{spec_rank_tot}",
+        "SpecMcrCDiff": f"{spec_mcr_cdiff:.3f}",
+        "SpecCalgepBetaOneCDiff": _fmt_sci_tex(spec_cg_b1_cdiff),
+        "SpecFgQAgreeFrac": f"{spec_fg_q_agree}/{spec_fg_tot}",
+        "SpecFgQRatioMin": f"{spec_fg_q_rmin:.3f}",
+        "SpecFgQRatioMax": f"{spec_fg_q_rmax:.3f}",
+        "SpecValCgNullFP": f"{spec_val_cg_fp}/100",
+        "SpecValQNullFP": f"{spec_val_q_fp}/100",
         "DisjNullFPFrac": f"{disj_null_fp}/{disj_null_tot}",
         "DisjPertDetFrac": f"{disj_pert_det}/{disj_pert_tot}",
         "NeffNullMin": f"{neff_null_min:.3f}",

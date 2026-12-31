@@ -49,6 +49,7 @@ RESULT_CATEGORIES: dict[str, str] = {
     "covariate_mean_discrepancy.csv": "calibration",
     "qc_doublet_ambient_stress.csv": "calibration",
     "ref_q_gate_comparison.csv": "calibration",
+    "fullgene_q_vs_sigma1_audit.csv": "calibration",
     "disjoint_dict_cal_audit.csv": "calibration",
     "neff_covariate_audit.csv": "calibration",
     # Benchmarks & ablations
@@ -82,11 +83,13 @@ RESULT_CATEGORIES: dict[str, str] = {
     "stage3_background_coexistence.csv": "theory",
     "m1_invariance_and_init_stability.csv": "theory",
     "chemometrics_spectra_gate.csv": "theory",
+    "chemometrics_spectra_gate_val.csv": "theory",
     "chemometrics_spectra_recovery.csv": "theory",
     "chemometrics_spectra_beta.csv": "theory",
     "chemometrics_spectra_rank.csv": "theory",
     "chemometrics_spectra_profiles.csv": "theory",
     "chemometrics_spectra_band.csv": "theory",
+    "chemometrics_spectra_init_summary.csv": "theory",
     "monocyte_precision_recall_audit.csv": "theory",
     # Biology & clinical validation
     "biology_enrichment.csv": "biology",

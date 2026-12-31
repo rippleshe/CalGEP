@@ -15,9 +15,14 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 import shutil
+import sys
 
 import matplotlib.pyplot as plt
 import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 from figures._calgep_style import (
     CBC_FULL_IN,
@@ -210,14 +215,14 @@ def main() -> None:
     ax.vlines(x_mcr, mcr_min, mcr_max, color=OI_VERMILION, lw=2.2, zorder=4)
     ax.plot([x_mcr - 0.10, x_mcr + 0.10], [mcr_min, mcr_min], color=OI_VERMILION, lw=1.4, zorder=4)
     ax.plot([x_mcr - 0.10, x_mcr + 0.10], [mcr_max, mcr_max], color=OI_VERMILION, lw=1.4, zorder=4)
-    ax.plot(x_mcr, mcr_mean, marker="D", ms=5.0, color=OI_VERMILION, linestyle="none", label="Fixed-$H$ MCR-ALS band", zorder=5)
+    ax.plot(x_mcr, mcr_mean, marker="D", ms=5.0, color=OI_VERMILION, linestyle="none", label="Fixed-$H$ MCR-ALS (init. range)", zorder=5)
 
     # Unregularized HALS beta=0 vertical range bar at x = +0.16
     x_h0 = 0.16
     ax.vlines(x_h0, h0_min, h0_max, color=OI_AMBER, lw=2.2, zorder=4)
     ax.plot([x_h0 - 0.10, x_h0 + 0.10], [h0_min, h0_min], color=OI_AMBER, lw=1.4, zorder=4)
     ax.plot([x_h0 - 0.10, x_h0 + 0.10], [h0_max, h0_max], color=OI_AMBER, lw=1.4, zorder=4)
-    ax.plot(x_h0, h0_mean, marker="s", ms=4.5, color=OI_AMBER, linestyle="none", label=r"Unreg. HALS ($\beta=0$) band", zorder=5)
+    ax.plot(x_h0, h0_mean, marker="s", ms=4.5, color=OI_AMBER, linestyle="none", label=r"Unreg. HALS ($\beta=0$, init. range)", zorder=5)
 
     # Positive beta curves (collapsed band width < 0.0002)
     ex_means, ga_means = [], []
@@ -239,7 +244,7 @@ def main() -> None:
     ax.set_yticks([0.0, 0.15, 0.30, 0.45, 0.60, 0.75])
     ax.set_xlabel(r"Overlap penalty $\beta$")
     ax.set_ylabel(r"Active-cell $C^*$ NRMSE")
-    ax.set_title("Feasible MCR band collapse")
+    ax.set_title("Init.-sensitivity NRMSE range")
     ax.legend(loc="upper right", frameon=False, fontsize=7.4, labelspacing=0.30, bbox_to_anchor=(1.01, 1.02))
     panel_tag(ax, "c", dx=-0.14, dy=1.04)
 
