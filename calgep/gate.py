@@ -232,7 +232,44 @@ def spectral_novelty_gate(
     alpha: float = 0.01,
     seed: int = 0,
 ) -> tuple[int, np.ndarray, float, tuple[np.ndarray, np.ndarray, np.ndarray]]:
-    """Determine novel GEPs via empirically calibrated BBP-shrunk Multinomial-Gram RefCal-Gate."""
+    """Estimate novel program rank via empirically calibrated reference-residual spectral gating.
+
+    Parameters
+    ----------
+    R_centered : ndarray or LinearOperator, shape (N, G)
+        Reference-centered query residual matrix or matrix-free operator ``X - C_0 H - 1 mu^T``.
+    ref_sketch : dict, optional
+        Compact reference summary from :func:`calgep.build_reference_sketch`.
+    R_ref : ndarray, optional
+        Raw reference residuals used to build a sketch on the fly if ``ref_sketch`` is omitted.
+    ref_weights : ndarray, optional
+        Non-negative composition-matching resampling weights over the ``N_0`` reference cells.
+    ref_donors : array-like, optional
+        Reference donor labels used only when building a sketch from ``R_ref``.
+    query_donors : array-like, optional
+        Query donor labels of length ``N`` for multi-donor block calibration.
+    allow_perm_fallback : bool, default=False
+        Explicit opt-in for Horn's parallel analysis permutation fallback when no reference is supplied.
+    k_max : int, optional
+        Maximum number of leading singular values evaluated (default ``min(20, N-1, G-1)``).
+    n_draws : int, default=200
+        Number of bootstrap replicates for Phipson--Smyth quantile thresholding.
+    alpha : float, default=0.01
+        Nominal significance level in ``(0, 1)``.
+    seed : int, default=0
+        Random seed for SVD and resampling draws.
+
+    Returns
+    -------
+    k_new : int
+        Number of query residual singular values exceeding ``threshold``.
+    singular_values : ndarray, shape (k_eval,)
+        Leading singular values of ``R_centered``.
+    threshold : float
+        Calibrated spectral threshold ``tau_alpha``.
+    svd_factors : tuple of (U, S, Vt)
+        Leading randomized SVD factors used to initialize Stage-3 cone HALS.
+    """
     is_linop = isinstance(R_centered, LinearOperator)
     if is_linop:
         n_q, g = R_centered.shape

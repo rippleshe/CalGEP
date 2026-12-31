@@ -1,4 +1,4 @@
-"""First-principles synthetic scRNA-seq generator for Open-Set GEP Mapping."""
+"""Controlled negative-binomial synthetic scRNA-seq generator for open-set GEP mapping."""
 
 from __future__ import annotations
 import numpy as np

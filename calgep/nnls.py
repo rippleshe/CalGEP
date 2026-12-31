@@ -118,7 +118,25 @@ def _rsvd_operator(
 
 
 def fit_nnls_batch(X: Any, H: Any) -> np.ndarray:
-    """Solve min_{C >= 0} ||X - C H||_F^2 exactly via thin-QR (SVD fallback if rank-deficient), zero jitter."""
+    """Solve exact row-wise closed-set NNLS ``min_{C >= 0} ||X - C H||_F^2`` without ridge jitter.
+
+    Reduces each cell's ``G``-dimensional regression to a ``K``-dimensional active-set problem via
+    thin QR factorization of ``H^T``, verifying conditioning from the exact singular values of the
+    ``K x K`` factor ``R`` and falling back cleanly to thin SVD when ``H`` is ill-conditioned or
+    rank-deficient.
+
+    Parameters
+    ----------
+    X : ndarray or scipy.sparse.spmatrix, shape (N, G)
+        Non-negative expression matrix.
+    H : ndarray, shape (K, G)
+        Non-negative dictionary matrix.
+
+    Returns
+    -------
+    C : ndarray, shape (N, K)
+        Exact non-negative least squares usage matrix.
+    """
     X_mat = _validate_query_matrix(X, "X", nonneg=True)
     H_arr = _to_dense_2d(H, "H", nonneg=True)
     if X_mat.shape[1] != H_arr.shape[1]:

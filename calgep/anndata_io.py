@@ -22,7 +22,39 @@ def fit_calgep_anndata(
     copy: bool = False,
     **calgep_kwargs: Any,
 ) -> dict[str, Any] | tuple[Any, dict[str, Any]]:
-    """Map an AnnData query onto a frozen reference dictionary with input and gene-alignment checks."""
+    """Map an AnnData query onto a frozen reference dictionary with gene alignment and scale checks.
+
+    Validates non-negative log-normalized input, aligns query genes to ``ref_genes`` (zero-filling
+    missing reference genes when overlap meets ``min_gene_overlap``), runs :func:`calgep.fit_calgep`,
+    and stores outputs in ``adata.obsm["X_calgep_ref"]``, ``adata.obsm["X_calgep_new"]``,
+    ``adata.obs["calgep_novelty"]``, and ``adata.uns["calgep"]``.
+
+    Parameters
+    ----------
+    adata_query : anndata.AnnData
+        Query single-cell dataset on non-negative log1p scale.
+    H_ref : ndarray, shape (K, G)
+        Frozen unit-L2 reference program dictionary aligned with ``ref_genes``.
+    ref_genes : sequence of str, length G
+        Unique gene identifiers matching the columns of ``H_ref``.
+    ref_sketch : dict, optional
+        Precomputed reference sketch from :func:`calgep.build_reference_sketch`.
+    layer : str, optional
+        Optional ``adata_query.layers`` key to map instead of ``adata_query.X``.
+    donor_key : str, optional
+        Column in ``adata_query.obs`` supplying query donor labels for donor-block calibration.
+    min_gene_overlap : float, default=0.80
+        Minimum fraction of ``ref_genes`` required in ``adata_query.var_names``.
+    copy : bool, default=False
+        If True, annotate and return a copy ``(adata, result)`` instead of mutating in place.
+    **calgep_kwargs
+        Additional keyword arguments forwarded to :func:`calgep.fit_calgep`.
+
+    Returns
+    -------
+    dict or tuple of (AnnData, dict)
+        Result dictionary from :func:`calgep.fit_calgep`, or ``(adata_copy, result)`` when ``copy=True``.
+    """
     adata = adata_query.copy() if copy else adata_query
     if layer is not None:
         if layer not in adata.layers:

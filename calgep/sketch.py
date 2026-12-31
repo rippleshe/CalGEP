@@ -1,4 +1,4 @@
-"""Compact raw-count-free ReferenceSketch with Radon-Nikodym-inspired k-NN correction and BBP shrinkage."""
+"""Compact raw-count-free ReferenceSketch with truncated k-NN importance weighting and BBP shrinkage."""
 
 from __future__ import annotations
 
@@ -170,7 +170,41 @@ def build_reference_sketch(
     min_donor_cells: int = 50,
     seed: int = 0,
 ) -> dict[str, Any]:
-    """Precompute a compact, raw-count-free low-rank ReferenceSketch (linear in N_ref)."""
+    """Precompute a compact, raw-count-free low-rank ReferenceSketch offline.
+
+    Compresses centered reference closed-set residuals into a rank-r BBP-shrunk score matrix,
+    right singular vectors, conserved per-cell orthogonal residual energies, and an offline k-NN
+    index cache (plus split-subspace ANOVA donor statistics when ``ref_donors`` includes at least
+    two donors with ``>= min_donor_cells`` cells; ``D >= 6`` recommended).
+
+    Parameters
+    ----------
+    X_ref : ndarray or scipy.sparse.spmatrix, optional
+        Unperturbed reference expression matrix of shape ``(N_0, G)`` (non-negative log1p scale).
+    H_ref : ndarray, optional
+        Frozen unit-L2 reference dictionary of shape ``(K, G)``.
+    C_ref : ndarray, optional
+        Precomputed closed-set reference usages of shape ``(N_0, K)``; solved via NNLS if omitted.
+    R_ref : ndarray, optional
+        Precomputed reference residual matrix of shape ``(N_0, G)`` (alternative to ``X_ref, H_ref``).
+    ref_donors : array-like, optional
+        Donor labels of length ``N_0`` enabling split-subspace ANOVA donor-block resampling.
+    ref_features : ndarray, optional
+        Optional custom feature matrix for k-NN composition matching (defaults to ``C_ref``).
+    enable_usage_matching : bool, default=True
+        Whether to build the k-NN usage-matching cache.
+    rank : int, default=64
+        Maximum truncated SVD rank stored in the compact sketch.
+    min_donor_cells : int, default=50
+        Minimum cell count required for a reference donor to enter donor-block estimation.
+    seed : int, default=0
+        Random seed for truncated SVD.
+
+    Returns
+    -------
+    dict
+        Compact sketch dictionary passed directly to :func:`fit_calgep` or :func:`spectral_novelty_gate`.
+    """
     if rank < 1:
         raise ValueError(f"rank must be >= 1, got {rank}.")
     if min_donor_cells < 2:
