@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use CalGEP in your research, please cite it as below."
 title: "CalGEP: calibrated open-set reference mapping repairs coordinate leakage in single-cell gene expression programs"
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-31"
 license: MIT
 repository-code: "https://github.com/rippleshe/CalGEP"

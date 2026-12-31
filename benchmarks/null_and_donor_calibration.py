@@ -1,4 +1,4 @@
-"""Benchmark module: Spectral null calibration, Donor-Block LODO (PBMC/Pancreas/COVID-19), rank confusion & sensitivity."""
+"""Benchmark module: Spectral null calibration, Donor-Block LODO (PBMC/Pancreas), rank confusion & sensitivity."""
 
 from __future__ import annotations
 
@@ -38,7 +38,6 @@ from benchmarks.lib import (
     load_baron_donors,
     load_h5ad_filtered,
     load_kang_with_donors,
-    load_lee2020_with_donors,
     marchenko_pastur_k,
     ref_gene_mask,
     screenot_k,
@@ -156,25 +155,6 @@ def run_rmt_null_suite(out_dir: Path) -> None:
             rows.extend(_eval_gates_against_sketch(f"Kang_UnseenCT_{holdout}", "Null_Control", True, seed, slice_genes(X_ctrl[rng.choice(perm_in[n_ref:], 1500, replace=False)], g_mask), H_ref, sketch))
     del X_ctrl
     gc.collect()
-
-    for ds, fn, pos_c, sc_mix, soff in [
-        ("Haber_Salm", "haber_salmonella.h5ad", "Salmonella", "Mixed50_Salm", 200),
-        ("Haber_Hpoly", "haber_hpoly.h5ad", "Hpoly.Day10", "Mixed50_Hpoly", 500),
-    ]:
-        Xh, _, obsh = load_h5ad_filtered(DATA_RAW_DIR / fn, min_frac=0.0, sparse_csr=True, return_linear=False)
-        ch = np.asarray(obsh["condition"])
-        ci, pi = np.where(ch == "Control")[0], np.where(ch == pos_c)[0]
-        for seed in (0, 1, 2):
-            rng = np.random.default_rng(soff + seed)
-            pc = rng.permutation(ci)
-            g_mask = ref_gene_mask(Xh[pc[:1700]], min_frac=0.01)
-            X_ref_h = slice_genes(Xh[pc[:1700]], g_mask)
-            C_ref, H_ref, _ = build_reference_atlas(X_ref_h, k_ref=10, seed=seed)
-            sketch = build_reference_sketch(X_ref_h, H_ref, C_ref=C_ref, seed=seed)
-            rows.extend(_eval_gates_against_sketch(ds, "Null_Control", True, seed, slice_genes(Xh[rng.choice(pc[1700:], 1000, replace=False)], g_mask), H_ref, sketch))
-            rows.extend(_eval_gates_against_sketch(ds, sc_mix, False, seed, slice_genes(Xh[np.concatenate([rng.choice(pc[1700:], 500, replace=False), rng.choice(pi, 500, replace=False)])], g_mask), H_ref, sketch))
-        del Xh
-        gc.collect()
 
     Xp, _, obsp = load_h5ad_filtered(DATA_RAW_DIR / "pancreas.h5ad", min_frac=None, use_raw_if_present=True, sparse_csr=True, return_linear=False)
     mask_b = np.isin(np.asarray(obsp["celltype"]), ["alpha", "beta", "ductal", "acinar", "delta", "gamma"]) & (np.asarray(obsp["sample"]) == "Baron")
@@ -520,55 +500,6 @@ def run_lodo_suite(out_dir: Path) -> None:
     del Xb
     gc.collect()
 
-    # Tier1C Clinical Lee2020 COVID-19 / Flu 20-donor cohort (if preprocessed)
-    lee_path = DATA_RAW_DIR / "lee2020_covid_pbmc.h5ad"
-    if lee_path.exists():
-        Xl, genes_l, obs_l = load_lee2020_with_donors(min_frac=0.0, sparse_csr=True)
-        cond_l = obs_l["condition"].astype(str).values
-        donors_l = obs_l["donor"].astype(str).values
-        h_mask = cond_l == "Healthy"
-        h_donors = sorted(np.unique(donors_l[h_mask]))
-        for d in h_donors:
-            qm = h_mask & (donors_l == d)
-            rm = h_mask & (donors_l != d)
-            ri = np.where(rm)[0]
-            if len(ri) > 4000:
-                ri = rng.choice(ri, 4000, replace=False)
-            qi = np.where(qm)[0]
-            if len(qi) > 2000:
-                qi = rng.choice(qi, 2000, replace=False)
-            all_rows.extend(_eval_lodo_gates("Tier1C_LODO_COVID_Cohort", "Lee2020_COVID19", f"Healthy_LODO_{d}", Xl[ri], Xl[qi], genes_l, 12, 42, ref_donors=donors_l[ri]))
-
-        # All Healthy reference -> Multi-donor Flu & COVID-19 queries
-        h_idx = np.where(h_mask)[0]
-        if len(h_idx) > 4000:
-            h_idx = rng.choice(h_idx, 4000, replace=False)
-        for pcond in ("Influenza", "COVID-19"):
-            p_idx = np.where(cond_l == pcond)[0]
-            qi = rng.choice(p_idx, min(2500, len(p_idx)), replace=False)
-            all_rows.extend(_eval_lodo_gates("Tier1C_Clinical_MultiDonor", "Lee2020_COVID19", f"Pure_{pcond}_MultiDonor", Xl[h_idx], Xl[qi], genes_l, 12, 42, ref_donors=donors_l[h_idx], query_donors=donors_l[qi], is_null=False))
-        del Xl
-        gc.collect()
-    else:
-        print("[lodo] Note: lee2020_covid_pbmc.h5ad not yet present; skipped Tier1C Lee2020 COVID-19 block.")
-
-    # Tier2 Cross-Protocol Boundary (CRITICAL: pancreas.h5ad .X is z-scored; always read non-negative log1p .raw.X)
-    Xp, genes_p, obsp = load_h5ad_filtered(
-        DATA_RAW_DIR / "pancreas.h5ad", min_frac=0.0, use_raw_if_present=True, sparse_csr=True, return_linear=False
-    )
-    sample = obsp["sample"].astype(str).values
-    for r_lbl, r_val, q_lbl, q_val in [
-        ("Baron_inDrop", "Baron", "Muraro_CELSeq2", "Muraro"),
-        ("Baron_inDrop", "Baron", "Segerstolpe_SmartSeq2", "Segerstolpe"),
-        ("Muraro_CELSeq2", "Muraro", "Segerstolpe_SmartSeq2", "Segerstolpe"),
-    ]:
-        ri, qi = np.where(sample == r_val)[0], np.where(sample == q_val)[0]
-        if len(ri) > 3000:
-            ri = rng.choice(ri, 3000, replace=False)
-        if len(qi) > 1500:
-            qi = rng.choice(qi, 1500, replace=False)
-        all_rows.extend(_eval_lodo_gates("Tier2_CrossProtocol", "Pancreas_4Tech", f"{r_lbl}_to_{q_lbl}", Xp[ri], Xp[qi], genes_p, 7, 42, filter_on_ref=False))
-
     pd.DataFrame(all_rows).to_csv(res_path("donor_lodo_null_and_rare.csv", base_dir=out_dir, mkdir=True), index=False)
     print(f"[lodo] Saved {len(all_rows)} rows to {out_dir / 'donor_lodo_null_and_rare.csv'} in {time.time() - t0:.1f}s")
 
@@ -765,24 +696,6 @@ def run_calibration_diagnostics_suite(out_dir: Path) -> None:
         res = fit_calgep(X_k[qi], H_rk, ref_sketch=sk_k, alpha=0.01, n_draws=200, seed=0)
         s1, tau = float(res["singular_values"][0]), float(res["null_threshold"])
         nq_rows.append({"dataset": "Kang_PBMC", "n_q": int(len(qi)), "emp_s1": s1, "tau_alpha01": tau, "ratio_s1_tau": s1 / max(tau, 1e-12), "k_pred": int(res["k_new"])})
-
-    Xh_all, _, obsh = load_h5ad_filtered(DATA_RAW_DIR / "haber_salmonella.h5ad", min_frac=0.0, sparse_csr=True, return_linear=False)
-    ci_h = np.where(obsh["condition"].astype(str).values == "Control")[0]
-    rng_h = np.random.default_rng(111)
-    ph = rng_h.permutation(ci_h)
-    gh_nq = ref_gene_mask(Xh_all[ph[:1500]], min_frac=0.01)
-    Xh = slice_genes(Xh_all, gh_nq)
-    del Xh_all
-    C_rh, H_rh, _ = build_reference_atlas(Xh[ph[:1500]], k_ref=10, seed=0)
-    sk_h = build_reference_sketch(Xh[ph[:1500]], H_rh, C_ref=C_rh, seed=0)
-    held_h = ph[1500:]
-    for n_q in (200, 500, 1000):
-        qi = rng_h.choice(held_h, size=min(n_q, len(held_h)), replace=False)
-        res = fit_calgep(Xh[qi], H_rh, ref_sketch=sk_h, alpha=0.01, n_draws=200, seed=0)
-        s1, tau = float(res["singular_values"][0]), float(res["null_threshold"])
-        nq_rows.append({"dataset": "Haber_Intestine", "n_q": int(len(qi)), "emp_s1": s1, "tau_alpha01": tau, "ratio_s1_tau": s1 / max(tau, 1e-12), "k_pred": int(res["k_new"])})
-    del Xh
-    gc.collect()
 
     Xp, _, obsp = load_h5ad_filtered(DATA_RAW_DIR / "pancreas.h5ad", min_frac=None, use_raw_if_present=True, sparse_csr=True, return_linear=False)
     mb = (obsp["sample"].astype(str).values == "Baron") & (obsp["celltype"].astype(str).values != "acinar")

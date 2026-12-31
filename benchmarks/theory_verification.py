@@ -39,7 +39,6 @@ from benchmarks.lib import (
     res_path,
     build_reference_atlas,
     load_h5ad_filtered,
-    load_lee2020_with_donors,
     ref_gene_mask,
     slice_genes,
 )
@@ -657,15 +656,6 @@ def run_real_anchor_suite(out_dir: Path) -> None:
     ri_e = rng.choice(nt_i, 1200, replace=False)
     gme = ref_gene_mask(Xe[ri_e], min_frac=0.01)
     rows.append(_measure_cohort_anchor("Papalexi_IFNGR_KO", slice_genes(Xe[ri_e], gme, to_dense_f64=True), slice_genes(Xe[rng.choice(ko_i, 1200, replace=False)], gme, to_dense_f64=True), k_ref=6))
-
-    # 4. Lee 2020 Clinical Viral (COVID-19 + Flu vs Healthy)
-    if (DATA_RAW_DIR / "lee2020_covid_pbmc.h5ad").exists():
-        Xl, _, obsl = load_lee2020_with_donors(min_frac=0.0, sparse_csr=True)
-        cl = obsl["condition"].astype(str).values
-        hi, vi = np.where(cl == "Healthy")[0], np.where(cl != "Healthy")[0]
-        ri_l = rng.choice(hi, min(3000, len(hi)), replace=False)
-        gml = ref_gene_mask(Xl[ri_l], min_frac=0.01)
-        rows.append(_measure_cohort_anchor("Lee2020_Clinical_Viral", slice_genes(Xl[ri_l], gml, to_dense_f64=True), slice_genes(Xl[rng.choice(vi, 2500, replace=False)], gml, to_dense_f64=True), k_ref=12))
 
     df = pd.DataFrame(rows)
     df.to_csv(res_path("theory_real_anchor_energy.csv", base_dir=out_dir, mkdir=True), index=False)

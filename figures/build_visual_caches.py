@@ -320,76 +320,9 @@ def build_fig1_and_s1_caches() -> None:
 
 
 def build_fig2_multicohort_caches() -> None:
-    print("[2/5] Building Fig 2 & Fig 4c caches (Baron acinar + Papalexi KO + Lee 2020 COVID-19 UMAP)...", flush=True)
+    print("[2/5] Building cross-tissue UMAP caches (Baron acinar + Papalexi KO)...", flush=True)
     shutil.copyfile(res_path("umap_multicohort_baron_acinar.csv"), CACHE_DIR / "fig2_baron_acinar_umap.csv")
     shutil.copyfile(res_path("umap_multicohort_papalexi_ko.csv"), CACHE_DIR / "fig2_papalexi_ko_umap.csv")
-
-    ad_l = ad.read_h5ad(REPO_ROOT / "data" / "raw" / "lee2020_covid_pbmc.h5ad")
-    Xl_all = _as_csr(ad_l.X)
-    cond_l = ad_l.obs["condition"].astype(str).values
-    sev_l = ad_l.obs["severity"].astype(str).values
-    donors_l = ad_l.obs["donor"].astype(str).values
-
-    rng_l = np.random.default_rng(0)
-    h_idx = np.where(cond_l == "Healthy")[0]
-    perm_h = rng_l.permutation(h_idx)
-    h_ref_i = perm_h[:3500]
-    gl_mask = np.asarray((Xl_all[h_ref_i] > 0).mean(axis=0)).ravel() >= 0.01
-    Xl_ref = Xl_all[h_ref_i][:, gl_mask]
-
-    H_ref_l = _fit_ref_nmf(Xl_ref, k_ref=12, seed=0)
-    C_ref_l = fit_nnls_batch(Xl_ref, H_ref_l)
-    sk_l = build_reference_sketch(Xl_ref, H_ref_l, C_ref=C_ref_l, ref_donors=donors_l[h_ref_i], seed=0)
-
-    inf_donors = sorted(np.unique(donors_l[cond_l != "Healthy"]))
-    q_inf_parts = []
-    for d_id in inf_donors:
-        di = np.where(donors_l == d_id)[0]
-        q_inf_parts.append(rng_l.choice(di, size=min(250, len(di)), replace=False))
-    q_inf_idx = np.concatenate(q_inf_parts)
-    Xl_inf = Xl_all[q_inf_idx][:, gl_mask]
-    res_inf = fit_calgep(Xl_inf, H_ref_l, ref_sketch=sk_l, query_donors=donors_l[q_inf_idx], seed=0)
-    k_inf = int(res_inf["k_new"])
-    H_joint = np.vstack([H_ref_l, res_inf["H_new"]])
-
-    excl_set = set(h_ref_i.tolist()) | set(q_inf_idx.tolist())
-    sev_groups = [
-        ("Healthy", "Healthy"),
-        ("Mild", "mild COVID-19 patient"),
-        ("Severe", "severe COVID-19 patient"),
-        ("Flu", "Influenza"),
-    ]
-    sample_idx = []
-    sample_grp = []
-    rng_s = np.random.default_rng(42)
-    for short_g, raw_g in sev_groups:
-        pool = np.array([i for i in np.where(sev_l == raw_g)[0] if i not in excl_set], dtype=int)
-        take = rng_s.choice(pool, size=min(600, len(pool)), replace=False)
-        sample_idx.append(take)
-        sample_grp.extend([short_g] * len(take))
-    sample_idx = np.concatenate(sample_idx)
-    X_vis = Xl_all[sample_idx][:, gl_mask]
-    C_vis = fit_nnls_batch(X_vis, H_joint)
-    C_new_vis = C_vis[:, H_ref_l.shape[0]:]
-
-    genes_l = np.asarray(ad_l.var_names.astype(str))[gl_mask]
-    tnf_mask = np.array([g in {"NAMPT", "NFKBIA", "TNFAIP3", "IL1B"} for g in genes_l])
-    tnf_idx = int(np.argmax(res_inf["H_new"][:, tnf_mask].sum(axis=1))) if k_inf > 0 else 0
-    heme_mask = np.array([g in {"HBB", "HBA1", "HBA2", "SLC25A37"} for g in genes_l])
-    heme_idx = int(np.argmax(res_inf["H_new"][:, heme_mask].sum(axis=1))) if k_inf > 0 else 0
-    other_idxs = [i for i in range(k_inf) if i not in (tnf_idx, heme_idx)]
-    ifn_idx = other_idxs[0] if other_idxs else 0
-
-    lee_umap = _compute_umap(X_vis, seed=0)
-    pd.DataFrame({
-        "umap1": lee_umap[:, 0],
-        "umap2": lee_umap[:, 1],
-        "group": sample_grp,
-        "prog_heme": C_new_vis[:, heme_idx] if k_inf > 0 else np.zeros(len(sample_idx)),
-        "prog_tnf": C_new_vis[:, tnf_idx] if k_inf > 0 else np.zeros(len(sample_idx)),
-        "prog_ifn": C_new_vis[:, ifn_idx] if k_inf > 0 else np.zeros(len(sample_idx)),
-        "c_new_total": C_new_vis.sum(axis=1) if k_inf > 0 else np.zeros(len(sample_idx)),
-    }).to_csv(CACHE_DIR / "fig2_lee_covid_umap.csv", index=False)
 
 
 def build_fig3_dictionary_caches() -> None:
@@ -535,23 +468,19 @@ def build_fig3_dictionary_caches() -> None:
     acinar_mask = ct_b == "acinar"
     baron_genes_sel = [g for g in ["CELA3B", "PLA2G1B", "CELA2A", "CPB1"] if g in set(ad_baron.var_names)]
 
-    ad_l = ad.read_h5ad(REPO_ROOT / "data" / "raw" / "lee2020_covid_pbmc.h5ad")
     kang_mye_genes = [g for g in ["CXCL10", "APOBEC3A", "IDO1", "RSAD2"] if g in set(ad_k.var_names)]
     kang_lym_genes = [g for g in ["ISG15", "IFI6", "IFIT3", "IFIT1"] if g in set(ad_k.var_names)]
-    lee_genes_sel = [g for g in ["HBB", "SLC25A37", "NAMPT", "NFKBIA", "TNFAIP3"] if g in set(ad_l.var_names)]
 
-    all_genes = kang_mye_genes + kang_lym_genes + baron_genes_sel + lee_genes_sel
+    all_genes = kang_mye_genes + kang_lym_genes + baron_genes_sel
     gene_modules = (
         ["Myeloid IFN"] * len(kang_mye_genes)
         + ["Lymphoid ISG"] * len(kang_lym_genes)
         + ["Unseen Acinar"] * len(baron_genes_sel)
-        + ["Severe COVID-19"] * len(lee_genes_sel)
     )
     k_mye_cts = {"CD14+Mono", "FCGR3A+Mono", "Dendritic"}
     k_lym_cts = {"CD4T", "CD8T", "B", "NK"}
     k_cond = ad_k.obs["condition"].astype(str).values
     k_ct = ad_k.obs["cell_type"].astype(str).values
-    l_sev = ad_l.obs["severity"].astype(str).values
 
     group_specs = [
         ("PBMC unstim.", ad_k, k_cond == "control"),
@@ -559,8 +488,6 @@ def build_fig3_dictionary_caches() -> None:
         ("PBMC lymphoid IFN", ad_k, (k_cond == "stimulated") & np.isin(k_ct, list(k_lym_cts))),
         ("Pancreas seen", ad_baron, seen_mask),
         ("Pancreas acinar", ad_baron, acinar_mask),
-        ("COVID-19 healthy", ad_l, l_sev == "Healthy"),
-        ("COVID-19 severe", ad_l, l_sev == "severe COVID-19 patient"),
     ]
     dot_rows = []
     for g_idx, (grp_name, ad_obj, mask) in enumerate(group_specs):
@@ -645,10 +572,6 @@ def build_fig4_biology_caches() -> None:
         ("Kang_Lymphoid_CoreISG", "Activated (+)", "PBMC lymph."),
         ("Kang_Myeloid_Chemokine", "Activated (+)", "PBMC myel."),
         ("Papalexi_IFNGR_KO", "Repressed (-)", "CRISPR KO"),
-        ("COVID19_Program_1", "Activated (+)", "COVID P1"),
-        ("COVID19_Program_2", "Activated (+)", "COVID P2"),
-        ("COVID19_Program_3", "Activated (+)", "COVID P3"),
-        ("Hpoly_Mucosal_Program", "Activated (+)", "Helminth"),
     ]
     sel_pathways = [
         ("Interferon Alpha Response", "Interferon alpha"),

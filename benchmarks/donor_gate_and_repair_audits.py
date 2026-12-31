@@ -4,7 +4,7 @@
 2. Experiment 2: 8-fold Kang LODO & 27-condition Spike-In coordinate repair vs equal-strength centroid shrinkage
    control (strictly fitted on training donors, zero test leakage) with bidirectional monocyte precision/recall.
 3. M1 Invariance & Cross-Init Stability: ||(UW)_i||_2 vs sum(U) ranking audit on L >= 2 queries plus 10-restart
-   Hungarian-aligned dictionary/usage/invariant-score stability on Kang PBMC (L=2) and Lee 2020 COVID-19 (L=3).
+   Hungarian-aligned dictionary/usage/invariant-score stability on Kang PBMC (L=2).
 """
 
 from __future__ import annotations
@@ -52,7 +52,6 @@ from benchmarks.lib import (
     fit_joint_mu_nmf,
     load_h5ad_filtered,
     load_kang_with_donors,
-    load_lee2020_with_donors,
     ref_gene_mask,
     res_path,
     screenot_k,
@@ -863,77 +862,6 @@ def run_m1_invariance_and_stability_audit(out_dir: Path) -> None:
     })
     del Xk_all, Xk_ref, Xq_k
     gc.collect()
-
-    # 2. Lee 2020 COVID-19 (L=3) — 10 independent random restarts vs default NNDSVD
-    rng_l = np.random.default_rng(42)
-    Xl_all, _, obs_l = load_lee2020_with_donors(min_frac=0.0, sparse_csr=True)
-    cond_l = obs_l["condition"].astype(str).values
-    sev_l = obs_l["severity"].astype(str).values
-    donors_l = obs_l["donor"].astype(str).values
-    h_idx = np.where(cond_l == "Healthy")[0]
-    h_ref_i = rng_l.permutation(h_idx)[:3500]
-    gl = ref_gene_mask(Xl_all[h_ref_i], min_frac=0.01)
-    Xl_ref = slice_genes(Xl_all[h_ref_i], gl)
-    Cr_l, Hr_l, _ = build_reference_atlas(Xl_ref, k_ref=12, seed=42)
-    sk_l = build_reference_sketch(Xl_ref, Hr_l, C_ref=Cr_l, ref_donors=donors_l[h_ref_i], seed=42)
-    inf_donors = sorted(np.unique(donors_l[cond_l != "Healthy"]))
-    q_inf_i = np.concatenate([
-        rng_l.choice(np.where(donors_l == d_id)[0], size=min(250, int((donors_l == d_id).sum())), replace=False)
-        for d_id in inf_donors
-    ])
-    Xl_q = slice_genes(Xl_all[q_inf_i], gl)
-    res_l0 = fit_calgep(Xl_q, Hr_l, ref_sketch=sk_l, query_donors=donors_l[q_inf_i], seed=42)
-    k_lee = int(res_l0["k_new"])
-    C0_l = fit_nnls_batch(Xl_q, Hr_l)
-    a_inv_l0 = res_l0["novelty_score"]
-    a_sum_l0 = res_l0["C_new"].sum(axis=1)
-    rho_inv_sum_l = float(spearmanr(a_inv_l0, a_sum_l0).statistic)
-    agg_sig_l0 = res_l0["C_new"].mean(axis=0) @ res_l0["H_signed"]
-
-    # Patient-level Severe vs Mild AUROC on discovery cells under ||UW||_2 vs sum(U)
-    d_q = donors_l[q_inf_i]
-    sev_q = sev_l[q_inf_i]
-    sev_m_inv, sev_m_sum, sev_lbls = [], [], []
-    for d_id in inf_donors:
-        md = d_q == d_id
-        sv = str(pd.Series(sev_q[md]).mode().iloc[0])
-        if sv in ("mild COVID-19 patient", "severe COVID-19 patient"):
-            sev_m_inv.append(float(a_inv_l0[md].mean()))
-            sev_m_sum.append(float(a_sum_l0[md].mean()))
-            sev_lbls.append(1 if sv == "severe COVID-19 patient" else 0)
-    auc_inv_l0 = float(roc_auc_score(sev_lbls, sev_m_inv))
-    auc_sum_l0 = float(roc_auc_score(sev_lbls, sev_m_sum))
-
-    w_cos_l, u_cor_l, inv_cor_l, cref_cor_l, sig_cor_l = [], [], [], [], []
-    for r_sd in range(1, 11):
-        Cr_r, Cn_r, Hn_r, Hs_r = _run_hals_random_init(Xl_q, Hr_l, C0_l, res_l0["mu_ref"], k_lee, init_seed=600 + r_sd)
-        sim = np.clip(res_l0["H_new"] @ Hn_r.T, 0.0, 1.0)
-        ri, ci = linear_sum_assignment(-sim)
-        w_cos_l.append(float(sim[ri, ci].mean()))
-        u_cor_l.append(float(np.mean([np.corrcoef(res_l0["C_new"][:, i], Cn_r[:, j])[0, 1] for i, j in zip(ri, ci)])))
-        a_inv_r = compute_novelty_score(Cn_r, Hn_r)
-        inv_cor_l.append(float(np.corrcoef(a_inv_l0, a_inv_r)[0, 1]))
-        cref_cor_l.append(float(np.corrcoef(res_l0["C_ref"].ravel(), Cr_r.ravel())[0, 1]))
-        sig_cor_l.append(corr_signed(Cn_r.mean(axis=0) @ Hs_r, agg_sig_l0))
-
-    rows.append({
-        "cohort": "Lee2020_COVID19",
-        "k_new": k_lee,
-        "n_restarts": 10,
-        "metric_inv_score": auc_inv_l0,
-        "metric_sum_u": auc_sum_l0,
-        "delta_inv_minus_sum": auc_inv_l0 - auc_sum_l0,
-        "spearman_inv_vs_sum": rho_inv_sum_l,
-        "matched_W_cos_mean": float(np.mean(w_cos_l)),
-        "matched_W_cos_min": float(np.min(w_cos_l)),
-        "matched_U_corr_mean": float(np.mean(u_cor_l)),
-        "matched_U_corr_min": float(np.min(u_cor_l)),
-        "inv_novelty_corr_mean": float(np.mean(inv_cor_l)),
-        "inv_novelty_corr_min": float(np.min(inv_cor_l)),
-        "cref_corr_mean": float(np.mean(cref_cor_l)),
-        "agg_signed_readout_corr_mean": float(np.mean(sig_cor_l)),
-        "true_signed_de_r": float("nan"),
-    })
 
     df_m1 = pd.DataFrame(rows)
     df_m1.to_csv(res_path("m1_invariance_and_init_stability.csv", base_dir=out_dir, mkdir=True), index=False)

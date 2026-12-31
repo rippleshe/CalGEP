@@ -547,45 +547,16 @@ def _bbp_worker(args: tuple[str, int]) -> list[dict]:
             sr = corr_signed(res["C_new"].mean(0) @ res["H_signed"], gt_p) if (n_pos > 0 and kp > 0) else (0.0 if n_pos > 0 else float("nan"))
             rows.append({"dataset": "Papalexi_ECCITE", "pct": pct, "n_pos": n_pos, "seed": seed, "k_pred": kp, "s1_over_tau": s1_r, "prauc": pr, "signed_r": sr})
 
-    elif ds_name == "Haber_Hpoly_Supp":
-        Xh, _, obsh = load_h5ad_filtered(DATA_RAW_DIR / "haber_hpoly.h5ad", min_frac=0.0, sparse_csr=True, return_linear=False)
-        cond_h = obsh["condition"].astype(str).values
-        ctrl_h, hp_i = np.where(cond_h == "Control")[0], np.where(cond_h == "Hpoly.Day10")[0]
-        gt_h_full = np.asarray(Xh[hp_i].mean(axis=0) - Xh[ctrl_h].mean(axis=0)).ravel()
-        rng = np.random.default_rng(600 + seed)
-        ph = rng.permutation(ctrl_h)
-        g_mask_h = ref_gene_mask(Xh[ph[:1400]], min_frac=0.01)
-        gt_h = gt_h_full[g_mask_h]
-        X_ref_h = slice_genes(Xh[ph[:1400]], g_mask_h)
-        C_ref, H_ref, _ = build_reference_atlas(X_ref_h, k_ref=10, seed=seed)
-        sk = build_reference_sketch(X_ref_h, H_ref, C_ref=C_ref, seed=seed)
-        hh = ph[1400:]
-        for pct in (0.0, 2.0, 5.0, 10.0, 20.0, 50.0):
-            n_q = 1000
-            n_pos = int(round(n_q * pct / 100.0))
-            n_c = n_q - n_pos
-            q_idx = np.concatenate([
-                rng.choice(hh, n_c, replace=False) if n_c > 0 else np.array([], int),
-                rng.choice(hp_i, n_pos, replace=False) if n_pos > 0 else np.array([], int),
-            ])
-            y_q = np.concatenate([np.zeros(n_c, int), np.ones(n_pos, int)])
-            res = fit_calgep(slice_genes(Xh[q_idx], g_mask_h), H_ref, ref_sketch=sk, seed=seed)
-            kp = int(res["k_new"])
-            s1_r = float(res["singular_values"][0] / max(res["null_threshold"], 1e-12))
-            pr = float(average_precision_score(y_q, res["novelty_score"])) if (0 < n_pos < n_q and kp > 0) else (float(y_q.mean()) if (0 < n_pos < n_q) else float("nan"))
-            sr = corr_signed(res["C_new"].mean(0) @ res["H_signed"], gt_h) if (n_pos > 0 and kp > 0) else (0.0 if n_pos > 0 else float("nan"))
-            rows.append({"dataset": "Haber_Hpoly_Supp", "pct": pct, "n_pos": n_pos, "seed": seed, "k_pred": kp, "s1_over_tau": s1_r, "prauc": pr, "signed_r": sr})
-
     print(f"  [bbp] done {ds_name} seed={seed}", flush=True)
     return rows
 
 
 def run_prevalence_bbp_frontier(out_dir: Path) -> None:
-    """Measure the spectral BBP phase transition across 4 cohorts in parallel across CPU workers."""
+    """Measure the spectral BBP phase transition across the 3 core human perturbation regimes in parallel."""
     t0 = time.perf_counter()
     jobs = [
         (ds, sd)
-        for ds in ("Kang_PBMC", "Kang_UnseenB", "Papalexi_ECCITE", "Haber_Hpoly_Supp")
+        for ds in ("Kang_PBMC", "Kang_UnseenB", "Papalexi_ECCITE")
         for sd in (0, 1, 2)
     ]
     rows: list[dict] = []

@@ -1,4 +1,4 @@
-"""Benchmark module: Three-track fair comparison (GEP, Plug-in RefCal-Gate, Neural/PCA), Official Packages & Supp Haber."""
+"""Benchmark module: Three-track fair comparison (GEP, Plug-in RefCal-Gate, Neural/PCA) and Official Packages."""
 
 from __future__ import annotations
 
@@ -57,7 +57,6 @@ from benchmarks.lib import (
     load_baron_donors_raw_umi,
     load_h5ad_filtered,
     load_kang_with_donors,
-    load_lee2020_with_donors,
     mean_matched_cosine,
     ref_gene_mask,
     run_official_cnmf,
@@ -218,40 +217,6 @@ def _load_track12_dataset(ds_name: str):
         return Xb, y_ac, ctb, None, 10, 3000, 1000, 500, 350, 1200, [
             ("Null_Matched", 0.0, 0), ("Unseen_15pct", 0.15, 1), ("Pure_100pct", 1.00, 1)
         ], True, True, False, None
-
-    if ds_name in ("Lee2020_COVID-19", "Lee2020_Influenza"):
-        target_cond = ds_name.replace("Lee2020_", "")
-        Xl, _, obsl = load_lee2020_with_donors(min_frac=0.0, sparse_csr=True)
-        cond_l = obsl["condition"].astype(str).values
-        donors_l = obsl["donor"].astype(str).values
-        h_mask = cond_l == "Healthy"
-        h_donors = sorted(np.unique(donors_l[h_mask]))
-        yl = (cond_l == target_cond).astype(int)
-        keep_cl = h_mask | (cond_l == target_cond)
-        X_sub, y_sub, d_sub = Xl[keep_cl], yl[keep_cl], donors_l[keep_cl]
-
-        def _lee_splits(rng_s, sd, y_s=y_sub, d_s=d_sub, hd=h_donors):
-            held_h_donor = hd[sd % len(hd)]
-            h_ref_pool = np.where((y_s == 0) & (d_s != held_h_donor))[0]
-            h_lodo_q = np.where((y_s == 0) & (d_s == held_h_donor))[0]
-            pos_pool = np.where(y_s == 1)[0]
-            perm_h = rng_s.permutation(h_ref_pool)
-            ref_i = perm_h[: min(3000, len(perm_h) - 600)]
-            rest_h = perm_h[len(ref_i) :]
-            tr_i = rest_h[: len(rest_h) // 2]
-            ev_all = rest_h[len(rest_h) // 2 :]
-            ev_i = ev_all[:300]
-            pool_h = ev_all[300:]
-            q_null = rng_s.choice(h_lodo_q, min(1200, len(h_lodo_q)), replace=False)
-            q_mix = np.concatenate([rng_s.choice(pool_h, min(800, len(pool_h)), replace=False), rng_s.choice(pos_pool, 800, replace=False)])
-            q_pure = rng_s.choice(pos_pool, min(1600, len(pos_pool)), replace=False)
-            return ref_i, tr_i, ev_i, [
-                ("Null_Healthy_LODO", 0.0, 0, q_null),
-                ("Mixed50_Query", 0.50, 2, q_mix),
-                ("Pure100_Cohort", 1.00, 2, q_pure),
-            ]
-
-        return X_sub, y_sub, None, d_sub, 12, 3000, 300, 300, 300, 1600, [], False, False, True, _lee_splits
 
     raise ValueError(f"Unknown dataset {ds_name}")
 
@@ -547,7 +512,7 @@ def _run_track12_worker(args: tuple[str, int, bool, bool, bool]) -> tuple[str, i
 
 
 def run_track12_unified_suite(out_dir: Path, run_t1: bool = True, run_t2: bool = True, calgep_only: bool = False) -> None:
-    """Run Track 1 & Track 2 across all 8 cohorts in parallel across CPU cores."""
+    """Run Track 1 & Track 2 across the 6 core human benchmark tasks in parallel across CPU cores."""
     t0_all = time.perf_counter()
     ds_seeds: list[tuple[str, int]] = [
         ("Kang2018_PBMC", 41), ("Kang2018_PBMC", 42), ("Kang2018_PBMC", 43),
@@ -557,13 +522,6 @@ def run_track12_unified_suite(out_dir: Path, run_t1: bool = True, run_t2: bool =
         ("Papalexi_ECCITE", 41), ("Papalexi_ECCITE", 42), ("Papalexi_ECCITE", 43),
         ("UnseenCT_Baron_Acinar", 41), ("UnseenCT_Baron_Acinar", 42), ("UnseenCT_Baron_Acinar", 43),
     ]
-    if (DATA_RAW_DIR / "lee2020_covid_pbmc.h5ad").exists():
-        ds_seeds.extend([
-            ("Lee2020_COVID-19", 41), ("Lee2020_COVID-19", 42),
-            ("Lee2020_Influenza", 41), ("Lee2020_Influenza", 42),
-        ])
-    else:
-        print("[track12] Note: lee2020_covid_pbmc.h5ad not present; skipped Lee2020 clinical cohort.")
 
     order_map = {pair: idx for idx, pair in enumerate(ds_seeds)}
     jobs = [(ds, sd, run_t1, run_t2, calgep_only) for ds, sd in ds_seeds]
@@ -1152,76 +1110,9 @@ def run_official_packages_suite(out_dir: Path, skip_missing_optional: bool = Fal
     print(f"[official] Saved {len(df_off)} rows in {time.perf_counter() - t0_all:.1f}s", flush=True)
 
 
-def _haber_worker(args: tuple[str, str, str, tuple[str, float], int, int, int, int]) -> list[dict]:
-    ds_lbl, fn, pos_c, sc_20, n_ref, n_q, soff, seed = args
-    warnings.filterwarnings("ignore", category=ConvergenceWarning)
-    warnings.filterwarnings("ignore", category=FutureWarning)
-    X_all, _, obs = load_h5ad_filtered(DATA_RAW_DIR / fn, min_frac=0.0, sparse_csr=True, return_linear=False, dtype=np.float64)
-    cond = obs["condition"].astype(str).values
-    gt_diff_full = np.asarray(X_all[cond == pos_c].mean(axis=0) - X_all[cond == "Control"].mean(axis=0)).ravel()
-    ctrl_i, pos_i = np.where(cond == "Control")[0], np.where(cond == pos_c)[0]
-    rng = np.random.default_rng(soff + seed)
-    perm_c = rng.permutation(ctrl_i)
-    g_mask = ref_gene_mask(X_all[perm_c[:n_ref]], min_frac=0.01)
-    gt_diff = gt_diff_full[g_mask]
-    X_ref_h = slice_genes(X_all[perm_c[:n_ref]], g_mask, to_dense_f64=True)
-    C_rr, H_r, _ = build_reference_atlas(X_ref_h, k_ref=10, seed=seed)
-    sk = build_reference_sketch(X_ref_h, H_r, C_ref=C_rr, seed=seed)
-    held_c = perm_c[n_ref:]
-    rows = []
-    for sc_name, fp in [("Null_Control", 0.0), sc_20, ("Mixed_50pct", 0.50), ("Pure_100pct", 1.00)]:
-        np_q = int(round(n_q * fp))
-        nc_q = n_q - np_q
-        q_i = np.concatenate([
-            rng.choice(held_c, nc_q, replace=False) if nc_q > 0 else np.array([], int),
-            rng.choice(pos_i, np_q, replace=False) if np_q > 0 else np.array([], int),
-        ])
-        Xq, yq = slice_genes(X_all[q_i], g_mask, to_dense_f64=True), (cond[q_i] == pos_c).astype(int)
-        for m_name, fn_m in [
-            ("Closed-NNLS", lambda: {"k_new": 0, "C_ref": fit_nnls_batch(Xq, H_r), "C_new": np.zeros((len(q_i), 0)), "H_new": np.zeros((0, Xq.shape[1])), "H_signed": np.zeros((0, Xq.shape[1]))}),
-            ("2Step-ResNMF(k=2)", lambda: (lambda d: {"k_new": 2, "C_ref": d["C_ref"], "C_new": d["C_new"], "H_new": d["H_raw"], "H_signed": d["H_ols"]})(fit_2step_resnmf(Xq, H_r, 2, seed=seed))),
-            ("Joint-MU-NMF(k=4)", lambda: (lambda d: {"k_new": 4, "C_ref": d["C_ref"], "C_new": d["C_new"], "H_new": d["H_raw"], "H_signed": d["H_ols"]})(fit_joint_mu_nmf(Xq, H_r, 4, 120, seed=seed))),
-            ("CalGEP_v5", lambda: fit_calgep(Xq, H_r, ref_sketch=sk, seed=seed)),
-        ]:
-            res = fn_m()
-            kp, Cn, Hn = int(res["k_new"]), res["C_new"], res["H_new"]
-            if yq.min() < yq.max():
-                sc_inv = compute_novelty_score(Cn, Hn) if kp > 0 else np.zeros(len(yq))
-                ta = float(roc_auc_score(yq, sc_inv)) if kp > 0 else 0.5
-                tp = float(average_precision_score(yq, sc_inv)) if kp > 0 else float(yq.mean())
-            else:
-                ta = tp = float("nan")
-            sr = corr_signed(Cn.mean(0) @ res["H_signed"], gt_diff) if (kp > 0 and fp > 0 and np.std(res["H_signed"]) > 1e-12) else (0.0 if fp > 0 else float("nan"))
-            rows.append({
-                "dataset": ds_lbl, "scenario": sc_name, "frac_pos": fp, "seed": seed, "method": m_name,
-                "k_pred": kp, "null_fp": int(fp == 0.0 and kp > 0), "tot_auroc": ta, "tot_prauc": tp, "signed_r": sr,
-                "batch_collinearity_warning": True,
-            })
-    return rows
-
-
-def run_haber_supp_suite(out_dir: Path) -> None:
-    """Supplementary blind validation on Haber 2017 Salmonella / H.poly (parallelized across 6 workers)."""
-    t0 = time.perf_counter()
-    jobs = [
-        (ds_lbl, fn, pos_c, sc_20, n_ref, n_q, soff, seed)
-        for ds_lbl, fn, pos_c, sc_20, n_ref, n_q, soff in [
-            ("Haber2017_Salmonella", "haber_salmonella.h5ad", "Salmonella", ("Rare_5pct", 0.05), 1700, 1000, 200),
-            ("Haber2017_Hpoly_Blind", "haber_hpoly.h5ad", "Hpoly.Day10", ("Mixed_20pct", 0.20), 1700, 1000, 600),
-        ]
-        for seed in (0, 1, 2)
-    ]
-    rows: list[dict] = []
-    with ProcessPoolExecutor(max_workers=min(6, _default_workers(6))) as pool:
-        for res_rows in pool.map(_haber_worker, jobs):
-            rows.extend(res_rows)
-    pd.DataFrame(rows).to_csv(res_path("supplementary_haber_blind.csv", base_dir=out_dir, mkdir=True), index=False)
-    print(f"[haber_supp] Saved {len(rows)} rows in {time.perf_counter() - t0:.1f}s", flush=True)
-
-
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Three-track fair baseline suite, official packages, and Haber blind validation.")
-    parser.add_argument("--suite", choices=["all", "track1", "track2", "track3", "symphony_only", "track23", "official", "haber_supp"], default="all")
+    parser = argparse.ArgumentParser(description="Three-track fair baseline suite and official packages across the four human cohorts.")
+    parser.add_argument("--suite", choices=["all", "track1", "track2", "track3", "symphony_only", "track23", "official"], default="all")
     parser.add_argument("--skip-missing-optional", action="store_true")
     parser.add_argument("--calgep-only", action="store_true", help="Refresh only CalGEP and RefCal-Gate plug-in rows, reusing existing external baseline CSV rows.")
     parser.add_argument("--out-dir", type=Path, default=RESULTS_DIR)
@@ -1232,7 +1123,6 @@ def main() -> None:
         run_track12_unified_suite(args.out_dir, run_t1=True, run_t2=True, calgep_only=args.calgep_only)
         run_track3_neural_suite(args.out_dir, skip_missing_optional=args.skip_missing_optional, calgep_only=args.calgep_only)
         run_official_packages_suite(args.out_dir, skip_missing_optional=args.skip_missing_optional, calgep_only=args.calgep_only)
-        run_haber_supp_suite(args.out_dir)
     elif args.suite == "track1":
         run_track12_unified_suite(args.out_dir, run_t1=True, run_t2=False, calgep_only=args.calgep_only)
     elif args.suite == "track2":
@@ -1258,8 +1148,6 @@ def main() -> None:
         run_track3_neural_suite(args.out_dir, skip_missing_optional=args.skip_missing_optional, calgep_only=args.calgep_only)
     elif args.suite == "official":
         run_official_packages_suite(args.out_dir, skip_missing_optional=args.skip_missing_optional, calgep_only=args.calgep_only)
-    elif args.suite == "haber_supp":
-        run_haber_supp_suite(args.out_dir)
 
 
 if __name__ == "__main__":

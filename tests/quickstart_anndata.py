@@ -1,6 +1,6 @@
 """Quickstart example: Within-atlas open-set mapping of a sparse scRNA-seq query.
 
-Demonstrates CalGEP v5.0 with native scipy.sparse CSR on CPU:
+Demonstrates CalGEP v1.0 with native scipy.sparse CSR on CPU:
 - Uses Kang et al. (2018) PBMC IFN-beta (data/raw/kang_pbmc.h5ad) when available locally.
 - Automatically falls back to a self-contained synthetic AnnData/CSR benchmark
   (or pass --synthetic) so reviewers can verify the full pipeline immediately after git clone.
@@ -63,7 +63,7 @@ def _load_synthetic_demo():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="CalGEP v5.0 quickstart demo.")
+    parser = argparse.ArgumentParser(description="CalGEP v1.0 quickstart demo.")
     parser.add_argument(
         "--synthetic",
         action="store_true",

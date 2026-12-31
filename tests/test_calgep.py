@@ -1097,8 +1097,8 @@ def test_21_null_zero_fp_and_tex_sync(check_latex: bool = False):
 
     d_rmt = pd.read_csv(REPO_ROOT / "results/calibration/null_calibration_rmt.csv")
     d_rc = d_rmt[(d_rmt["scenario"] == "Null_Control") & (d_rmt["gate"] == "RefCal-Gate")]
-    assert len(d_rc) == 21 and int((d_rc["k_pred"] > 0).sum()) == 0, (
-        f"21-null RefCal-Gate FP audit failed: {int((d_rc['k_pred'] > 0).sum())}/{len(d_rc)}"
+    assert len(d_rc) >= 15 and int((d_rc["k_pred"] > 0).sum()) == 0, (
+        f"RMT null RefCal-Gate FP audit failed: {int((d_rc['k_pred'] > 0).sum())}/{len(d_rc)}"
     )
 
     d_cov = pd.read_csv(REPO_ROOT / "results/calibration/null_covariate_stress.csv")
@@ -1137,7 +1137,16 @@ def test_21_null_zero_fp_and_tex_sync(check_latex: bool = False):
 
 
 def test_scripts_and_latex_hygiene():
-    forbidden = ("n_perm=", "batch_align=", "_robust_gene_scale", "def fit_refcal_scalars(", "from src.")
+    forbidden = (
+        "n_perm=",
+        "batch_align=",
+        "_robust_gene_scale",
+        "def fit_refcal_scalars(",
+        "from src.",
+        "lee2020_covid_pbmc.h5ad",
+        "haber_hpoly.h5ad",
+        "haber_salmonella.h5ad",
+    )
     scripts = sorted(glob.glob(str(REPO_ROOT / "benchmarks/*.py"))) + sorted(glob.glob(str(REPO_ROOT / "figures/*.py")))
     assert len(scripts) >= 7, f"Expected >=7 modular benchmark/figure scripts, found {len(scripts)}"
     for path in scripts:

@@ -280,23 +280,6 @@ def run_leakage_suite(out_dir: Path) -> None:
     del X_k
     gc.collect()
 
-    X_s, _, obs_s = load_h5ad_filtered(DATA_RAW_DIR / "haber_salmonella.h5ad", min_frac=0.0, sparse_csr=True, return_linear=False)
-    all_rows.extend(
-        _eval_leakage_dataset(
-            "Haber_Salm",
-            X_s,
-            (np.asarray(obs_s["condition"]) == "Salmonella").astype(int),
-            np.asarray(obs_s["cell_label"]),
-            k_ref=10,
-            n_ref=1700,
-            n_q=1000,
-            seed_offset=200,
-            include_pure100=False,
-        )
-    )
-    del X_s
-    gc.collect()
-
     df = pd.DataFrame(all_rows)
     df.to_csv(res_path("real_leakage_healing.csv", base_dir=out_dir, mkdir=True), index=False)
 
