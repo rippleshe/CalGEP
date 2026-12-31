@@ -22,6 +22,7 @@ import numpy as np
 FIG_DIR = Path(__file__).resolve().parent
 CACHE_DIR = FIG_DIR / "cache"
 MANUSCRIPT_FIG_DIR = FIG_DIR.parent / "manuscript" / "elsevier_cbc" / "figures"
+CHEMOLAB_FIG_DIR = FIG_DIR.parent / "manuscript" / "elsevier_chemolab" / "figures"
 
 # Official Elsevier Computational Biology and Chemistry full-width (double column) = 190.0 mm
 CBC_FULL_MM = 190.0
@@ -286,8 +287,12 @@ def col_float(rows: list[dict[str, str]], key: str) -> np.ndarray:
 
 
 def sync_manuscript_copy(fig, local_pdf: Path, manuscript_name: str) -> None:
-    """Mirror saved vector PDF and PNG preview to manuscript/elsevier_cbc/figures/."""
+    """Mirror saved vector PDF and PNG preview to Elsevier manuscript figures directories."""
     _ = local_pdf
     MANUSCRIPT_FIG_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(MANUSCRIPT_FIG_DIR / f"{manuscript_name}.pdf")
     fig.savefig(MANUSCRIPT_FIG_DIR / f"{manuscript_name}.png", dpi=300)
+    if manuscript_name in {"Fig2", "Fig3", "Fig4", "Fig5", "FigS1"}:
+        CHEMOLAB_FIG_DIR.mkdir(parents=True, exist_ok=True)
+        fig.savefig(CHEMOLAB_FIG_DIR / f"{manuscript_name}.pdf")
+        fig.savefig(CHEMOLAB_FIG_DIR / f"{manuscript_name}.png", dpi=300)

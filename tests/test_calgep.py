@@ -38,15 +38,18 @@ from benchmarks.lib import (
     eval_centered_ols_with_shift,
     eval_knn_anomaly_scores,
     eval_unsupervised_anomaly_prauc,
+    fit_fixed_h_mcr_als,
     fit_inmf_liger,
     fit_scpnmf,
     get_peak_rss_mb,
     has_optional_package,
+    reference_q_residual_gate,
     res_path,
     safe_ols,
 )
 
 EXPECTED_FIGURES = [
+    "Fig1_spectra_chemometrics",
     "Fig1_architecture",
     "Fig2_null_umaps",
     "Fig3_pbmc_rescue",
@@ -56,6 +59,7 @@ EXPECTED_FIGURES = [
 ]
 
 EXPECTED_BENCHMARKS = [
+    "benchmarks/chemometrics_spectra_audit.py",
     "benchmarks/theory_verification.py",
     "benchmarks/null_and_donor_calibration.py",
     "benchmarks/fair_unified_baselines.py",
@@ -64,6 +68,7 @@ EXPECTED_BENCHMARKS = [
     "benchmarks/ablations_and_prevalence.py",
     "benchmarks/cpu_sparse_scaling.py",
     "benchmarks/donor_gate_and_repair_audits.py",
+    "benchmarks/qc_boundary_stress.py",
 ]
 
 
@@ -1050,6 +1055,68 @@ def test_stage2_vs_stage3_orthogonal_background_mechanism():
     print("[PASS] 3-gene Stage-2/3 orthogonal background mechanism: null k=0, exact C, W absorbs (0,b,a), W_pm cancels b")
 
 
+def test_fixed_h_mcr_als_and_ref_q_gate():
+    """Verify Fixed-H MCR-ALS solver invariants and matched-protocol Reference Q-residual gate (Multinomial + Donor-Block)."""
+    d = generate_openset_dataset(n_ref=320, n_query=220, n_genes=300, k_ref=5, k_new=1, overlap_frac=0.4, seed=31)
+    H_ref = d["H_ref_log"]
+    H_ref = H_ref / np.maximum(np.linalg.norm(H_ref, axis=1, keepdims=True), 1e-12)
+    X_q = d["X_query"]
+    C0 = fit_nnls_batch(X_q, H_ref)
+    obj_nnls = 0.5 * float(np.sum((X_q - C0 @ H_ref) ** 2))
+
+    # 1. Fixed-H MCR-ALS: non-negative factors, unit-L2 W rows, monotonic objective descent below NNLS
+    mcr = fit_fixed_h_mcr_als(X_q, H_ref, k_new=1, n_iter=20, tol=0.0, seed=31, record_trace=True)
+    assert np.all(mcr["C_ref"] >= 0.0) and np.all(mcr["C_new"] >= 0.0) and np.all(mcr["H_raw"] >= 0.0)
+    assert np.allclose(np.linalg.norm(mcr["H_raw"], axis=1), 1.0, atol=1e-10)
+    trace = np.asarray(mcr["obj_trace"], dtype=np.float64)
+    assert len(trace) >= 5 and float(np.diff(trace).max()) <= 1e-9, f"MCR-ALS trace increased: {np.diff(trace).max():.2e}"
+    assert trace[-1] < 0.95 * obj_nnls, f"Expected MCR-ALS obj {trace[-1]:.2f} < 0.95 * NNLS {obj_nnls:.2f}"
+    r_mcr = float(np.corrcoef(mcr["C_new"][:, 0], d["C_new_true"][:, 0])[0, 1])
+    assert r_mcr > 0.90, f"Low MCR-ALS novel usage correlation: {r_mcr:.3f}"
+
+    # 2. Reference Q-residual gate: Multinomial null silent, strong shift triggers
+    d_null = generate_openset_dataset(n_ref=400, n_query=240, n_genes=300, k_ref=5, k_new=0, seed=32)
+    H_n = d_null["H_ref_log"]
+    H_n = H_n / np.maximum(np.linalg.norm(H_n, axis=1, keepdims=True), 1e-12)
+    sk_m = build_reference_sketch(d_null["X_ref"], H_n, seed=32)
+    C0_n = fit_nnls_batch(d_null["X_query"], H_n)
+    mu_n = sketch_mean_vector(sk_m)
+    R_n = d_null["X_query"] - C0_n @ H_n - mu_n[None, :]
+    q_null = reference_q_residual_gate(R_n, sk_m, n_draws=120, alpha=0.01, seed=32)
+    assert q_null["triggered"] == 0, f"Reference Q-gate falsely triggered on Multinomial null: {q_null}"
+
+    R_shift = R_n.copy()
+    R_shift[:, :30] += 1.5
+    q_pos = reference_q_residual_gate(R_shift, sk_m, n_draws=120, alpha=0.01, seed=32)
+    assert q_pos["triggered"] == 1 and q_pos["q_obs"] > q_pos["tau_q"]
+
+    # 3. Reference Q-residual gate: Donor-Block null silent, strong shift triggers
+    rng = np.random.default_rng(33)
+    n_d, per_d, g = 5, 70, 120
+    H_d = rng.uniform(0.05, 0.8, size=(4, g))
+    H_d /= np.linalg.norm(H_d, axis=1, keepdims=True)
+    don = np.repeat(np.arange(n_d), per_d)
+    R_d_noise = rng.normal(0.0, 0.08, size=(n_d * per_d, g))
+    for di in range(n_d):
+        R_d_noise[don == di] += rng.normal(0.0, 0.22, size=(1, g))
+    X_d_ref = np.maximum(rng.uniform(0.2, 1.5, size=(n_d * per_d, 4)) @ H_d + R_d_noise, 0.0)
+    sk_db = build_reference_sketch(X_d_ref, H_d, ref_donors=don, seed=33)
+    X_d_q = np.maximum(
+        rng.uniform(0.2, 1.5, size=(per_d, 4)) @ H_d
+        + rng.normal(0.0, 0.08, size=(per_d, g))
+        + rng.normal(0.0, 0.20, size=(1, g)),
+        0.0,
+    )
+    R_d_q = X_d_q - fit_nnls_batch(X_d_q, H_d) @ H_d - sketch_mean_vector(sk_db)[None, :]
+    q_db_null = reference_q_residual_gate(R_d_q, sk_db, n_draws=120, alpha=0.01, seed=33)
+    assert q_db_null["triggered"] == 0, f"Donor-Block Q-gate falsely triggered on null donor: {q_db_null}"
+    R_d_pos = R_d_q.copy()
+    R_d_pos[:, :35] += 1.8
+    q_db_pos = reference_q_residual_gate(R_d_pos, sk_db, n_draws=120, alpha=0.01, seed=33)
+    assert q_db_pos["triggered"] == 1
+    print(f"[PASS] Fixed-H MCR-ALS monotonic descent (obj {obj_nnls:.1f}->{trace[-1]:.1f}) & Reference Q-gate (Multinomial + Donor-Block) verified")
+
+
 def test_deliverables_and_structure():
     required = []
     for stem in EXPECTED_FIGURES:
@@ -1099,8 +1166,17 @@ def test_deliverables_and_structure():
         "results/biology/papalexi_independent_de_validation.csv",
         "results/biology/papalexi_25guide_ranking.csv",
         "results/calibration/papalexi_loro_null.csv",
+        "results/theory/chemometrics_spectra_profiles.csv",
+        "results/theory/chemometrics_spectra_gate.csv",
+        "results/theory/chemometrics_spectra_recovery.csv",
+        "results/theory/chemometrics_spectra_beta.csv",
+        "results/theory/chemometrics_spectra_rank.csv",
+        "results/theory/chemometrics_spectra_band.csv",
+        "results/theory/monocyte_precision_recall_audit.csv",
+        "results/calibration/ref_q_gate_comparison.csv",
+        "results/calibration/disjoint_dict_cal_audit.csv",
+        "results/calibration/neff_covariate_audit.csv",
         "results/calibration/qc_doublet_ambient_stress.csv",
-        "benchmarks/qc_boundary_stress.py",
         "results/SUMMARY_TABLES.md",
         "results/umap/umap_multimethod_kang.csv",
         "results/umap/umap_multimethod_metrics.csv",
@@ -1114,10 +1190,18 @@ def test_deliverables_and_structure():
         "results/benchmarks/benchmark_track3_neural_embed.csv",
         "results/benchmarks/benchmark_official_packages.csv",
         "results/consistency_manifest.json",
+        "manuscript/elsevier_chemolab/metrics_macros.tex",
+        "manuscript/elsevier_chemolab/references.bib",
+        "manuscript/elsevier_chemolab/main.tex",
+        "manuscript/elsevier_chemolab/supplementary.tex",
+        "manuscript/elsevier_chemolab/highlights.txt",
+        "manuscript/elsevier_chemolab/figures/Fig1.pdf",
+        "manuscript/elsevier_chemolab/figures/graphical_abstract.pdf",
         "manuscript/elsevier_cbc/metrics_macros.tex",
         "manuscript/elsevier_cbc/references.bib",
         "manuscript/elsevier_cbc/main.tex",
         "manuscript/elsevier_cbc/supplementary.tex",
+        "manuscript/elsevier_cbc/highlights.txt",
         "README.md",
         "pyproject.toml",
         "reproduce.py",
@@ -1129,7 +1213,7 @@ def test_deliverables_and_structure():
     assert not missing, f"Missing or empty deliverables: {missing}"
     stale_exp = sorted(p.name for p in (REPO_ROOT / "results").glob("exp*.csv"))
     assert not stale_exp, f"Orphan legacy exp*.csv files remain in results/: {stale_exp}"
-    assert len(EXPECTED_FIGURES) == 6
+    assert len(EXPECTED_FIGURES) == 7
     print(f"[PASS] All {len(required)} deliverables verified non-empty (0 orphan exp*.csv, {len(EXPECTED_FIGURES)} figures)")
 
 
@@ -1150,29 +1234,40 @@ def test_21_null_zero_fp_and_tex_sync(check_latex: bool = False):
 
     if check_latex:
         df_abl = pd.read_csv(REPO_ROOT / "results/benchmarks/ablations_five_mechanisms.csv")
-        main_txt = (REPO_ROOT / "manuscript/elsevier_cbc/main.tex").read_text(encoding="utf-8")
-        macro_txt = (REPO_ROOT / "manuscript/elsevier_cbc/metrics_macros.tex").read_text(encoding="utf-8")
-        main_exp = main_txt
-        for m_k, m_v in re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^}]*)\}", macro_txt):
-            main_exp = re.sub(rf"\\{m_k}(?![A-Za-z])", m_v.replace("\\", r"\\"), main_exp)
         full_sub = df_abl[df_abl["variant"] == "CalGEP_Full"]
         f1_str = f"{full_sub['mixed50_macro_f1'].mean():.3f}"
-        assert f1_str in main_exp, f"Manuscript Table 3 mismatch for CalGEP_Full: expected Mixed50 F1 {f1_str}"
+        word_counts = {}
+        for folder in ("elsevier_chemolab", "elsevier_cbc"):
+            mdir = REPO_ROOT / "manuscript" / folder
+            main_txt = (mdir / "main.tex").read_text(encoding="utf-8")
+            macro_txt = (mdir / "metrics_macros.tex").read_text(encoding="utf-8")
+            main_exp = main_txt
+            for m_k, m_v in re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^}]*)\}", macro_txt):
+                main_exp = re.sub(rf"\\{m_k}(?![A-Za-z])", m_v.replace("\\", r"\\"), main_exp)
+            assert f1_str in main_exp, f"{folder} ablation table mismatch for CalGEP_Full: expected Mixed50 F1 {f1_str}"
 
-        # Elsevier CBC Abstract <= 250 words (expanding metrics_macros.tex)
-        m_abs = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", main_txt, re.S)
-        assert m_abs is not None, "Could not locate abstract environment in main.tex"
-        abs_raw = m_abs.group(1)
-        for m_k, m_v in re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^}]*)\}", macro_txt):
-            abs_raw = re.sub(rf"\\{m_k}(?![A-Za-z])", m_v.replace("\\", r"\\"), abs_raw)
-        abs_clean = re.sub(r"\\(?:textbf|texttt|textit|emph)\{([^}]*)\}", r"\1", abs_raw)
-        abs_clean = re.sub(r"\\href\{[^}]*\}\{([^}]*)\}", r"\1", abs_clean)
-        abs_clean = re.sub(r"\\(?:mathrm|mathbf|mathcal)\{([^}]*)\}", r"\1", abs_clean)
-        abs_clean = re.sub(r"\\[A-Za-z]+", " ", abs_clean)
-        abs_clean = re.sub(r"[{}~$^_\\]", " ", abs_clean)
-        abs_words = [w for w in re.split(r"\s+", abs_clean.strip()) if re.search(r"[A-Za-z0-9]", w)]
-        assert len(abs_words) <= 250, f"Abstract exceeds 250-word limit: {len(abs_words)} words"
-        print(f"[PASS] Verified 0/21 RMT Null FP, 0/19 Covariate Stress FP, CSV/LaTeX sync & Abstract={len(abs_words)}<=250 words")
+            m_abs = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", main_txt, re.S)
+            assert m_abs is not None, f"Could not locate abstract environment in {folder}/main.tex"
+            abs_raw = m_abs.group(1)
+            for m_k, m_v in re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^}]*)\}", macro_txt):
+                abs_raw = re.sub(rf"\\{m_k}(?![A-Za-z])", m_v.replace("\\", r"\\"), abs_raw)
+            abs_clean = re.sub(r"\\(?:textbf|texttt|textit|emph)\{([^}]*)\}", r"\1", abs_raw)
+            abs_clean = re.sub(r"\\href\{[^}]*\}\{([^}]*)\}", r"\1", abs_clean)
+            abs_clean = re.sub(r"\\(?:mathrm|mathbf|mathcal)\{([^}]*)\}", r"\1", abs_clean)
+            abs_clean = re.sub(r"\\[A-Za-z]+", " ", abs_clean)
+            abs_clean = re.sub(r"[{}~$^_\\]", " ", abs_clean)
+            abs_words = [w for w in re.split(r"\s+", abs_clean.strip()) if re.search(r"[A-Za-z0-9]", w)]
+            assert len(abs_words) <= 250, f"{folder} Abstract exceeds 250-word limit: {len(abs_words)} words"
+            word_counts[folder] = len(abs_words)
+
+            hl_lines = [ln.strip() for ln in (mdir / "highlights.txt").read_text(encoding="utf-8").splitlines() if ln.strip()]
+            assert 3 <= len(hl_lines) <= 5 and all(len(ln) <= 85 for ln in hl_lines), (
+                f"{folder} highlights.txt failed Elsevier 3-5 lines <=85 chars: {[len(x) for x in hl_lines]}"
+            )
+        print(
+            f"[PASS] Verified 0/21 RMT Null FP, 0/19 Covariate Stress FP, CSV/LaTeX sync, "
+            f"Highlights<=85 chars & Abstracts={word_counts}<=250 words"
+        )
     else:
         print(f"[PASS] Verified 0/21 RMT Null FP and 0/{len(d_cov_null)} Covariate Stress FP (LaTeX sync skipped)")
 
@@ -1189,30 +1284,56 @@ def test_scripts_and_latex_hygiene():
         "haber_salmonella.h5ad",
     )
     scripts = sorted(glob.glob(str(REPO_ROOT / "benchmarks/*.py"))) + sorted(glob.glob(str(REPO_ROOT / "figures/*.py")))
-    assert len(scripts) >= 7, f"Expected >=7 modular benchmark/figure scripts, found {len(scripts)}"
+    assert len(scripts) >= 9, f"Expected >=9 modular benchmark/figure scripts, found {len(scripts)}"
     for path in scripts:
         py_compile.compile(path, doraise=True)
         txt = Path(path).read_text(encoding="utf-8")
         for bad in forbidden:
             assert bad not in txt, f"Removed/legacy pattern {bad!r} found in {path}"
 
-    for tex_name in ("main.tex", "supplementary.tex"):
-        txt = (REPO_ROOT / "manuscript/elsevier_cbc" / tex_name).read_text(encoding="utf-8")
-        assert "**" not in txt, f"Unconverted Markdown bold ** found in {tex_name}"
-        assert "`" not in txt, f"Unconverted Markdown backtick found in {tex_name}"
-        dev_tags = re.findall(r"exp\d+[a-z]?", txt)
-        assert not dev_tags, f"Developer ID tags {dev_tags[:5]} leaked into {tex_name}"
-    main_tex = (REPO_ROOT / "manuscript/elsevier_cbc/main.tex").read_text(encoding="utf-8")
-    assert "github.com/calgep/calgep" not in main_tex, "Unverified placeholder GitHub URL remains in main.tex"
-    for req_tok in ("{elsarticle}", "\\begin{keyword}", "CRediT authorship contribution statement", "\\bibliographystyle{elsarticle-harv}"):
-        assert req_tok in main_tex, f"Missing Elsevier CBC template token {req_tok!r}"
+    manuscript_specs = [
+        ("elsevier_chemolab", "\\bibliographystyle{elsarticle-num}"),
+        ("elsevier_cbc", "\\bibliographystyle{elsarticle-harv}"),
+    ]
+    for folder, bib_style in manuscript_specs:
+        mdir = REPO_ROOT / "manuscript" / folder
+        for tex_name in ("main.tex", "supplementary.tex"):
+            txt = (mdir / tex_name).read_text(encoding="utf-8")
+            assert "**" not in txt, f"Unconverted Markdown bold ** found in {folder}/{tex_name}"
+            assert "`" not in txt, f"Unconverted Markdown backtick found in {folder}/{tex_name}"
+            assert "202610542114" not in txt, f"Removed grant ID leaked into {folder}/{tex_name}"
+            assert "Funding acquisition" not in txt, f"Removed CRediT Funding acquisition leaked into {folder}/{tex_name}"
+            dev_tags = re.findall(r"exp\d+[a-z]?", txt)
+            assert not dev_tags, f"Developer ID tags {dev_tags[:5]} leaked into {folder}/{tex_name}"
+        main_tex = (mdir / "main.tex").read_text(encoding="utf-8")
+        assert "github.com/calgep/calgep" not in main_tex, f"Placeholder GitHub URL remains in {folder}/main.tex"
+        for req_tok in (
+            "{elsarticle}",
+            "\\begin{keyword}",
+            "CRediT authorship contribution statement",
+            "did not receive any specific grant",
+            "Declaration of generative AI and AI-assisted technologies in the writing process",
+            bib_style,
+        ):
+            assert req_tok in main_tex, f"Missing Elsevier template/compliance token {req_tok!r} in {folder}/main.tex"
+
+        # BibTeX exact citation hygiene: 0 missing, 0 uncited
+        bib_keys = set(re.findall(r"@\w+\{([^,\s]+),", (mdir / "references.bib").read_text(encoding="utf-8")))
+        cited = set()
+        for grp in re.findall(r"\\cite[a-z]*\*?(?:\[[^\]]*\])*\{([^}]+)\}", main_tex):
+            for k in grp.split(","):
+                if k.strip():
+                    cited.add(k.strip())
+        assert not (cited - bib_keys), f"Missing BibTeX keys in {folder}: {sorted(cited - bib_keys)}"
+        assert not (bib_keys - cited), f"Uncited BibTeX entries in {folder}: {sorted(bib_keys - cited)}"
+
     docs_dir = REPO_ROOT / "docs"
     if docs_dir.exists():
         for doc_path in sorted(docs_dir.glob("*.md")):
             dtxt = doc_path.read_text(encoding="utf-8")
             for stale_tok in ("/working_dir", "src/calgep.py", "experiments/"):
                 assert stale_tok not in dtxt, f"Stale path {stale_tok!r} found in {doc_path.name}"
-    print(f"[PASS] {len(scripts)} modular benchmark/figure scripts, LaTeX, and docs pass hygiene audit")
+    print(f"[PASS] {len(scripts)} modular benchmark/figure scripts, dual Elsevier LaTeX suites (72/72 BibTeX), and docs pass hygiene audit")
 
 
 def test_pdf_camera_ready_hygiene():
@@ -1220,20 +1341,21 @@ def test_pdf_camera_ready_hygiene():
         print("[SKIP] pdftotext/pdfinfo unavailable; skipping compiled PDF hygiene check")
         return
 
-    for pdf_name, max_pages in [("main.pdf", 26), ("supplementary.pdf", 26)]:
-        pdf_path = REPO_ROOT / "manuscript/elsevier_cbc" / pdf_name
-        assert pdf_path.exists(), f"Missing compiled PDF: {pdf_path}"
-        info = subprocess.check_output(["pdfinfo", str(pdf_path)], text=True)
-        pages = int(re.search(r"Pages:\s+(\d+)", info).group(1))
-        assert pages <= max_pages, f"{pdf_name} exceeded page limit: {pages} > {max_pages}"
-        txt = subprocess.check_output(["pdftotext", str(pdf_path), "-"], text=True)
-        stale = re.findall(r"\b(?:v2\.3|v3\.0|v4\.0|v5\.0)\b", txt)
-        assert not stale, f"Stale dev-version strings found in {pdf_name}: {stale}"
-        dev_tags = re.findall(r"\bexp\d+[a-z]?\b", txt)
-        assert not dev_tags, f"Developer tags found in {pdf_name}: {dev_tags[:5]}"
-        for bad in ("??", "**", "TODO", "/working_dir"):
-            assert bad not in txt, f"Found {bad!r} in compiled {pdf_name}"
-    print("[PASS] Compiled Main & Supplement PDFs pass zero-stale-version & LaTeX hygiene audit")
+    for folder in ("elsevier_chemolab", "elsevier_cbc"):
+        for pdf_name, max_pages in [("main.pdf", 26), ("supplementary.pdf", 22)]:
+            pdf_path = REPO_ROOT / "manuscript" / folder / pdf_name
+            assert pdf_path.exists(), f"Missing compiled PDF: {pdf_path}"
+            info = subprocess.check_output(["pdfinfo", str(pdf_path)], text=True)
+            pages = int(re.search(r"Pages:\s+(\d+)", info).group(1))
+            assert pages <= max_pages, f"{folder}/{pdf_name} exceeded page limit: {pages} > {max_pages}"
+            txt = subprocess.check_output(["pdftotext", str(pdf_path), "-"], text=True)
+            stale = re.findall(r"\b(?:v2\.3|v3\.0|v4\.0|v5\.0)\b", txt)
+            assert not stale, f"Stale dev-version strings found in {folder}/{pdf_name}: {stale}"
+            dev_tags = re.findall(r"\bexp\d+[a-z]?\b", txt)
+            assert not dev_tags, f"Developer tags found in {folder}/{pdf_name}: {dev_tags[:5]}"
+            for bad in ("??", "**", "TODO", "/working_dir", "202610542114"):
+                assert bad not in txt, f"Found {bad!r} in compiled {folder}/{pdf_name}"
+    print("[PASS] Compiled CILS & CBC Main + Supplement PDFs pass zero-stale-version & LaTeX hygiene audit")
 
 
 def run_unit_suite():
@@ -1266,6 +1388,7 @@ def run_unit_suite():
     test_v2_first_principles_upgrades()
     test_cone_boundary_counterexample_distinct_from_theorem1_4()
     test_stage2_vs_stage3_orthogonal_background_mechanism()
+    test_fixed_h_mcr_als_and_ref_q_gate()
 
 
 def main():

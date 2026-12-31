@@ -48,6 +48,9 @@ RESULT_CATEGORIES: dict[str, str] = {
     "lodo_gate_and_mean_audit.csv": "calibration",
     "covariate_mean_discrepancy.csv": "calibration",
     "qc_doublet_ambient_stress.csv": "calibration",
+    "ref_q_gate_comparison.csv": "calibration",
+    "disjoint_dict_cal_audit.csv": "calibration",
+    "neff_covariate_audit.csv": "calibration",
     # Benchmarks & ablations
     "benchmark_track1_gep.csv": "benchmarks",
     "benchmark_track2_plugin_gate.csv": "benchmarks",
@@ -78,6 +81,13 @@ RESULT_CATEGORIES: dict[str, str] = {
     "factorial_2x2_leakage_vs_stateshift.csv": "theory",
     "stage3_background_coexistence.csv": "theory",
     "m1_invariance_and_init_stability.csv": "theory",
+    "chemometrics_spectra_gate.csv": "theory",
+    "chemometrics_spectra_recovery.csv": "theory",
+    "chemometrics_spectra_beta.csv": "theory",
+    "chemometrics_spectra_rank.csv": "theory",
+    "chemometrics_spectra_profiles.csv": "theory",
+    "chemometrics_spectra_band.csv": "theory",
+    "monocyte_precision_recall_audit.csv": "theory",
     # Biology & clinical validation
     "biology_enrichment.csv": "biology",
     "biology_enrichment_hallmark.csv": "biology",

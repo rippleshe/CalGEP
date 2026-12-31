@@ -33,7 +33,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from calgep import build_reference_sketch, compute_novelty_score, fit_calgep, fit_nnls_batch, sketch_mean_vector
+from calgep import build_reference_sketch, compute_novelty_score, fit_calgep, fit_nnls_batch, sketch_mean_vector, spectral_novelty_gate
 from calgep.core import (
     _anova_donor_shrinkage_factors,
     _compute_usage_match_weights,
@@ -49,10 +49,13 @@ from benchmarks.lib import (
     build_reference_atlas,
     corr_signed,
     eval_ct_transfer,
+    fit_fixed_h_mcr_als,
     fit_joint_mu_nmf,
+    load_baron_donors,
     load_h5ad_filtered,
     load_kang_with_donors,
     ref_gene_mask,
+    reference_q_residual_gate,
     res_path,
     screenot_k,
     slice_genes,
@@ -600,8 +603,11 @@ def _lodo_repair_donor_worker(d_idx: int) -> list[dict]:
         if k_gate > 0:
             res_jm = fit_joint_mu_nmf(Xq, H_ref, k_new=k_gate, n_iter=120, seed=42, mu_ref=res_b1["mu_ref"], C_ref0=C0)
             C_jm, Cn_jm, Hn_jm, Hs_jm = res_jm["C_ref"], res_jm["C_new"], res_jm["H_raw"], res_jm["H_ols"]
+            res_mcr = fit_fixed_h_mcr_als(Xq, H_ref, k_new=k_gate, n_iter=35, tol=1e-4, seed=42, mu_ref=res_b1["mu_ref"], C_ref0=C0)
+            C_mcr, Cn_mcr, Hn_mcr, Hs_mcr = res_mcr["C_ref"], res_mcr["C_new"], res_mcr["H_raw"], res_mcr["H_ols"]
         else:
             C_jm, Cn_jm, Hn_jm, Hs_jm = C0.copy(), np.zeros((len(Xq), 0)), np.zeros((0, Xq.shape[1])), np.zeros((0, Xq.shape[1]))
+            C_mcr, Cn_mcr, Hn_mcr, Hs_mcr = C0.copy(), np.zeros((len(Xq), 0)), np.zeros((0, Xq.shape[1])), np.zeros((0, Xq.shape[1]))
 
         # Two leak-free training-fitted centroid-shrinkage controls
         C_sh_drift = (1.0 - alpha_drift) * C0 + alpha_drift * c_bar_ref[None, :]
@@ -614,6 +620,7 @@ def _lodo_repair_donor_worker(d_idx: int) -> list[dict]:
             ("Closed_NNLS", C0, np.zeros((len(Xq), 0)), np.zeros((0, Xq.shape[1])), np.zeros((0, Xq.shape[1])), 0),
             ("Centroid_Shrink_Control", C_sh_drift, np.zeros((len(Xq), 0)), np.zeros((0, Xq.shape[1])), np.zeros((0, Xq.shape[1])), 0),
             ("Scalar_Shrink_Control", C_sh_scalar, np.zeros((len(Xq), 0)), np.zeros((0, Xq.shape[1])), np.zeros((0, Xq.shape[1])), 0),
+            ("Fixed_H_MCR_ALS_Gated", C_mcr, Cn_mcr, Hn_mcr, Hs_mcr, k_gate),
             ("Joint_MU_Gated", C_jm, Cn_jm, Hn_jm, Hs_jm, k_gate),
             ("CalGEP_Beta0", res_b0["C_ref"], res_b0["C_new"], res_b0["H_new"], res_b0["H_signed"], int(res_b0["k_new"])),
             ("CalGEP_Beta1", res_b1["C_ref"], res_b1["C_new"], res_b1["H_new"], res_b1["H_signed"], k_gate),
@@ -744,6 +751,7 @@ def run_exp2_repair_vs_shrinkage(out_dir: Path) -> None:
                 res_cg = fit_calgep(X_sp, H_ref, ref_sketch=sk, ortho_beta=1.0, seed=seed)
                 k_g = max(int(res_cg["k_new"]), 1)
                 res_b0 = fit_calgep(X_sp, H_ref, ref_sketch=sk, ortho_beta=0.0, seed=seed)
+                res_mcr = fit_fixed_h_mcr_als(X_sp, H_ref, k_new=k_g, n_iter=35, tol=1e-4, seed=seed, mu_ref=res_cg["mu_ref"], C_ref0=C0)
                 res_jm = fit_joint_mu_nmf(X_sp, H_ref, k_new=k_g, n_iter=120, seed=seed, mu_ref=res_cg["mu_ref"], C_ref0=C0)
                 C_sh_cen = (1.0 - alpha_sp) * C0 + alpha_sp * c_bar_ref[None, :]
                 C_sh_sca = (1.0 - alpha_sp) * C0
@@ -752,6 +760,7 @@ def run_exp2_repair_vs_shrinkage(out_dir: Path) -> None:
                     ("Closed_NNLS", C0),
                     ("Centroid_Shrink_Control", C_sh_cen),
                     ("Scalar_Shrink_Control", C_sh_sca),
+                    ("Fixed_H_MCR_ALS_Gated", res_mcr["C_ref"]),
                     ("Joint_MU_Gated", res_jm["C_ref"]),
                     ("CalGEP_Beta0", res_b0["C_ref"]),
                     ("CalGEP_Beta1", res_cg["C_ref"]),
@@ -939,8 +948,11 @@ def run_factorial_2x2_leakage_vs_stateshift(out_dir: Path) -> None:
             if k_hat > 0:
                 res_jm = fit_joint_mu_nmf(Xq, H_ref, k_new=k_hat, n_iter=120, seed=seed, mu_ref=res_b1["mu_ref"], C_ref0=C0)
                 C_jm = res_jm["C_ref"]
+                res_mcr = fit_fixed_h_mcr_als(Xq, H_ref, k_new=k_hat, n_iter=35, tol=1e-4, seed=seed, mu_ref=res_b1["mu_ref"], C_ref0=C0)
+                C_mcr = res_mcr["C_ref"]
             else:
                 C_jm = C0.copy()
+                C_mcr = C0.copy()
             C_sh_cen = (1.0 - alpha_sp) * C0 + alpha_sp * c_bar_ref[None, :]
 
             err_nnls_act = float(np.mean(np.linalg.norm(C0[act] - C_true[act], axis=1)))
@@ -949,6 +961,7 @@ def run_factorial_2x2_leakage_vs_stateshift(out_dir: Path) -> None:
             for mname, C_hat, k_m in [
                 ("Closed_NNLS", C0, 0),
                 ("Centroid_Shrink_Control", C_sh_cen, 0),
+                ("Fixed_H_MCR_ALS_Gated", C_mcr, k_hat),
                 ("Joint_MU_Gated", C_jm, k_hat),
                 ("CalGEP_Beta0", res_b0["C_ref"], int(res_b0["k_new"])),
                 ("CalGEP_Beta1", res_b1["C_ref"], k_hat),
@@ -1030,117 +1043,535 @@ def run_stage3_background_coexistence_audit(out_dir: Path) -> None:
         mu_real_norm = float(np.linalg.norm(mu_real))
         C_base = fit_nnls_batch(X_clean, H_ref)
 
-        # Persistent non-negative background b supported on genes with minimal H_ref load & disjoint from top IFN genes
+        # Two shared-background geometries:
+        # (1) near_orth: low-H non-IFN genes (||P b||/||b|| ~ 0.008)
+        # (2) near_h_overlap: high-H active reference-IFN overlap genes (P0-5 stress test!)
         gene_load = np.linalg.norm(H_ref, axis=0)
         top_ifn_mask = np.zeros(H_ref.shape[1], dtype=bool)
         top_ifn_mask[np.argsort(np.abs(delta_ifn))[-200:]] = True
         cand_genes = np.where(~top_ifn_mask)[0]
-        bg_genes = cand_genes[np.argsort(gene_load[cand_genes])[:100]]
-        b_unit = np.zeros(H_ref.shape[1], dtype=np.float64)
-        b_unit[bg_genes] = rng.uniform(0.5, 1.5, size=len(bg_genes))
-        b_unit /= float(np.linalg.norm(b_unit))
+        bg_genes_orth = cand_genes[np.argsort(gene_load[cand_genes])[:100]]
+        b_orth = np.zeros(H_ref.shape[1], dtype=np.float64)
+        b_orth[bg_genes_orth] = rng.uniform(0.5, 1.5, size=len(bg_genes_orth))
+        b_orth /= float(np.linalg.norm(b_orth))
 
-        # Verify near-orthogonality of b_unit to row(H_ref)
+        # High-H + IFN-overlapping shared background (explicitly tests P0-5 boundary!)
+        overlap_score = (gene_load / max(float(gene_load.max()), 1e-12)) * (np.abs(delta_ifn) / max(float(np.abs(delta_ifn).max()), 1e-12) + 0.25)
+        bg_genes_near = np.argsort(overlap_score)[-100:]
+        b_near = np.zeros(H_ref.shape[1], dtype=np.float64)
+        b_near[bg_genes_near] = rng.uniform(0.5, 1.5, size=len(bg_genes_near))
+        b_near /= float(np.linalg.norm(b_near))
+
         G_inv = np.linalg.inv(H_ref @ H_ref.T)
-        proj_b = H_ref.T @ (G_inv @ (H_ref @ b_unit))
-        bg_orth_leak = float(np.linalg.norm(proj_b))
-
         n_q = len(X_clean)
         w_ifn_all = rng.uniform(0.6, 1.4, size=n_q)
         act50 = np.zeros(n_q, dtype=bool)
         act50[: n_q // 2] = True
         act100 = np.ones(n_q, dtype=bool)
 
-        for bg_mult in (0.0, 1.0, 2.0, 4.0):
-            b_vec = (bg_mult * mu_real_norm) * b_unit
-            X_ref_bg = X_ref + b_vec[None, :]
-            C_rr_bg = fit_nnls_batch(X_ref_bg, H_ref)
-            sk_bg = build_reference_sketch(X_ref_bg, H_ref, C_ref=C_rr_bg, seed=seed)
+        for bg_type, b_unit in [("near_orth", b_orth), ("near_h_overlap", b_near)]:
+            proj_b = H_ref.T @ (G_inv @ (H_ref @ b_unit))
+            bg_orth_leak = float(np.linalg.norm(proj_b))
 
-            X_base_bg = X_clean + b_vec[None, :]
-            C_true_bg = fit_nnls_batch(X_base_bg, H_ref)
-            novel50 = np.zeros_like(X_clean)
-            novel50[act50] = w_ifn_all[act50, None] * delta_ifn[None, :]
-            novel100 = w_ifn_all[:, None] * delta_ifn[None, :]
+            for bg_mult in (0.0, 1.0, 2.0, 4.0):
+                b_vec = (bg_mult * mu_real_norm) * b_unit
+                X_ref_bg = X_ref + b_vec[None, :]
+                C_rr_bg = fit_nnls_batch(X_ref_bg, H_ref)
+                sk_bg = build_reference_sketch(X_ref_bg, H_ref, C_ref=C_rr_bg, seed=seed)
 
-            regimes = [
-                ("Null_0pct", 0.0, X_base_bg.copy(), None),
-                ("Mixed_50pct", 0.5, np.maximum(X_base_bg + novel50, 0.0), act50),
-                ("Pure_100pct", 1.0, np.maximum(X_base_bg + novel100, 0.0), act100),
-            ]
-            for reg_name, prev, Xq, act_mask in regimes:
-                C0 = fit_nnls_batch(Xq, H_ref)
-                res = fit_calgep(Xq, H_ref, ref_sketch=sk_bg, ortho_beta=1.0, seed=seed)
-                k_hat = int(res["k_new"])
-                s1_tau = float(res["singular_values"][0] / max(res["null_threshold"], 1e-12))
+                X_base_bg = X_clean + b_vec[None, :]
+                C_true_bg = fit_nnls_batch(X_base_bg, H_ref)
+                novel50 = np.zeros_like(X_clean)
+                novel50[act50] = w_ifn_all[act50, None] * delta_ifn[None, :]
+                novel100 = w_ifn_all[:, None] * delta_ifn[None, :]
 
-                if act_mask is not None:
-                    err_nnls = float(np.mean(np.linalg.norm(C0[act_mask] - C_true_bg[act_mask], axis=1)))
-                    err_cg = float(np.mean(np.linalg.norm(res["C_ref"][act_mask] - C_true_bg[act_mask], axis=1)))
-                    c_red_pct = 100.0 * (err_nnls - err_cg) / max(err_nnls, 1e-12)
-                    pr_auc = (
-                        float(average_precision_score(act_mask.astype(int), res["novelty_score"]))
-                        if (0.0 < prev < 1.0 and k_hat > 0)
-                        else (float(act_mask.mean()) if (0.0 < prev < 1.0) else float("nan"))
-                    )
-                    if k_hat > 0:
-                        u_bar = res["C_new"].mean(axis=0)
-                        w_agg = u_bar @ res["H_new"]
-                        w_agg_nrm = max(float(np.linalg.norm(w_agg)), 1e-12)
-                        w_pm_agg = u_bar @ res["H_signed"]
-                        w_pm_nrm = max(float(np.linalg.norm(w_pm_agg)), 1e-12)
-                        w_bg_cos_agg = float(abs(np.dot(w_agg, b_unit)) / w_agg_nrm)
-                        w_bg_cos_max = float(np.max(np.abs(res["H_new"] @ b_unit)))
-                        w_pm_bg_cos = float(abs(np.dot(w_pm_agg, b_unit)) / w_pm_nrm)
-                        w_novel_cos = float(np.dot(w_agg, delta_pos) / (w_agg_nrm * max(delta_pos_norm, 1e-12)))
-                        w_pm_de_r = corr_signed(w_pm_agg, delta_ifn)
+                regimes = [
+                    ("Null_0pct", 0.0, X_base_bg.copy(), None),
+                    ("Mixed_50pct", 0.5, np.maximum(X_base_bg + novel50, 0.0), act50),
+                    ("Pure_100pct", 1.0, np.maximum(X_base_bg + novel100, 0.0), act100),
+                ]
+                for reg_name, prev, Xq, act_mask in regimes:
+                    C0 = fit_nnls_batch(Xq, H_ref)
+                    res = fit_calgep(Xq, H_ref, ref_sketch=sk_bg, ortho_beta=1.0, seed=seed)
+                    k_hat = int(res["k_new"])
+                    s1_tau = float(res["singular_values"][0] / max(res["null_threshold"], 1e-12))
+
+                    if act_mask is not None:
+                        err_nnls = float(np.mean(np.linalg.norm(C0[act_mask] - C_true_bg[act_mask], axis=1)))
+                        err_cg = float(np.mean(np.linalg.norm(res["C_ref"][act_mask] - C_true_bg[act_mask], axis=1)))
+                        c_red_pct = 100.0 * (err_nnls - err_cg) / max(err_nnls, 1e-12)
+                        pr_auc = (
+                            float(average_precision_score(act_mask.astype(int), res["novelty_score"]))
+                            if (0.0 < prev < 1.0 and k_hat > 0)
+                            else (float(act_mask.mean()) if (0.0 < prev < 1.0) else float("nan"))
+                        )
+                        if k_hat > 0:
+                            u_bar = res["C_new"].mean(axis=0)
+                            w_agg = u_bar @ res["H_new"]
+                            w_agg_nrm = max(float(np.linalg.norm(w_agg)), 1e-12)
+                            w_pm_agg = u_bar @ res["H_signed"]
+                            w_pm_nrm = max(float(np.linalg.norm(w_pm_agg)), 1e-12)
+                            w_bg_cos_agg = float(abs(np.dot(w_agg, b_unit)) / w_agg_nrm)
+                            w_bg_cos_max = float(np.max(np.abs(res["H_new"] @ b_unit)))
+                            w_pm_bg_cos = float(abs(np.dot(w_pm_agg, b_unit)) / w_pm_nrm)
+                            w_novel_cos = float(np.dot(w_agg, delta_pos) / (w_agg_nrm * max(delta_pos_norm, 1e-12)))
+                            w_pm_de_r = corr_signed(w_pm_agg, delta_ifn)
+                        else:
+                            w_bg_cos_agg = w_bg_cos_max = w_pm_bg_cos = w_novel_cos = w_pm_de_r = 0.0
                     else:
-                        w_bg_cos_agg = w_bg_cos_max = w_pm_bg_cos = w_novel_cos = w_pm_de_r = 0.0
-                else:
-                    c_red_pct = pr_auc = w_bg_cos_agg = w_bg_cos_max = w_pm_bg_cos = w_novel_cos = w_pm_de_r = float("nan")
+                        c_red_pct = pr_auc = w_bg_cos_agg = w_bg_cos_max = w_pm_bg_cos = w_novel_cos = w_pm_de_r = float("nan")
 
-                rows.append({
-                    "seed": seed,
-                    "bg_mult_mu": float(bg_mult),
-                    "mu_real_norm": mu_real_norm,
-                    "bg_norm": float(bg_mult * mu_real_norm),
-                    "bg_orth_leak": bg_orth_leak,
-                    "regime": reg_name,
-                    "prevalence": prev,
-                    "k_hat": k_hat,
-                    "detected": int(k_hat > 0),
-                    "s1_over_tau": s1_tau,
-                    "c_l2_red_pct": c_red_pct,
-                    "pr_auc": pr_auc,
-                    "w_bg_cos_agg": w_bg_cos_agg,
-                    "w_bg_cos_max": w_bg_cos_max,
-                    "w_pm_bg_cos": w_pm_bg_cos,
-                    "w_novel_cos": w_novel_cos,
-                    "w_pm_de_r": w_pm_de_r,
-                })
+                    rows.append({
+                        "seed": seed,
+                        "bg_type": bg_type,
+                        "bg_mult_mu": float(bg_mult),
+                        "mu_real_norm": mu_real_norm,
+                        "bg_norm": float(bg_mult * mu_real_norm),
+                        "bg_orth_leak": bg_orth_leak,
+                        "regime": reg_name,
+                        "prevalence": prev,
+                        "k_hat": k_hat,
+                        "detected": int(k_hat > 0),
+                        "s1_over_tau": s1_tau,
+                        "c_l2_red_pct": c_red_pct,
+                        "pr_auc": pr_auc,
+                        "w_bg_cos_agg": w_bg_cos_agg,
+                        "w_bg_cos_max": w_bg_cos_max,
+                        "w_pm_bg_cos": w_pm_bg_cos,
+                        "w_novel_cos": w_novel_cos,
+                        "w_pm_de_r": w_pm_de_r,
+                    })
 
     df_bg = pd.DataFrame(rows)
     df_bg.to_csv(res_path("stage3_background_coexistence.csv", base_dir=out_dir, mkdir=True), index=False)
     print(f"[exp5_bg] Saved {len(df_bg)} Stage-2/3 background coexistence rows in {time.perf_counter() - t0:.1f}s", flush=True)
 
 
+# =============================================================================
+# Experiment 6 (P0-3): Reference Q/Frobenius Gate vs CalGEP Spectral Gate
+# =============================================================================
+
+def run_ref_q_gate_comparison_audit(out_dir: Path, lodo_only: bool = False) -> None:
+    """Compare CalGEP sigma_1(R) gate vs matched-protocol Reference Q/Frobenius (SIMCA-like) gate
+    across real single-cell nulls (Kang/Baron/Papalexi/Zheng), 12 healthy LODO donors (exact Table S3A protocol),
+    and weak/low-prevalence real perturbations."""
+    t0 = time.perf_counter()
+    rows: list[dict] = []
+
+    def _eval_pair(
+        cohort: str,
+        category: str,
+        scenario: str,
+        is_null: bool,
+        seed: int,
+        Xq: np.ndarray,
+        H_ref: np.ndarray,
+        sk: dict,
+        q_donors: np.ndarray | None = None,
+    ) -> dict:
+        C0 = fit_nnls_batch(Xq, H_ref)
+        w = _compute_usage_match_weights(
+            C0, sk["match_features"], append_l1=bool(sk.get("match_append_l1", True)), knn_cache=sk.get("knn_cache")
+        )
+        if int(np.sum(w > 0.0)) < 2:
+            w = np.full(sk["n_ref"], 1.0 / sk["n_ref"], dtype=np.float64)
+        mu = sketch_mean_vector(sk, w)
+        R_c = (Xq - C0 @ H_ref) - mu[None, :]
+        k_cg, S_cg, tau_cg, _ = spectral_novelty_gate(
+            R_c, ref_sketch=sk, ref_weights=w, query_donors=q_donors, k_max=20, n_draws=200, alpha=0.01, seed=seed
+        )
+        q_res = reference_q_residual_gate(
+            R_c, ref_sketch=sk, ref_weights=w, query_donors=q_donors, n_draws=200, alpha=0.01, seed=seed
+        )
+        return {
+            "cohort": cohort,
+            "category": category,
+            "scenario": scenario,
+            "is_null": int(is_null),
+            "seed": seed,
+            "calgep_triggered": int(k_cg > 0),
+            "calgep_k_hat": int(k_cg),
+            "calgep_ratio": float(S_cg[0] / max(tau_cg, 1e-12)),
+            "ref_q_triggered": int(q_res["triggered"]),
+            "ref_q_ratio": float(q_res["q_over_tau"]),
+            "ref_q_z": float(q_res["z_score"]),
+        }
+
+    # 1. 12 Healthy LODO donors (8 Kang + 4 Baron) matching Table S3A exact protocol (k_ref=7, n_ref<=4000, seed=42)
+    rng_lodo = np.random.default_rng(42)
+    X_k, _, obs_k = load_kang_with_donors(min_frac=0.0, sparse_csr=True)
+    cond_k = obs_k["condition"].astype(str).values
+    don_k = obs_k["donor"].astype(str).values
+    ctrl_k_idx = np.where(cond_k == "control")[0]
+    don_kc = don_k[ctrl_k_idx]
+    uniq_kd = sorted(np.unique(don_kc), key=lambda d: -int(np.sum(don_kc == d)))
+    for d_id in uniq_kd:
+        qm = don_kc == d_id
+        ri = np.where(~qm)[0]
+        if len(ri) > 4000:
+            ri = rng_lodo.choice(ri, 4000, replace=False)
+        ref_i = ctrl_k_idx[ri]
+        ho_i = ctrl_k_idx[qm]
+        gm = ref_gene_mask(X_k[ref_i], min_frac=0.01)
+        Xr = slice_genes(X_k[ref_i], gm, to_dense_f64=True)
+        Xq = slice_genes(X_k[ho_i], gm, to_dense_f64=True)
+        Cr, Hr, _ = build_reference_atlas(Xr, k_ref=7, seed=42)
+        sk = build_reference_sketch(Xr, Hr, C_ref=Cr, ref_donors=don_k[ref_i], seed=42)
+        rows.append(_eval_pair("Kang_PBMC", "LODO_Null", f"donor_{d_id}", True, 42, Xq, Hr, sk, q_donors=None))
+
+    X_b, _, obs_b = load_baron_donors(min_frac=0.0, sparse_csr=True)
+    don_b = obs_b["donor"].astype(str).values
+    for d_id in ("human1", "human2", "human3", "human4"):
+        qm = don_b == d_id
+        ri = np.where(~qm)[0]
+        if len(ri) > 4000:
+            ri = rng_lodo.choice(ri, 4000, replace=False)
+        gm = ref_gene_mask(X_b[ri], min_frac=0.01)
+        Xr = slice_genes(X_b[ri], gm, to_dense_f64=True)
+        Xq = slice_genes(X_b[qm], gm, to_dense_f64=True)
+        Cr, Hr, _ = build_reference_atlas(Xr, k_ref=7, seed=42)
+        sk = build_reference_sketch(Xr, Hr, C_ref=Cr, ref_donors=don_b[ri], seed=42)
+        rows.append(_eval_pair("Baron_Pancreas", "LODO_Null", f"donor_{d_id}", True, 42, Xq, Hr, sk, q_donors=None))
+
+    if lodo_only:
+        out_p = res_path("ref_q_gate_comparison.csv", base_dir=out_dir, mkdir=True)
+        df_new = pd.DataFrame(rows)
+        if out_p.exists():
+            df_old = pd.read_csv(out_p)
+            df_old = df_old[df_old["category"] != "LODO_Null"]
+            df_q = pd.concat([df_new, df_old], ignore_index=True)
+        else:
+            df_q = df_new
+        df_q.to_csv(out_p, index=False)
+        print(f"[exp6_qgate_lodo] Updated 12 LODO rows ({len(df_q)} total) in {time.perf_counter() - t0:.1f}s", flush=True)
+        print(df_new[["cohort", "scenario", "calgep_triggered", "calgep_ratio", "ref_q_triggered", "ref_q_ratio"]].to_string(index=False))
+        return
+
+    # 2. Multi-cohort Null blocks + Low-prevalence Perturbation Power (Kang, Baron, Papalexi, Zheng-68k)
+    ctrl_k = np.where(cond_k == "control")[0]
+    stim_k = np.where(cond_k == "stimulated")[0]
+    for sd in range(5):
+        rng = np.random.default_rng(7100 + sd)
+        perm_c = rng.permutation(ctrl_k)
+        ref_i = perm_c[:3000]
+        gm = ref_gene_mask(X_k[ref_i], min_frac=0.01)
+        Xr = slice_genes(X_k[ref_i], gm, to_dense_f64=True)
+        Cr, Hr, _ = build_reference_atlas(Xr, k_ref=10, seed=sd)
+        sk = build_reference_sketch(Xr, Hr, C_ref=Cr, seed=sd)
+        pool_c = perm_c[3000:]
+        # 4 non-overlapping null blocks per seed (20 Kang nulls)
+        for bi in range(4):
+            qi = pool_c[bi * 1000 : (bi + 1) * 1000]
+            if len(qi) < 800:
+                continue
+            rows.append(_eval_pair("Kang_PBMC", "Matched_Null", f"null_b{bi}", True, 7100 + sd * 10 + bi, slice_genes(X_k[qi], gm, to_dense_f64=True), Hr, sk))
+        for prev in (0.02, 0.05, 0.10, 0.25, 0.50):
+            n_q = 1500
+            n_p = int(round(n_q * prev))
+            qi = np.concatenate([rng.choice(pool_c, n_q - n_p, replace=False), rng.choice(stim_k, n_p, replace=False)])
+            rows.append(_eval_pair("Kang_PBMC", "LowPrev_Power", f"prev_{int(round(prev*100))}pct", False, 7200 + sd * 10 + int(prev * 100), slice_genes(X_k[qi], gm, to_dense_f64=True), Hr, sk))
+
+    # Baron unseen acinar nulls + low-prevalence (2%, 5%, 10%, 15%)
+    Xpan, _, obspan = load_h5ad_filtered(DATA_RAW_DIR / "pancreas.h5ad", min_frac=None, use_raw_if_present=True, return_linear=False)
+    mb = (obspan["sample"].astype(str).values == "Baron") & np.isin(obspan["celltype"].astype(str).values, ["alpha", "beta", "ductal", "acinar", "delta", "gamma"])
+    Xb_p, ctb_p = Xpan[mb], obspan["celltype"].astype(str).values[mb]
+    b_ctrl = np.where(ctb_p != "acinar")[0]
+    b_ac = np.where(ctb_p == "acinar")[0]
+    for sd in range(5):
+        rng = np.random.default_rng(7300 + sd)
+        perm_c = rng.permutation(b_ctrl)
+        ref_i, pool_c = perm_c[:3000], perm_c[3000:]
+        Xr = Xb_p[ref_i].toarray().astype(np.float64) if sparse.issparse(Xb_p) else np.asarray(Xb_p[ref_i], dtype=np.float64)
+        Cr, Hr, _ = build_reference_atlas(Xr, k_ref=10, seed=sd)
+        sk = build_reference_sketch(Xr, Hr, C_ref=Cr, seed=sd)
+        for bi in range(2):
+            qi = pool_c[bi * 1000 : (bi + 1) * 1000]
+            Xq = Xb_p[qi].toarray().astype(np.float64) if sparse.issparse(Xb_p) else np.asarray(Xb_p[qi], dtype=np.float64)
+            rows.append(_eval_pair("Baron_Pancreas", "Matched_Null", f"null_b{bi}", True, 7300 + sd * 10 + bi, Xq, Hr, sk))
+        for prev in (0.02, 0.05, 0.10, 0.15):
+            n_q = 1200
+            n_p = int(round(n_q * prev))
+            qi = np.concatenate([rng.choice(pool_c, n_q - n_p, replace=False), rng.choice(b_ac, n_p, replace=False)])
+            Xq = Xb_p[qi].toarray().astype(np.float64) if sparse.issparse(Xb_p) else np.asarray(Xb_p[qi], dtype=np.float64)
+            rows.append(_eval_pair("Baron_Pancreas", "LowPrev_Power", f"prev_{int(round(prev*100))}pct", False, 7400 + sd * 10 + int(prev * 100), Xq, Hr, sk))
+
+    # Papalexi NT nulls + low-prevalence IFNGR KO (5%, 10%, 20%, 50%)
+    Xp, _, obsp = load_h5ad_filtered(DATA_RAW_DIR / "papalexi_eccite.h5ad", min_frac=0.0, sparse_csr=True, return_linear=False)
+    tgt = obsp["gene_target"].astype(str).values
+    p_nt = np.where(tgt == "NT")[0]
+    p_ko = np.where(np.isin(tgt, ["IFNGR1", "IFNGR2", "JAK2", "STAT1", "IRF1"]))[0]
+    for sd in range(5):
+        rng = np.random.default_rng(7500 + sd)
+        perm_c = rng.permutation(p_nt)
+        ref_i, pool_c = perm_c[:1200], perm_c[1200:]
+        gm = ref_gene_mask(Xp[ref_i], min_frac=0.01)
+        Xr = slice_genes(Xp[ref_i], gm, to_dense_f64=True)
+        Cr, Hr, _ = build_reference_atlas(Xr, k_ref=6, seed=sd)
+        sk = build_reference_sketch(Xr, Hr, C_ref=Cr, seed=sd)
+        rows.append(_eval_pair("Papalexi_ECCITE", "Matched_Null", "null_b0", True, 7500 + sd, slice_genes(Xp[pool_c[:1000]], gm, to_dense_f64=True), Hr, sk))
+        for prev in (0.05, 0.10, 0.20, 0.50):
+            n_q = 1000
+            n_p = int(round(n_q * prev))
+            qi = np.concatenate([rng.choice(pool_c, n_q - n_p, replace=False), rng.choice(p_ko, n_p, replace=False)])
+            rows.append(_eval_pair("Papalexi_ECCITE", "LowPrev_Power", f"prev_{int(round(prev*100))}pct", False, 7600 + sd * 10 + int(prev * 100), slice_genes(Xp[qi], gm, to_dense_f64=True), Hr, sk))
+
+    # Zheng-68k external healthy nulls (5 splits x 4 non-overlapping blocks = 20 external nulls)
+    Xz, _, _ = load_h5ad_filtered(DATA_RAW_DIR / "zheng_68k_pbmc.h5ad", min_frac=0.0, sparse_csr=True, return_linear=False)
+    for sd in range(5):
+        rng = np.random.default_rng(7700 + sd)
+        perm_z = rng.permutation(Xz.shape[0])
+        ref_i = perm_z[:3000]
+        gm = ref_gene_mask(Xz[ref_i], min_frac=0.01)
+        Xr = slice_genes(Xz[ref_i], gm, to_dense_f64=True)
+        Cr, Hr, _ = build_reference_atlas(Xr, k_ref=10, seed=sd)
+        sk = build_reference_sketch(Xr, Hr, C_ref=Cr, seed=sd)
+        for bi in range(4):
+            qi = perm_z[3000 + bi * 1500 : 3000 + (bi + 1) * 1500]
+            rows.append(_eval_pair("Zheng_68k", "Matched_Null", f"null_b{bi}", True, 7700 + sd * 10 + bi, slice_genes(Xz[qi], gm, to_dense_f64=True), Hr, sk))
+
+    df_q = pd.DataFrame(rows)
+    df_q.to_csv(res_path("ref_q_gate_comparison.csv", base_dir=out_dir, mkdir=True), index=False)
+    print(f"[exp6_qgate] Saved {len(df_q)} rows in {time.perf_counter() - t0:.1f}s", flush=True)
+    print(df_q.groupby(["cohort", "category", "scenario"])[["calgep_triggered", "ref_q_triggered", "calgep_ratio", "ref_q_ratio"]].mean().round(3))
+
+
+# =============================================================================
+# Experiment 7 (P1): Disjoint Y_dict/Y_cal Split, N_e/N_0 Audit & Full Monocyte PR
+# =============================================================================
+
+def run_disjoint_cal_neff_monocyte_audit(out_dir: Path) -> None:
+    """Run P1 lightweight audits:
+    (A) Dictionary-fit vs calibration-disjoint Y split on Kang PBMC & Baron pancreas;
+    (B) Empirical N_e / N_0 effective sample size ratios across covariate shifts & unseen lineages;
+    (C) Complete bidirectional CD14+ / FCGR3A+ precision, recall, F1, Macro-F1 & Micro-F1 on Kang Pure100."""
+    t0 = time.perf_counter()
+    X_k, _, obs_k = load_kang_with_donors(min_frac=0.0, sparse_csr=True)
+    cond_k = obs_k["condition"].astype(str).values
+    ct_k = obs_k["cell_type"].astype(str).values
+    ctrl_k = np.where(cond_k == "control")[0]
+    stim_k = np.where(cond_k == "stimulated")[0]
+
+    # --- (A) Disjoint Y_dict / Y_cal vs Pooled Y ---
+    disj_rows: list[dict] = []
+    for seed in range(5):
+        rng = np.random.default_rng(8100 + seed)
+        perm_c = rng.permutation(ctrl_k)
+        y_all_i = perm_c[:3000]
+        y_dict_i, y_cal_i = y_all_i[:1500], y_all_i[1500:]
+        pool_c = perm_c[3000:]
+
+        # Pooled Y (fits H and sketch on same 3000 cells)
+        gm_p = ref_gene_mask(X_k[y_all_i], min_frac=0.01)
+        Xp_r = slice_genes(X_k[y_all_i], gm_p, to_dense_f64=True)
+        Cp_r, Hp_r, _ = build_reference_atlas(Xp_r, k_ref=10, seed=seed)
+        sk_p = build_reference_sketch(Xp_r, Hp_r, C_ref=Cp_r, seed=seed)
+
+        # Strictly disjoint Y_dict (fits H) and Y_cal (calibrates sketch mu, tau)
+        gm_d = ref_gene_mask(X_k[y_dict_i], min_frac=0.01)
+        Xd_r = slice_genes(X_k[y_dict_i], gm_d, to_dense_f64=True)
+        Xc_r = slice_genes(X_k[y_cal_i], gm_d, to_dense_f64=True)
+        _, Hd_r, _ = build_reference_atlas(Xd_r, k_ref=10, seed=seed)
+        Cc_r = fit_nnls_batch(Xc_r, Hd_r)
+        sk_d = build_reference_sketch(Xc_r, Hd_r, C_ref=Cc_r, seed=seed)
+
+        q_null = rng.choice(pool_c, 1500, replace=False)
+        q_5 = np.concatenate([rng.choice(pool_c, 1425, replace=False), rng.choice(stim_k, 75, replace=False)])
+        q_50 = np.concatenate([rng.choice(pool_c, 750, replace=False), rng.choice(stim_k, 750, replace=False)])
+
+        for mode, gm_m, Hr_m, sk_m in [("pooled_Y", gm_p, Hp_r, sk_p), ("disjoint_Ydict_Ycal", gm_d, Hd_r, sk_d)]:
+            for sc_n, is_n, qi in [("Null_0pct", True, q_null), ("Rare_5pct", False, q_5), ("Mixed_50pct", False, q_50)]:
+                res = fit_calgep(slice_genes(X_k[qi], gm_m, to_dense_f64=True), Hr_m, ref_sketch=sk_m, seed=seed)
+                disj_rows.append({
+                    "cohort": "Kang_PBMC", "seed": seed, "cal_split_mode": mode,
+                    "scenario": sc_n, "is_null": int(is_n),
+                    "k_hat": int(res["k_new"]), "triggered": int(res["k_new"] > 0),
+                    "s1_over_tau": float(res["singular_values"][0] / max(res["null_threshold"], 1e-12)),
+                })
+
+    # Baron disjoint Y_dict / Y_cal
+    Xpan, _, obspan = load_h5ad_filtered(DATA_RAW_DIR / "pancreas.h5ad", min_frac=None, use_raw_if_present=True, return_linear=False)
+    mb = (obspan["sample"].astype(str).values == "Baron") & np.isin(obspan["celltype"].astype(str).values, ["alpha", "beta", "ductal", "acinar", "delta", "gamma"])
+    Xb_p, ctb_p = Xpan[mb], obspan["celltype"].astype(str).values[mb]
+    b_ctrl = np.where(ctb_p != "acinar")[0]
+    b_ac = np.where(ctb_p == "acinar")[0]
+    for seed in range(5):
+        rng = np.random.default_rng(8200 + seed)
+        perm_c = rng.permutation(b_ctrl)
+        y_all_i = perm_c[:3000]
+        y_dict_i, y_cal_i = y_all_i[:1500], y_all_i[1500:]
+        pool_c = perm_c[3000:]
+        X_all = Xb_p[y_all_i].toarray().astype(np.float64) if sparse.issparse(Xb_p) else np.asarray(Xb_p[y_all_i], dtype=np.float64)
+        X_dict = X_all[:1500]
+        X_cal = X_all[1500:]
+        Cp_r, Hp_r, _ = build_reference_atlas(X_all, k_ref=10, seed=seed)
+        sk_p = build_reference_sketch(X_all, Hp_r, C_ref=Cp_r, seed=seed)
+        _, Hd_r, _ = build_reference_atlas(X_dict, k_ref=10, seed=seed)
+        sk_d = build_reference_sketch(X_cal, Hd_r, C_ref=fit_nnls_batch(X_cal, Hd_r), seed=seed)
+
+        q_null = rng.choice(pool_c, 1200, replace=False)
+        q_15 = np.concatenate([rng.choice(pool_c, 1020, replace=False), rng.choice(b_ac, 180, replace=False)])
+        for mode, Hr_m, sk_m in [("pooled_Y", Hp_r, sk_p), ("disjoint_Ydict_Ycal", Hd_r, sk_d)]:
+            for sc_n, is_n, qi in [("Null_0pct", True, q_null), ("Unseen_15pct", False, q_15)]:
+                Xq = Xb_p[qi].toarray().astype(np.float64) if sparse.issparse(Xb_p) else np.asarray(Xb_p[qi], dtype=np.float64)
+                res = fit_calgep(Xq, Hr_m, ref_sketch=sk_m, seed=seed)
+                disj_rows.append({
+                    "cohort": "Baron_Pancreas", "seed": seed, "cal_split_mode": mode,
+                    "scenario": sc_n, "is_null": int(is_n),
+                    "k_hat": int(res["k_new"]), "triggered": int(res["k_new"] > 0),
+                    "s1_over_tau": float(res["singular_values"][0] / max(res["null_threshold"], 1e-12)),
+                })
+    df_disj = pd.DataFrame(disj_rows)
+    df_disj.to_csv(res_path("disjoint_dict_cal_audit.csv", base_dir=out_dir, mkdir=True), index=False)
+
+    # --- (B) Effective Sample Size N_e / N_0 Distribution across Covariate Shifts & Unseen Lineages ---
+    neff_rows: list[dict] = []
+    rng = np.random.default_rng(8300)
+    perm_c = rng.permutation(ctrl_k)
+    ref_i, pool_c = perm_c[:3000], perm_c[3000:]
+    gm = ref_gene_mask(X_k[ref_i], min_frac=0.01)
+    Xr = slice_genes(X_k[ref_i], gm, to_dense_f64=True)
+    Cr, Hr, _ = build_reference_atlas(Xr, k_ref=10, seed=42)
+    sk = build_reference_sketch(Xr, Hr, C_ref=Cr, seed=42)
+    ct_pool = ct_k[pool_c]
+    lib_pool = np.asarray(X_k[pool_c].sum(axis=1)).ravel()
+    cov_scenarios = [
+        ("Matched_Null", pool_c[:1500]),
+        ("CD4T_Enriched_70pct", np.concatenate([pool_c[ct_pool == "CD4T"][:1050], pool_c[ct_pool != "CD4T"][:450]])),
+        ("Myeloid_Enriched_70pct", np.concatenate([pool_c[np.isin(ct_pool, ["CD14+Mono", "FCGR3A+Mono"])][:1050], pool_c[~np.isin(ct_pool, ["CD14+Mono", "FCGR3A+Mono"])][:450]])),
+        ("B_Enriched_50pct", np.concatenate([pool_c[ct_pool == "B"][:400], pool_c[ct_pool != "B"][:400]])),
+        ("High_LibSize_Top30pct", pool_c[lib_pool >= np.quantile(lib_pool, 0.70)][:1200]),
+        ("Low_LibSize_Bot30pct", pool_c[lib_pool <= np.quantile(lib_pool, 0.30)][:1200]),
+        ("IFN_Mixed_50pct", np.concatenate([pool_c[:750], rng.choice(stim_k, 750, replace=False)])),
+        ("IFN_Pure_100pct", rng.choice(stim_k, 1500, replace=False)),
+    ]
+    for sc_n, qi in cov_scenarios:
+        Xq = slice_genes(X_k[qi], gm, to_dense_f64=True)
+        C0 = fit_nnls_batch(Xq, Hr)
+        w = _compute_usage_match_weights(C0, sk["match_features"], append_l1=True, knn_cache=sk.get("knn_cache"))
+        n_eff = float(1.0 / max(float(np.sum(w * w)), 1e-12))
+        res = fit_calgep(Xq, Hr, ref_sketch=sk, seed=42)
+        neff_rows.append({
+            "cohort": "Kang_PBMC", "scenario": sc_n,
+            "n_ref": int(sk["n_ref"]), "n_q": int(len(qi)),
+            "n_eff": n_eff, "neff_over_n0": n_eff / float(sk["n_ref"]),
+            "max_weight_over_unif": float(np.max(w) * sk["n_ref"]),
+            "k_hat": int(res["k_new"]),
+            "s1_over_tau": float(res["singular_values"][0] / max(res["null_threshold"], 1e-12)),
+        })
+    # Add Baron unseen acinar 15% & 100%
+    perm_b = rng.permutation(b_ctrl)
+    Xb_r = Xb_p[perm_b[:3000]].toarray().astype(np.float64) if sparse.issparse(Xb_p) else np.asarray(Xb_p[perm_b[:3000]], dtype=np.float64)
+    Cb_r, Hb_r, _ = build_reference_atlas(Xb_r, k_ref=10, seed=42)
+    sk_b = build_reference_sketch(Xb_r, Hb_r, C_ref=Cb_r, seed=42)
+    for sc_n, qi in [("Baron_Null", perm_b[3000:4200]), ("Baron_Acinar_15pct", np.concatenate([perm_b[3000:4020], b_ac[:180]])), ("Baron_Acinar_100pct", b_ac[:min(800, len(b_ac))])]:
+        Xq = Xb_p[qi].toarray().astype(np.float64) if sparse.issparse(Xb_p) else np.asarray(Xb_p[qi], dtype=np.float64)
+        C0 = fit_nnls_batch(Xq, Hb_r)
+        w = _compute_usage_match_weights(C0, sk_b["match_features"], append_l1=True, knn_cache=sk_b.get("knn_cache"))
+        n_eff = float(1.0 / max(float(np.sum(w * w)), 1e-12))
+        res = fit_calgep(Xq, Hb_r, ref_sketch=sk_b, seed=42)
+        neff_rows.append({
+            "cohort": "Baron_Pancreas", "scenario": sc_n,
+            "n_ref": int(sk_b["n_ref"]), "n_q": int(len(qi)),
+            "n_eff": n_eff, "neff_over_n0": n_eff / float(sk_b["n_ref"]),
+            "max_weight_over_unif": float(np.max(w) * sk_b["n_ref"]),
+            "k_hat": int(res["k_new"]),
+            "s1_over_tau": float(res["singular_values"][0] / max(res["null_threshold"], 1e-12)),
+        })
+    df_neff = pd.DataFrame(neff_rows)
+    df_neff.to_csv(res_path("neff_covariate_audit.csv", base_dir=out_dir, mkdir=True), index=False)
+
+    # --- (C) Full Monocyte Precision / Recall / F1 + Macro-F1 / Micro-F1 on Kang Pure-100% ---
+    mono_rows: list[dict] = []
+    for seed in range(5):
+        rng_m = np.random.default_rng(8400 + seed)
+        perm_c = rng_m.permutation(ctrl_k)
+        ref_i, clf_i = perm_c[:3000], perm_c[3000:4500]
+        q_s = rng_m.choice(stim_k, 2000, replace=False)
+        gm_m = ref_gene_mask(X_k[ref_i], min_frac=0.01)
+        Xr_m = slice_genes(X_k[ref_i], gm_m, to_dense_f64=True)
+        Xc_m = slice_genes(X_k[clf_i], gm_m, to_dense_f64=True)
+        Xq_m = slice_genes(X_k[q_s], gm_m, to_dense_f64=True)
+        Cr_m, Hr_m, _ = build_reference_atlas(Xr_m, k_ref=10, seed=seed)
+        sk_m = build_reference_sketch(Xr_m, Hr_m, C_ref=Cr_m, seed=seed)
+        C_clf_m = fit_nnls_batch(Xc_m, Hr_m)
+        clf_m = LogisticRegression(max_iter=500, random_state=seed)
+        clf_m.fit(C_clf_m / (C_clf_m.sum(axis=1, keepdims=True) + 1e-12), ct_k[clf_i])
+
+        C0_m = fit_nnls_batch(Xq_m, Hr_m)
+        r_b1 = fit_calgep(Xq_m, Hr_m, ref_sketch=sk_m, ortho_beta=1.0, seed=seed)
+        r_b0 = fit_calgep(Xq_m, Hr_m, ref_sketch=sk_m, ortho_beta=0.0, seed=seed)
+        k_g = max(int(r_b1["k_new"]), 1)
+        r_mcr = fit_fixed_h_mcr_als(Xq_m, Hr_m, k_new=k_g, n_iter=35, tol=1e-4, seed=seed, mu_ref=r_b1["mu_ref"], C_ref0=C0_m)
+        r_jm = fit_joint_mu_nmf(Xq_m, Hr_m, k_new=k_g, n_iter=120, seed=seed, mu_ref=r_b1["mu_ref"], C_ref0=C0_m)
+        ct_true = ct_k[q_s]
+
+        for mname, C_hat in [
+            ("Closed_NNLS", C0_m),
+            ("Fixed_H_MCR_ALS_Gated", r_mcr["C_ref"]),
+            ("Joint_MU_Gated", r_jm["C_ref"]),
+            ("CalGEP_Beta0", r_b0["C_ref"]),
+            ("CalGEP_Beta1", r_b1["C_ref"]),
+        ]:
+            pred = clf_m.predict(C_hat / (C_hat.sum(axis=1, keepdims=True) + 1e-12))
+            macro_f1 = float(f1_score(ct_true, pred, average="macro", zero_division=0))
+            micro_f1 = float(f1_score(ct_true, pred, average="micro", zero_division=0))
+
+            def _prf(lbl: str) -> tuple[float, float, float]:
+                yt = (ct_true == lbl).astype(int)
+                yp = (pred == lbl).astype(int)
+                return (
+                    float(precision_score(yt, yp, zero_division=0)),
+                    float(recall_score(yt, yp, zero_division=0)),
+                    float(f1_score(yt, yp, zero_division=0)),
+                )
+
+            c14_p, c14_r, c14_f = _prf("CD14+Mono")
+            fcg_p, fcg_r, fcg_f = _prf("FCGR3A+Mono")
+            mono_rows.append({
+                "seed": seed, "method": mname,
+                "macro_f1": macro_f1, "micro_f1": micro_f1,
+                "cd14_prec": c14_p, "cd14_rec": c14_r, "cd14_f1": c14_f,
+                "fcgr3a_prec": fcg_p, "fcgr3a_rec": fcg_r, "fcgr3a_f1": fcg_f,
+            })
+
+    df_mono = pd.DataFrame(mono_rows)
+    df_mono.to_csv(res_path("monocyte_precision_recall_audit.csv", base_dir=out_dir, mkdir=True), index=False)
+    print(f"[exp7_p1] Saved disjoint_cal ({len(df_disj)}), neff ({len(df_neff)}), monocyte PR ({len(df_mono)}) in {time.perf_counter() - t0:.1f}s", flush=True)
+    print("\n--- Disjoint Y_dict/Y_cal ---")
+    print(df_disj.groupby(["cohort", "cal_split_mode", "scenario"])[["triggered", "s1_over_tau"]].mean().round(3))
+    print("\n--- N_e / N_0 ---")
+    print(df_neff[["cohort", "scenario", "neff_over_n0", "max_weight_over_unif", "k_hat"]].round(3))
+    print("\n--- Monocyte Precision/Recall/F1 + Macro/Micro-F1 (Kang Pure100, 5 seeds) ---")
+    print(df_mono.groupby("method")[["macro_f1", "micro_f1", "cd14_prec", "cd14_rec", "cd14_f1", "fcgr3a_prec", "fcgr3a_rec", "fcgr3a_f1"]].mean().round(3))
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Donor-isolated gate/mean audit, shrinkage control, M1 stability, 2x2 factorial & Stage-3 background audit.")
-    parser.add_argument("--suite", choices=["all", "exp1", "exp2", "m1", "factorial2x2", "bg_stage3"], default="all")
+    parser = argparse.ArgumentParser(description="Donor-isolated gate/mean audit, shrinkage control, M1 stability, 2x2 factorial, Stage-3 background, Reference Q-gate & P1 audits.")
+    parser.add_argument(
+        "--suite",
+        choices=["all", "exp1", "exp2", "m1", "factorial2x2", "bg_stage3", "q_gate", "q_gate_lodo", "disjoint_cal", "cils_upgrade"],
+        default="all",
+    )
     parser.add_argument("--out-dir", type=Path, default=RESULTS_DIR)
     args = parser.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
     if args.suite in ("all", "exp1"):
         run_exp1_lodo_gate_and_mean_audit(args.out_dir)
-    if args.suite in ("all", "exp2"):
+    if args.suite in ("all", "exp2", "cils_upgrade"):
         run_exp2_repair_vs_shrinkage(args.out_dir)
     if args.suite in ("all", "m1"):
         run_m1_invariance_and_stability_audit(args.out_dir)
-    if args.suite in ("all", "factorial2x2"):
+    if args.suite in ("all", "factorial2x2", "cils_upgrade"):
         run_factorial_2x2_leakage_vs_stateshift(args.out_dir)
-    if args.suite in ("all", "bg_stage3"):
+    if args.suite in ("all", "bg_stage3", "cils_upgrade"):
         run_stage3_background_coexistence_audit(args.out_dir)
+    if args.suite in ("all", "q_gate", "cils_upgrade"):
+        run_ref_q_gate_comparison_audit(args.out_dir, lodo_only=False)
+    if args.suite == "q_gate_lodo":
+        run_ref_q_gate_comparison_audit(args.out_dir, lodo_only=True)
+    if args.suite in ("all", "disjoint_cal", "cils_upgrade"):
+        run_disjoint_cal_neff_monocyte_audit(args.out_dir)
 
 
 if __name__ == "__main__":

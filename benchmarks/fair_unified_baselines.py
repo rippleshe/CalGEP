@@ -41,6 +41,7 @@ from benchmarks.lib import (
     eval_weighted_signed_r,
     fit_2step_resnmf,
     fit_calgep_fixed_k,
+    fit_fixed_h_mcr_als,
     fit_inmf_liger,
     fit_joint_mu_nmf,
     fit_ldvae_scvi,
@@ -221,9 +222,9 @@ def _load_track12_dataset(ds_name: str):
     raise ValueError(f"Unknown dataset {ds_name}")
 
 
-def _run_track12_worker(args: tuple[str, int, bool, bool, bool]) -> tuple[str, int, list[dict], list[dict]]:
+def _run_track12_worker(args: tuple[str, int, bool, bool, bool, bool]) -> tuple[str, int, list[dict], list[dict]]:
     """Isolated worker executing Track 1 and/or Track 2 for one (dataset, seed) without duplicate reference/CalGEP fits."""
-    ds_name, seed, run_t1, run_t2, calgep_only = args
+    ds_name, seed, run_t1, run_t2, calgep_only, mcr_als_only = args
     warnings.filterwarnings("ignore", category=ConvergenceWarning)
     warnings.filterwarnings("ignore", category=FutureWarning)
     t_job0 = time.perf_counter()
@@ -280,7 +281,7 @@ def _run_track12_worker(args: tuple[str, int, bool, bool, bool]) -> tuple[str, i
     # Precompute scPNMF reference basis W once per (dataset, seed) -> bit-for-bit identical, 3.5x faster
     W_scpnmf = None
     p_ceil = float("nan")
-    if run_t1 and not calgep_only:
+    if run_t1 and not calgep_only and not mcr_als_only:
         W_scpnmf = fit_scpnmf_basis(X_ref_log, k_ref=k_ref, n_iter=100, seed=seed)
         if has_celltypes and ct_all is not None:
             p_ceil = eval_ct_macro_f1(X_tr @ W_scpnmf, ct_all[held_tr], X_ev @ W_scpnmf, ct_all[held_ev], seed)
@@ -323,6 +324,52 @@ def _run_track12_worker(args: tuple[str, int, bool, bool, bool]) -> tuple[str, i
         t_nnls = time.perf_counter() - t0
         f1_nnls = _f1(C_nnls0)
 
+        if mcr_als_only:
+            k_fixed = max(oracle_extra, 1)
+            if run_t1:
+                out_mcr = fit_fixed_h_mcr_als(Xq_log, H_ref_og, k_new=k_fixed, n_iter=35, tol=1e-4, seed=seed, mu_ref=mu_glob, C_ref0=C_nnls0)
+                gpr_m = global_prauc_against_heldout_ctrl(X_ctrl_glob, y_q, H_ref_og, out_mcr["H_raw"], out_mcr["C_new"], "nnls_joint", mu_ref=None)
+                ugpr_m = eval_unsupervised_anomaly_prauc(global_unsup_scores_against_heldout_ctrl(X_ctrl_glob, H_ref_og, out_mcr["H_raw"], out_mcr["C_new"], "nnls_joint", mu_ref=None), y_glob) if k_fixed > 0 else float(y_glob.mean())
+                rows_t1.append(_score_row(
+                    track="Track1_GEP", dataset=ds_name, scenario=sc_name, frac_pos=fp, seed=seed,
+                    method="Fixed_H_MCR_ALS", k_ref=k_ref, k_used=k_fixed, y_q=y_q, y_glob=y_glob,
+                    C_new=out_mcr["C_new"], H_raw=out_mcr["H_raw"], H_ols=out_mcr["H_ols"],
+                    true_de=true_de, glob_prauc=gpr_m, unsup_glob_prauc=ugpr_m,
+                    pert_ct_f1=_f1(out_mcr["C_ref"]), ctrl_ceiling_f1=ctrl_ceil_f1, method_ceiling_f1=ctrl_ceil_f1,
+                    runtime_sec=out_mcr["runtime"], allow_flip=False,
+                ))
+            if run_t2:
+                t_g0 = time.perf_counter()
+                w_g = _compute_usage_match_weights(C_nnls0, sketch["match_features"], append_l1=bool(sketch.get("match_append_l1", True)), knn_cache=sketch.get("knn_cache"))
+                if int(np.sum(w_g > 0.0)) < 2:
+                    w_g = np.full(sketch["n_ref"], 1.0 / sketch["n_ref"], dtype=np.float64)
+                mu_g = sketch_mean_vector(sketch, w_g)
+                op_g = _make_residual_operator(Xq_log, C_nnls0, H_ref_og, mu_g)
+                k_g, _, _, _ = _sng(op_g, ref_sketch=sketch, ref_weights=w_g, query_donors=dq, k_max=min(20, len(q_idx) - 1, Xq_log.shape[1] - 1), seed=seed)
+                t_gate = t_nnls + (time.perf_counter() - t_g0)
+                if k_g == 0:
+                    rows_t2.append(_score_row(
+                        track="Track2_PluginGate", dataset=ds_name, scenario=sc_name, frac_pos=fp, seed=seed,
+                        method="Fixed_H_MCR_ALS+RefCalGate", k_ref=k_ref, k_used=0, y_q=y_q, y_glob=y_glob,
+                        C_new=np.zeros((len(q_idx), 0)), H_raw=np.zeros((0, Xq_log.shape[1])), H_ols=np.zeros((0, Xq_log.shape[1])),
+                        true_de=true_de, glob_prauc=float("nan"), unsup_glob_prauc=float("nan"),
+                        pert_ct_f1=f1_nnls, ctrl_ceiling_f1=ctrl_ceil_f1, method_ceiling_f1=ctrl_ceil_f1,
+                        runtime_sec=t_gate, allow_flip=False,
+                    ))
+                else:
+                    out_mcr = fit_fixed_h_mcr_als(Xq_log, H_ref_og, k_new=k_g, n_iter=35, tol=1e-4, seed=seed, mu_ref=mu_g, C_ref0=C_nnls0)
+                    gpr_m = global_prauc_against_heldout_ctrl(X_ctrl_glob, y_q, H_ref_og, out_mcr["H_raw"], out_mcr["C_new"], "nnls_joint", mu_ref=None)
+                    ugpr_m = eval_unsupervised_anomaly_prauc(global_unsup_scores_against_heldout_ctrl(X_ctrl_glob, H_ref_og, out_mcr["H_raw"], out_mcr["C_new"], "nnls_joint", mu_ref=None), y_glob)
+                    rows_t2.append(_score_row(
+                        track="Track2_PluginGate", dataset=ds_name, scenario=sc_name, frac_pos=fp, seed=seed,
+                        method="Fixed_H_MCR_ALS+RefCalGate", k_ref=k_ref, k_used=k_g, y_q=y_q, y_glob=y_glob,
+                        C_new=out_mcr["C_new"], H_raw=out_mcr["H_raw"], H_ols=out_mcr["H_ols"],
+                        true_de=true_de, glob_prauc=gpr_m, unsup_glob_prauc=ugpr_m,
+                        pert_ct_f1=_f1(out_mcr["C_ref"]), ctrl_ceiling_f1=ctrl_ceil_f1, method_ceiling_f1=ctrl_ceil_f1,
+                        runtime_sec=t_gate + out_mcr["runtime"], allow_flip=False,
+                    ))
+            continue
+
         if run_t1:
             rows_t1.append(_score_row(
                 track="Track1_GEP", dataset=ds_name, scenario=sc_name, frac_pos=fp, seed=seed,
@@ -348,6 +395,7 @@ def _run_track12_worker(args: tuple[str, int, bool, bool, bool]) -> tuple[str, i
                     ("Residual_SVD", lambda: fit_residual_svd(Xq_log, H_ref_og, k_new=k_fixed, seed=seed, mu_ref=mu_glob), k_fixed, True, "svd_proj", mu_glob),
                     ("2Step_ResNMF", lambda: fit_2step_resnmf(Xq_log, H_ref_og, k_new=k_fixed, seed=seed, mu_ref=mu_glob, C_ref0=C_nnls0), k_fixed, False, "nnls_joint", mu_glob),
                     ("Joint_MU_NMF", lambda: fit_joint_mu_nmf(Xq_log, H_ref_og, k_new=k_fixed, n_iter=120, seed=seed, mu_ref=mu_glob, C_ref0=C_nnls0), k_fixed, False, "nnls_joint", None),
+                    ("Fixed_H_MCR_ALS", lambda: fit_fixed_h_mcr_als(Xq_log, H_ref_og, k_new=k_fixed, n_iter=35, tol=1e-4, seed=seed, mu_ref=mu_glob, C_ref0=C_nnls0), k_fixed, False, "nnls_joint", None),
                 ]:
                     out_b = fn()
                     gpr_b = global_prauc_against_heldout_ctrl(X_ctrl_glob, y_q, H_ref_og, out_b["H_raw"], out_b["C_new"], gl_mode, mu_ref=mu_b)
@@ -413,6 +461,7 @@ def _run_track12_worker(args: tuple[str, int, bool, bool, bool]) -> tuple[str, i
             for m_name, solver_kind, flip, gl_mode in [
                 ("Residual_SVD+RefCalGate", "rsvd", True, "svd_proj"),
                 ("Joint_MU_NMF+RefCalGate", "joint", False, "nnls_joint"),
+                ("Fixed_H_MCR_ALS+RefCalGate", "mcr_als", False, "nnls_joint"),
                 ("2Step_ResNMF+RefCalGate", "2step", False, "nnls_joint"),
             ]:
                 if k_g == 0:
@@ -447,6 +496,9 @@ def _run_track12_worker(args: tuple[str, int, bool, bool, bool]) -> tuple[str, i
                     elif solver_kind == "2step":
                         out_b = fit_2step_resnmf(Xq_log, H_ref_og, k_new=k_g, seed=seed, mu_ref=mu_g, C_ref0=C_nnls0)
                         mu_b = mu_g
+                    elif solver_kind == "mcr_als":
+                        out_b = fit_fixed_h_mcr_als(Xq_log, H_ref_og, k_new=k_g, n_iter=35, tol=1e-4, seed=seed, mu_ref=mu_g, C_ref0=C_nnls0)
+                        mu_b = None
                     else:
                         out_b = fit_joint_mu_nmf(Xq_log, H_ref_og, k_new=k_g, n_iter=120, seed=seed, mu_ref=mu_g, C_ref0=C_nnls0)
                         mu_b = None
@@ -511,7 +563,7 @@ def _run_track12_worker(args: tuple[str, int, bool, bool, bool]) -> tuple[str, i
     return ds_name, seed, rows_t1, rows_t2
 
 
-def run_track12_unified_suite(out_dir: Path, run_t1: bool = True, run_t2: bool = True, calgep_only: bool = False) -> None:
+def run_track12_unified_suite(out_dir: Path, run_t1: bool = True, run_t2: bool = True, calgep_only: bool = False, mcr_als_only: bool = False) -> None:
     """Run Track 1 & Track 2 across the 6 core human benchmark tasks in parallel across CPU cores."""
     t0_all = time.perf_counter()
     ds_seeds: list[tuple[str, int]] = [
@@ -524,9 +576,9 @@ def run_track12_unified_suite(out_dir: Path, run_t1: bool = True, run_t2: bool =
     ]
 
     order_map = {pair: idx for idx, pair in enumerate(ds_seeds)}
-    jobs = [(ds, sd, run_t1, run_t2, calgep_only) for ds, sd in ds_seeds]
+    jobs = [(ds, sd, run_t1, run_t2, calgep_only, mcr_als_only) for ds, sd in ds_seeds]
     n_workers = _default_workers(cap=10)
-    print(f"[track12] Launching {len(jobs)} (dataset, seed) jobs across {n_workers} CPU workers (calgep_only={calgep_only})...", flush=True)
+    print(f"[track12] Launching {len(jobs)} (dataset, seed) jobs across {n_workers} CPU workers (calgep_only={calgep_only}, mcr_als_only={mcr_als_only})...", flush=True)
 
     results_by_order: dict[int, tuple[list[dict], list[dict]]] = {}
     with ProcessPoolExecutor(max_workers=n_workers) as pool:
@@ -545,15 +597,20 @@ def run_track12_unified_suite(out_dir: Path, run_t1: bool = True, run_t2: bool =
     if run_t1:
         p1 = res_path("benchmark_track1_gep.csv", base_dir=out_dir, mkdir=True)
         df1 = pd.DataFrame(rows_t1)
-        if calgep_only and p1.exists():
+        if (calgep_only or mcr_als_only) and p1.exists():
             old1 = pd.read_csv(p1)
             old1 = old1[~old1["method"].isin(df1["method"].unique())]
             df1 = pd.concat([old1, df1], ignore_index=True)
         df1.to_csv(p1, index=False)
         print(f"[track1] Saved {len(df1)} rows to benchmark_track1_gep.csv", flush=True)
     if run_t2:
+        p2 = res_path("benchmark_track2_plugin_gate.csv", base_dir=out_dir, mkdir=True)
         df2 = pd.DataFrame(rows_t2)
-        df2.to_csv(res_path("benchmark_track2_plugin_gate.csv", base_dir=out_dir, mkdir=True), index=False)
+        if mcr_als_only and p2.exists():
+            old2 = pd.read_csv(p2)
+            old2 = old2[~old2["method"].isin(df2["method"].unique())]
+            df2 = pd.concat([old2, df2], ignore_index=True)
+        df2.to_csv(p2, index=False)
         print(f"[track2] Saved {len(df2)} rows to benchmark_track2_plugin_gate.csv", flush=True)
     print(f"[track12] Completed in {time.perf_counter() - t0_all:.1f}s", flush=True)
 
@@ -1112,21 +1169,24 @@ def run_official_packages_suite(out_dir: Path, skip_missing_optional: bool = Fal
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Three-track fair baseline suite and official packages across the four human cohorts.")
-    parser.add_argument("--suite", choices=["all", "track1", "track2", "track3", "symphony_only", "track23", "official"], default="all")
+    parser.add_argument("--suite", choices=["all", "track1", "track2", "track12", "track3", "symphony_only", "track23", "official"], default="all")
     parser.add_argument("--skip-missing-optional", action="store_true")
     parser.add_argument("--calgep-only", action="store_true", help="Refresh only CalGEP and RefCal-Gate plug-in rows, reusing existing external baseline CSV rows.")
+    parser.add_argument("--mcr-als-only", action="store_true", help="Compute and merge only Fixed-H MCR-ALS rows into Track 1 and Track 2 CSVs.")
     parser.add_argument("--out-dir", type=Path, default=RESULTS_DIR)
     args = parser.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
     if args.suite == "all":
-        run_track12_unified_suite(args.out_dir, run_t1=True, run_t2=True, calgep_only=args.calgep_only)
+        run_track12_unified_suite(args.out_dir, run_t1=True, run_t2=True, calgep_only=args.calgep_only, mcr_als_only=args.mcr_als_only)
         run_track3_neural_suite(args.out_dir, skip_missing_optional=args.skip_missing_optional, calgep_only=args.calgep_only)
         run_official_packages_suite(args.out_dir, skip_missing_optional=args.skip_missing_optional, calgep_only=args.calgep_only)
+    elif args.suite == "track12":
+        run_track12_unified_suite(args.out_dir, run_t1=True, run_t2=True, calgep_only=args.calgep_only, mcr_als_only=args.mcr_als_only)
     elif args.suite == "track1":
-        run_track12_unified_suite(args.out_dir, run_t1=True, run_t2=False, calgep_only=args.calgep_only)
+        run_track12_unified_suite(args.out_dir, run_t1=True, run_t2=False, calgep_only=args.calgep_only, mcr_als_only=args.mcr_als_only)
     elif args.suite == "track2":
-        run_track12_unified_suite(args.out_dir, run_t1=False, run_t2=True, calgep_only=args.calgep_only)
+        run_track12_unified_suite(args.out_dir, run_t1=False, run_t2=True, calgep_only=args.calgep_only, mcr_als_only=args.mcr_als_only)
     elif args.suite == "track3":
         run_track3_neural_suite(args.out_dir, skip_missing_optional=args.skip_missing_optional, calgep_only=args.calgep_only)
     elif args.suite == "symphony_only":

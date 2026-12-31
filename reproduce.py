@@ -12,6 +12,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent
 
 BENCHMARK_MODULES = [
+    "benchmarks/chemometrics_spectra_audit.py",
     "benchmarks/theory_verification.py",
     "benchmarks/null_and_donor_calibration.py",
     "benchmarks/fair_unified_baselines.py",
@@ -30,21 +31,24 @@ def _run(cmd: list[str], cwd: Path = REPO_ROOT) -> None:
 
 
 def run_latex() -> None:
-    latex_dir = REPO_ROOT / "manuscript" / "elsevier_cbc"
     if not (shutil.which("pdflatex") and shutil.which("bibtex")):
         raise RuntimeError("pdflatex and bibtex must be available on PATH to build PDFs.")
-    for stem in ("main", "supplementary"):
-        _run(["pdflatex", "-interaction=nonstopmode", f"{stem}.tex"], cwd=latex_dir)
-        aux_path = latex_dir / f"{stem}.aux"
-        aux_text = aux_path.read_text(encoding="utf-8", errors="ignore") if aux_path.exists() else ""
-        if "\\bibdata" in aux_text:
-            _run(["bibtex", stem], cwd=latex_dir)
-        _run(["pdflatex", "-interaction=nonstopmode", f"{stem}.tex"], cwd=latex_dir)
-        _run(["pdflatex", "-interaction=nonstopmode", f"{stem}.tex"], cwd=latex_dir)
-        for ext in (".aux", ".log", ".blg", ".out", ".fls", ".fdb_latexmk", ".synctex.gz", ".spl"):
-            artifact = latex_dir / f"{stem}{ext}"
-            if artifact.exists():
-                artifact.unlink()
+    for folder in ("elsevier_chemolab", "elsevier_cbc"):
+        latex_dir = REPO_ROOT / "manuscript" / folder
+        if not (latex_dir / "main.tex").exists():
+            continue
+        for stem in ("main", "supplementary"):
+            _run(["pdflatex", "-interaction=nonstopmode", f"{stem}.tex"], cwd=latex_dir)
+            aux_path = latex_dir / f"{stem}.aux"
+            aux_text = aux_path.read_text(encoding="utf-8", errors="ignore") if aux_path.exists() else ""
+            if "\\bibdata" in aux_text:
+                _run(["bibtex", stem], cwd=latex_dir)
+            _run(["pdflatex", "-interaction=nonstopmode", f"{stem}.tex"], cwd=latex_dir)
+            _run(["pdflatex", "-interaction=nonstopmode", f"{stem}.tex"], cwd=latex_dir)
+            for ext in (".aux", ".log", ".blg", ".out", ".fls", ".fdb_latexmk", ".synctex.gz", ".spl"):
+                artifact = latex_dir / f"{stem}{ext}"
+                if artifact.exists():
+                    artifact.unlink()
 
 
 def main() -> None:

@@ -1,10 +1,10 @@
 # CalGEP
 
-**CalGEP: calibrated open-set reference mapping repairs coordinate leakage in single-cell gene expression programs**
+**CalGEP: calibrated detection and mitigation of coordinate leakage in fixed-dictionary single-cell gene program mapping**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](pyproject.toml)
-[![Release](https://img.shields.io/badge/Version-v1.0.5-green.svg)](https://github.com/rippleshe/CalGEP/releases)
+[![Release](https://img.shields.io/badge/Version-v1.1.0-green.svg)](https://github.com/rippleshe/CalGEP/releases)
 
 Projecting perturbed single-cell RNA-seq queries onto a frozen unperturbed gene expression program (GEP) dictionary $H \in \mathbb{R}_{\ge 0}^{K \times G}$ preserves comparable biological coordinates across experiments, yet low reconstruction error does not imply accurate reference coordinates. Whenever an unmodeled response $W^*$ shares genes with $H$, closed-set non-negative least squares (Closed-NNLS) absorbs shared expression into correlated reference usages (**coordinate leakage**) while truncating the observable residual. Opening the dictionary naively fails in reverse: single-matrix spectral denoising rules retain spurious components on unperturbed tissue carrying biological covariance and donor variation, whereas unconstrained joint expansion steals reference markers.
 
@@ -22,14 +22,15 @@ at canonical $\beta = 1$ (monotone step size $1/(1+\beta) = 1/2$) to repair leak
 
 ## Key Empirical Highlights (Four Public Human Cohorts)
 
-Full per-task breakdowns, ablations, and sensitivity tables are compiled automatically in [`results/SUMMARY_TABLES.md`](results/SUMMARY_TABLES.md) and the accompanying manuscript (`manuscript/elsevier_cbc/`).
+Full per-task breakdowns, ablations, and sensitivity tables are compiled automatically in [`results/SUMMARY_TABLES.md`](results/SUMMARY_TABLES.md) and the accompanying manuscripts (`manuscript/elsevier_chemolab/` and `manuscript/elsevier_cbc/`).
 
-| Evaluation Pillar | Benchmark Scope | CalGEP (`v1.0.5`) | Primary Comparator |
+| Evaluation Pillar | Benchmark Scope | CalGEP (`v1.1.0`) | Primary Comparator |
 | :--- | :--- | :--- | :--- |
-| Empirical null silence | 400 within-split null blocks (70 splits, 4 atlases); 19 shifts; 12 LODO donors | **0/400** nulls; **0/19** shifts; **0/12** LODO; **0/24** doublets | ScreeNOT: **85.5%** nulls, **18/19** shifts, **12/12** LODO |
-| Coordinate leakage repair (semi-synthetic) | 27 paired spike-in conditions × 6 methods; 5-seed $2\times 2$ shift-vs-leakage factorial | **53.2%** spike-in repair; **-40.0%** active-cell $L_2$ error & **61.6%** shift retained when shift + leakage coexist | Gated Joint-MU: **46.3%** spike-in, **-27.9%** coexisting; $\beta=0$: **31.7%** shift retained |
-| Real IFN-$\beta$ blood rescue (Kang PBMC) | 8 paired SLE donors; 8-fold LODO shrinkage control; 6-task matched-gate benchmark | Paired drift **-30.4% to -30.7%** ($P = 0.0078$); LODO drift **-32.8%** (F1 **0.753**); State F1 **0.703** | Centroid shrinkage: **-5.2%** (F1 **0.660**); Closed-NNLS State F1 **0.624**; Harmony erases **89.5%** at $p=1$ |
-| Prior-free cross-tissue & CRISPR recovery | Baron unseen acinar (15%); Papalexi ECCITE-seq (26 target groups, 3 replicates) | Acinar PR-AUC **0.991** ($64\times$); *IFNGR* targets ranked **1–5/26** ($P = 1.52\times 10^{-5}$; frozen LORO **14/15**); disjoint DE $r = \mathbf{0.778}$ | No pathway priors; single-threaded CPU median **1.19 s** (**3.3×** vs Joint-MU, **12×** vs iNMF-MU); 64.6k cells in **12.0–14.2 s** |
+| Synthetic overlapping spectra | $K=3, G=512, L \in \{0,1,2\}$, 5 seeds, AR(1) noise | **1%** null FP; **60/60 (100%)** exact rank; feasible band width **$< 0.0002$** | Fixed-$H$ MCR-ALS band **0.115–0.656** (5.7× span); Ref.\ $Q$-gate **4%** null FP; ScreeNOT **100%** |
+| Empirical null silence | 400 within-split null blocks (70 splits); disjoint $Y_{\mathrm{dict}}/Y_{\mathrm{cal}}$; 19 shifts; 12 LODO donors | **0/400** nulls; **0/10** disjoint nulls; **0/19** shifts; **0/12** LODO; **0/24** doublets | Ref.\ $Q$-gate: **9/55** nulls (**9/20** Zheng), **3/12** LODO, **0/20** Papalexi KO; ScreeNOT: **85.5%** nulls, **12/12** LODO |
+| Coordinate leakage mitigation (semi-synthetic) | 27 paired spike-in conditions; 5-seed $2\times 2$ shift-vs-leakage factorial | **53.2%** spike-in error cut; **-40.0%** active-cell $L_2$ error & **61.6%** shift retained when shift + leakage coexist | Gated Fixed-$H$ MCR-ALS: **-31.3%** coexisting, **45.7%** shift retained; Joint-MU: **-27.9%**; $\beta=0$: **31.7%** retained |
+| Real IFN-$\beta$ blood rescue (Kang PBMC) | 8 paired SLE donors; 8-fold LODO shrinkage control; 6-task matched-gate benchmark | Paired drift **-30.4% to -30.7%** ($P = 0.0078$); LODO drift **-32.8%** (F1 **0.753**); State F1 **0.703** | Gated Fixed-$H$ MCR-ALS: LODO **-23.2%** (F1 **0.722**), State F1 **0.663** (**5.7×** slower); Centroid shrinkage: **-5.2%** (F1 **0.660**) |
+| Prior-free cross-tissue & CRISPR recovery | Baron unseen acinar (15%); Papalexi ECCITE-seq (26 target groups, 3 replicates) | Acinar PR-AUC **0.991** ($64\times$); *IFNGR* targets ranked **1–5/26** ($P = 1.52\times 10^{-5}$; frozen LORO **14/15**); disjoint DE $r = \mathbf{0.778}$ | No pathway priors; single-threaded CPU median **1.19 s** (**3.3×** vs Joint-MU, **5.7×** vs MCR-ALS, **12×** vs iNMF-MU); 64.6k cells in **12.0–14.2 s** |
 
 ---
 
@@ -95,17 +96,19 @@ res = fit_calgep_anndata(
 
 ## Verification & Reproduction
 
-Run the 29 mathematical invariant unit tests and the self-contained synthetic AnnData smoke test immediately after installation (no raw datasets required):
+Run the 30 mathematical invariant unit tests and the self-contained synthetic AnnData smoke test immediately after installation (no raw datasets required):
 
 ```bash
 python tests/test_calgep.py --unit
 python tests/quickstart_anndata.py --synthetic
+python benchmarks/chemometrics_spectra_audit.py
 ```
 
 Reproduce all publication figures, synchronized LaTeX macros, and manuscript PDFs:
 
 ```bash
 python reproduce.py --mode figures
+pwsh -File manuscript/elsevier_chemolab/compile.ps1
 pwsh -File manuscript/elsevier_cbc/compile.ps1
 ```
 
@@ -124,7 +127,7 @@ All benchmark scripts in `benchmarks/` operate strictly on the four public human
 
 - **Matched-protocol QC-cleaned log1p scope:** CalGEP is designed for downstream linear program mapping on matched-protocol $\log(1 + \mathrm{CP10K})$ matrices, not cross-protocol batch integration or raw-UMI droplet count modeling. High-ambient droplet datasets should undergo upstream decontamination (e.g., CellBender or SoupX) before mapping.
 - **Conservative finite-reference calibration:** Spectral calibration acts as a conservative finite-reference false-alarm filter ($\mathrm{FPR} < \alpha$ empirically) rather than a distribution-free universal 1% FPR guarantee; donor-block resampling trades moderate-shift power when few reference donors are available ($D \ge 6$ recommended).
-- **Approximate anchors & Stage-2/3 separation:** Real NMF dictionaries satisfy Theorem 2B's zero-overlap anchor conditions only approximately. Because Stage 3 fits non-negative uncentered $X$ to protect $C$ from baseline-mean shift, persistent orthogonal reference background can enter non-negative $W$ once $\hat{L} > 0$, while coordinate repair $C$ and Stage-1 centered readout $W_\pm$ remain unaffected.
+- **Approximate anchors & Stage-2/3 separation:** Real NMF dictionaries satisfy Theorem 2B's zero-overlap anchor conditions only approximately. Because Stage 3 fits non-negative uncentered $X$ to protect $C$ from baseline-mean shift, persistent shared background can enter non-negative $W$ once $\hat{L} > 0$, while coordinate mitigation $C$ and Stage-1 centered readout $W_\pm$ remained empirically stable under tested near-orthogonal and near-$H$ shared backgrounds.
 
 ---
 

@@ -296,6 +296,281 @@ def fit_joint_mu_nmf(
 fit_joint_seminmf = fit_joint_mu_nmf
 
 
+def fit_fixed_h_mcr_als(
+    Xq: np.ndarray,
+    H_ref: np.ndarray,
+    k_new: int = 1,
+    n_iter: int = 35,
+    tol: float = 1e-4,
+    seed: int = 42,
+    mu_ref: np.ndarray | None = None,
+    C_ref0: np.ndarray | None = None,
+    record_trace: bool = False,
+) -> dict[str, Any]:
+    """Fixed-spectrum MCR-ALS (exact alternating NNLS with equality-constrained frozen H_ref).
+
+    Minimizes the unregularized (beta = 0) Frobenius objective 0.5 * ||X - C H_ref - U W||_F^2
+    subject to C >= 0, U >= 0, W >= 0 with H_ref held strictly fixed and unit-L2 spectral
+    normalization on W rows, using identical NNDSVD initialization and Stage-1 R0 OLS readout.
+    """
+    t0 = time.perf_counter()
+    X_arr = Xq.toarray().astype(np.float64) if sparse.issparse(Xq) else np.asarray(Xq, dtype=np.float64)
+    H_arr = np.asarray(H_ref, dtype=np.float64)
+    n, g = X_arr.shape
+    k_ref = H_arr.shape[0]
+    C0 = fit_nnls_batch(X_arr, H_arr) if C_ref0 is None else np.asarray(C_ref0, dtype=np.float64)
+
+    if k_new <= 0:
+        return {
+            "C_ref": C0,
+            "C_new": np.zeros((n, 0), dtype=np.float64),
+            "H_raw": np.zeros((0, g), dtype=np.float64),
+            "H_ols": np.zeros((0, g), dtype=np.float64),
+            "n_iter_used": 0,
+            "obj_trace": [] if record_trace else None,
+            "runtime": time.perf_counter() - t0,
+        }
+
+    R_0 = X_arr - C0 @ H_arr
+    if mu_ref is not None:
+        R_0 = R_0 - np.asarray(mu_ref, dtype=np.float64).ravel()[None, :]
+
+    from calgep.solver import _nndsvd_from_svd
+
+    U_init, S_init, Vt_init = randomized_svd(R_0, n_components=int(k_new), n_iter=4, random_state=seed)
+    C_new, H_new = _nndsvd_from_svd(U_init, S_init, Vt_init, k=int(k_new))
+    norms = np.linalg.norm(H_new, axis=1)
+    nz = norms > 1e-12
+    H_new[nz] /= norms[nz, None]
+    C_new[:, nz] *= norms[None, nz]
+    # Guard zero-initialized rows with tiny positive floor so first NNLS concentration solve stays full-rank
+    if not np.all(nz):
+        rng = np.random.default_rng(seed)
+        for j in np.where(~nz)[0]:
+            v = rng.uniform(0.01, 1.0, size=g)
+            H_new[j] = v / max(float(np.linalg.norm(v)), 1e-12)
+
+    C_ref = C0.copy()
+    obj_trace: list[float] = []
+    prev_obj = float("inf")
+    n_iter_used = 0
+
+    for it in range(1, int(n_iter) + 1):
+        n_iter_used = it
+        # Step 1: Exact non-negative concentrations [C_ref, C_new] for frozen H_ref and current H_new
+        H_aug = np.vstack([H_arr, H_new])
+        C_all = fit_nnls_batch(X_arr, H_aug)
+        C_ref = C_all[:, :k_ref]
+        C_new = C_all[:, k_ref:]
+
+        # Step 2: Exact non-negative unknown spectra H_new on signed residual R_rem = X - C_ref H_ref
+        if float(np.linalg.norm(C_new)) > 1e-12:
+            R_rem = X_arr - C_ref @ H_arr
+            k_act = C_new.shape[1]
+            if k_act == 1:
+                denom = max(float(np.dot(C_new[:, 0], C_new[:, 0])), 1e-12)
+                H_new = np.maximum((C_new[:, 0] @ R_rem) / denom, 0.0)[None, :]
+            else:
+                from scipy.optimize import nnls as _scipy_nnls
+
+                Q_u, R_u = np.linalg.qr(C_new, mode="reduced")
+                QtR = Q_u.T @ R_rem  # shape (k_act, g)
+                H_new = np.zeros((k_act, g), dtype=np.float64)
+                for j_col in range(g):
+                    H_new[:, j_col], _ = _scipy_nnls(R_u, QtR[:, j_col])
+            norms = np.linalg.norm(H_new, axis=1)
+            nz = norms > 1e-12
+            H_new[nz] /= norms[nz, None]
+            C_new[:, nz] *= norms[None, nz]
+            if np.any(~nz):
+                H_new[~nz] = 0.0
+                C_new[:, ~nz] = 0.0
+
+        # Convergence check (matching CalGEP relative objective tolerance)
+        if record_trace or it == 1 or (it % 2 == 0) or it == int(n_iter):
+            res_mat = X_arr - C_ref @ H_arr - C_new @ H_new
+            obj = 0.5 * float(np.sum(res_mat * res_mat))
+            if record_trace:
+                obj_trace.append(obj)
+            if np.isfinite(prev_obj) and abs(prev_obj - obj) <= tol * max(prev_obj, 1.0):
+                break
+            prev_obj = obj
+
+    H_ols = safe_ols(C_new, R_0)
+    return {
+        "C_ref": C_ref,
+        "C_new": C_new,
+        "H_raw": H_new,
+        "H_ols": H_ols,
+        "n_iter_used": n_iter_used,
+        "obj_trace": obj_trace if record_trace else None,
+        "runtime": time.perf_counter() - t0,
+    }
+
+
+def reference_q_residual_gate(
+    R_centered: np.ndarray,
+    ref_sketch: dict[str, Any],
+    ref_weights: np.ndarray | None = None,
+    query_donors: Any | None = None,
+    n_draws: int = 200,
+    alpha: float = 0.01,
+    seed: int = 0,
+) -> dict[str, Any]:
+    """Cohort-level SIMCA / Q-residual Frobenius norm gate calibrated on identical reference sketch & draws.
+
+    Uses the exact same usage weights, Multinomial / unbalanced ANOVA donor-block resampling,
+    and Phipson--Smyth linear quantile cutoff as CalGEP's spectral gate, replacing only the
+    test statistic from leading singular value sigma_1(R) to total squared residual Q(R) = ||R||_F^2.
+    """
+    from calgep.gate import _anova_donor_shrinkage_factors
+
+    R_arr = R_centered.toarray().astype(np.float64) if sparse.issparse(R_centered) else np.asarray(R_centered, dtype=np.float64)
+    n_q = R_arr.shape[0]
+    q_obs = float(np.sum(R_arr * R_arr))
+
+    rng = np.random.default_rng(seed)
+    n_ref = int(ref_sketch["n_ref"])
+    if ref_weights is None:
+        w_vec = np.full(n_ref, 1.0 / n_ref, dtype=np.float64)
+    else:
+        w_vec = np.asarray(ref_weights, dtype=np.float64).ravel()
+        w_vec = w_vec / max(float(np.sum(w_vec)), 1e-12)
+
+    n_eff = max(int(np.floor(1.0 / max(float(np.sum(w_vec * w_vec)), 1e-12))), 2)
+    Z_boot = np.asarray(ref_sketch.get("Z_boot", ref_sketch["Z_global"]), dtype=np.float64)
+    perp_boot = np.asarray(ref_sketch.get("cell_perp_boot", ref_sketch["cell_perp_sq"]), dtype=np.float64)
+    z_mu_w = w_vec @ Z_boot
+    Z_c = Z_boot - z_mu_w[None, :]
+    z_c_sq = np.sum(Z_c * Z_c, axis=1)
+    e_perp_w = max(float(np.sum(w_vec * perp_boot)), 0.0)
+
+    q_null = np.empty(int(n_draws), dtype=np.float64)
+
+    if "donor_codes" in ref_sketch:
+        Z_global = np.asarray(ref_sketch["Z_global"], dtype=np.float64)
+        bbp_shrink = ref_sketch.get("bbp_shrink")
+        perp_arr = np.asarray(
+            ref_sketch.get("cell_perp_within_donor", ref_sketch.get("cell_perp_boot", ref_sketch["cell_perp_sq"])),
+            dtype=np.float64,
+        )
+        codes = np.asarray(ref_sketch["donor_codes"], dtype=np.int64)
+        d_counts = np.asarray(ref_sketch["donor_counts"], dtype=np.int64)
+        G_pd = np.asarray(ref_sketch["G_perp_donor"], dtype=np.float64)
+        mcs = float(ref_sketch["mean_cell_sq"])
+        mcs_sub = float(ref_sketch.get("mean_cell_sq_sub", mcs))
+        mcs_perp = float(ref_sketch.get("mean_cell_sq_perp", 0.0))
+        n_donors = len(d_counts)
+
+        valid_mask = codes >= 0
+        if not np.all(valid_mask):
+            w_db = np.where(valid_mask, w_vec, 0.0)
+            w_db_sum = float(np.sum(w_db))
+            w_db = (
+                (w_db / w_db_sum)
+                if (w_db_sum > 1e-12 and int(np.sum(w_db > 0.0)) >= 2)
+                else (valid_mask.astype(np.float64) / max(int(np.sum(valid_mask)), 1))
+            )
+            e_perp_db = max(float(np.sum(w_db * perp_arr)), 0.0)
+            n_eff_db = max(int(np.floor(1.0 / max(float(np.sum(w_db * w_db)), 1e-12))), 2)
+        else:
+            w_db = w_vec
+            e_perp_db = max(float(np.sum(w_vec * perp_arr)), 0.0)
+            n_eff_db = n_eff
+
+        Z_w = Z_global.copy()
+        z_donor_means = np.zeros((n_donors, Z_global.shape[1]), dtype=np.float64)
+        n_eff_d = np.zeros(n_donors, dtype=np.float64)
+        for idx_d in range(n_donors):
+            m = codes == idx_d
+            wd = w_db[m]
+            wds = float(np.sum(wd))
+            wdn = (wd / wds) if wds > 1e-12 else np.full(int(np.sum(m)), 1.0 / max(int(np.sum(m)), 1))
+            z_bar_d = wdn @ Z_global[m]
+            z_donor_means[idx_d] = z_bar_d
+            Z_w[m] -= z_bar_d[None, :]
+            n_eff_d[idx_d] = max(1.0 / max(float(np.sum(wdn * wdn)), 1e-12), 1.0)
+        if not np.all(valid_mask):
+            Z_w[~valid_mask] -= (w_db @ Z_global)[None, :]
+
+        z_offsets = z_donor_means - z_donor_means.mean(axis=0, keepdims=True)
+        full_sq = np.sum(z_offsets * z_offsets, axis=1) + np.maximum(np.diag(G_pd), 0.0)
+        psi_d, _ = _anova_donor_shrinkage_factors(full_sq, n_eff_d, d_counts.astype(np.float64), mcs_sub, mcs_perp)
+        z_shifts = z_offsets * psi_d[:, None]
+        if bbp_shrink is not None:
+            Z_w = Z_w * np.asarray(bbp_shrink, dtype=np.float64)[None, :]
+
+        evals_p, evecs_p = np.linalg.eigh(psi_d[:, None] * G_pd * psi_d[None, :])
+        P_d = evecs_p * np.sqrt(np.maximum(evals_p, 0.0))[None, :]
+
+        if query_donors is not None:
+            qd_arr = np.asarray(query_donors).ravel()
+            _, q_counts = np.unique(qd_arr, return_counts=True)
+            q_counts = q_counts.astype(np.int64)
+        else:
+            q_counts = np.array([n_q], dtype=np.int64)
+        d_q = len(q_counts)
+        q_counts_f = q_counts.astype(np.float64)
+        zw_sq = np.sum(Z_w * Z_w, axis=1)
+        n_eff_f = float(n_eff_db)
+
+        for b in range(int(n_draws)):
+            idx_q = rng.integers(0, n_donors, size=d_q)
+            idx_r = rng.integers(0, n_donors, size=n_donors)
+            z_bar_ref = z_shifts[idx_r].mean(axis=0)
+            p_bar_ref = P_d[idx_r].mean(axis=0)
+            Zd = z_shifts[idx_q] - z_bar_ref[None, :]
+            Pd = P_d[idx_q] - p_bar_ref[None, :]
+
+            m_tot = np.zeros(n_ref, dtype=np.float64)
+            sw_dot_zd = 0.0
+            for j in range(d_q):
+                mj = rng.multinomial(int(q_counts[j]), w_db).astype(np.float64)
+                m_tot += mj
+                nz = mj > 0.0
+                sw_j = mj[nz] @ Z_w[nz]
+                sw_dot_zd += float(np.dot(sw_j, Zd[j]))
+
+            nz_t = m_tot > 0.0
+            sub_sq = (
+                float(np.sum(m_tot[nz_t] * zw_sq[nz_t]))
+                + 2.0 * sw_dot_zd
+                + float(np.sum(q_counts_f * np.sum(Zd * Zd, axis=1)))
+            )
+            donor_perp_sq = float(np.sum(q_counts_f * np.sum(Pd * Pd, axis=1)))
+            win_perp_sq = float(np.sum(m_tot[nz_t] * perp_arr[nz_t])) + (float(n_q) / n_eff_f) * e_perp_db
+            q_null[b] = max(sub_sq, 0.0) + max(donor_perp_sq, 0.0) + max(win_perp_sq, 0.0)
+    else:
+        n_eff_f = float(n_eff)
+        for b in range(int(n_draws)):
+            m_q = rng.multinomial(n_q, w_vec).astype(np.float64)
+            m_r = rng.multinomial(n_eff, w_vec).astype(np.float64)
+            nz_q = m_q > 0.0
+            nz_r = m_r > 0.0
+            z_sum = m_q[nz_q] @ Z_c[nz_q]
+            d_mu = (m_r[nz_r] @ Z_c[nz_r]) / n_eff_f
+            sub_sq = (
+                float(np.sum(m_q[nz_q] * z_c_sq[nz_q]))
+                - 2.0 * float(np.dot(z_sum, d_mu))
+                + float(n_q) * float(np.dot(d_mu, d_mu))
+            )
+            perp_sq = float(np.sum(m_q[nz_q] * perp_boot[nz_q])) + (float(n_q) / n_eff_f) * e_perp_w
+            q_null[b] = max(sub_sq, 0.0) + max(perp_sq, 0.0)
+
+    q_lvl = min(1.0, float(np.ceil((1.0 - alpha) * (n_draws + 1.0)) / n_draws))
+    tau_q = float(np.quantile(q_null, q_lvl))
+    mu_null = float(np.mean(q_null))
+    sd_null = max(float(np.std(q_null)), 1e-12)
+    return {
+        "triggered": int(q_obs > tau_q),
+        "q_obs": q_obs,
+        "tau_q": tau_q,
+        "q_over_tau": float(q_obs / max(tau_q, 1e-12)),
+        "z_score": float((q_obs - mu_null) / sd_null),
+        "q_null_mean": mu_null,
+    }
+
+
 def fit_inmf_liger(
     X_ref: np.ndarray,
     Xq: np.ndarray,

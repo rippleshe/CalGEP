@@ -115,6 +115,7 @@ def sync_latex_macros_and_manifest(
     # New M1/M2/M3/M4/m6/m9 audit CSVs
     lodo_shr_calgep_red, lodo_shr_ctrl_red, lodo_shr_calgep_f1, lodo_shr_ctrl_f1, lodo_shr_nnls_f1 = 32.8, 5.2, 0.753, 0.660, 0.661
     lodo_shr_jmu_red, lodo_shr_jmu_f1, lodo_shr_cg_cos, lodo_shr_jmu_cos = 22.4, 0.735, 0.248, 0.427
+    lodo_shr_mcr_red, lodo_shr_mcr_f1, lodo_shr_mcr_acc, lodo_shr_mcr_cos = 23.2, 0.722, 0.790, 0.480
     p_lodo_shr = res_path("lodo_repair_vs_shrinkage.csv", base_dir=res_dir)
     if p_lodo_shr.exists():
         dls = pd.read_csv(p_lodo_shr)
@@ -130,6 +131,13 @@ def sync_latex_macros_and_manifest(
             if "max_cos_h_ref" in dls_m.columns:
                 lodo_shr_cg_cos = float(dls_m[dls_m["method"] == "CalGEP_Beta1"]["max_cos_h_ref"].mean())
                 lodo_shr_jmu_cos = float(dls_m[dls_m["method"] == "Joint_MU_Gated"]["max_cos_h_ref"].mean())
+        if (dls_m["method"] == "Fixed_H_MCR_ALS_Gated").any():
+            dmcr = dls_m[dls_m["method"] == "Fixed_H_MCR_ALS_Gated"]
+            lodo_shr_mcr_red = float(dmcr["drift_reduction_pct"].mean())
+            lodo_shr_mcr_f1 = float(dmcr["macro_f1"].mean())
+            lodo_shr_mcr_acc = float(dmcr["micro_acc"].mean())
+            if "max_cos_h_ref" in dmcr.columns:
+                lodo_shr_mcr_cos = float(dmcr["max_cos_h_ref"].mean())
 
     mean_flips_n, mean_flips_tot = 0, 54
     lodo_fg_null_fp, lodo_sk_null_fp, lodo_pos_agree, lodo_pos_tot = 0, 0, 23, 24
@@ -160,6 +168,7 @@ def sync_latex_macros_and_manifest(
 
     f2_null_fp, f2_shift_fp, f2_leak_det, f2_coex_det, f2_n = 0, 0, 5, 5, 5
     f2_leak_cg_red, f2_coex_cg_red, f2_coex_jm_red, f2_coex_b0_red = 54.6, 40.0, 27.9, 17.0
+    f2_leak_mcr_red, f2_coex_mcr_red, f2_coex_mcr_ret, f2_coex_mcr_sr = 54.7, 31.3, 45.7, 0.836
     f2_shift_cg_ret, f2_shift_ctrl_red = 95.9, -126.3
     f2_coex_cg_ret, f2_coex_b0_ret, f2_coex_cg_sr, f2_coex_nnls_sr = 61.6, 31.7, 0.823, 0.474
     p_f2 = res_path("factorial_2x2_leakage_vs_stateshift.csv", base_dir=res_dir)
@@ -182,23 +191,131 @@ def sync_latex_macros_and_manifest(
         f2_coex_b0_ret = float(_f2_sub("Coexisting_Shift_Leakage", "CalGEP_Beta0")["shift_retained_pct"].mean())
         f2_coex_cg_sr = float(_f2_sub("Coexisting_Shift_Leakage", "CalGEP_Beta1")["shift_corr_r"].mean())
         f2_coex_nnls_sr = float(_f2_sub("Coexisting_Shift_Leakage", "Closed_NNLS")["shift_corr_r"].mean())
+        if len(_f2_sub("Coexisting_Shift_Leakage", "Fixed_H_MCR_ALS_Gated")):
+            f2_leak_mcr_red = float(_f2_sub("Pure_Leakage", "Fixed_H_MCR_ALS_Gated")["l2_red_vs_nnls_pct"].mean())
+            f2_coex_mcr_red = float(_f2_sub("Coexisting_Shift_Leakage", "Fixed_H_MCR_ALS_Gated")["l2_red_vs_nnls_pct"].mean())
+            f2_coex_mcr_ret = float(_f2_sub("Coexisting_Shift_Leakage", "Fixed_H_MCR_ALS_Gated")["shift_retained_pct"].mean())
+            f2_coex_mcr_sr = float(_f2_sub("Coexisting_Shift_Leakage", "Fixed_H_MCR_ALS_Gated")["shift_corr_r"].mean())
 
     bg_null_fp, bg_null_tot = 0, 20
     bg_w_cos_1x, bg_w_cos_4x, bg_wpm_cos_4x = 0.040, 0.168, 0.002
     bg_c_red_0x, bg_c_red_4x, bg_wpm_r_4x = 50.6, 50.7, 0.945
+    bg_nh_null_fp, bg_nh_null_tot = 0, 20
+    bg_nh_w_cos_0x, bg_nh_w_cos_4x = 0.260, 0.302
+    bg_nh_c_red_0x, bg_nh_c_red_4x = 50.6, 54.2
     p_bg = res_path("stage3_background_coexistence.csv", base_dir=res_dir)
     if p_bg.exists():
         dbg = pd.read_csv(p_bg)
-        dbg_n = dbg[dbg["regime"] == "Null_0pct"]
+        dbg_o = dbg[dbg["bg_type"] == "near_orth"] if "bg_type" in dbg.columns else dbg
+        dbg_n = dbg_o[dbg_o["regime"] == "Null_0pct"]
         bg_null_fp = int(dbg_n["detected"].sum())
         bg_null_tot = int(len(dbg_n))
-        dbg_m = dbg[dbg["regime"] == "Mixed_50pct"]
+        dbg_m = dbg_o[dbg_o["regime"] == "Mixed_50pct"]
         bg_w_cos_1x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 1.0)]["w_bg_cos_agg"].mean())
         bg_w_cos_4x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 4.0)]["w_bg_cos_agg"].mean())
         bg_wpm_cos_4x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 4.0)]["w_pm_bg_cos"].mean())
         bg_c_red_0x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 0.0)]["c_l2_red_pct"].mean())
         bg_c_red_4x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 4.0)]["c_l2_red_pct"].mean())
         bg_wpm_r_4x = float(dbg_m[np.isclose(dbg_m["bg_mult_mu"], 4.0)]["w_pm_de_r"].mean())
+        if "bg_type" in dbg.columns and (dbg["bg_type"] == "near_h_overlap").any():
+            dbg_nh = dbg[dbg["bg_type"] == "near_h_overlap"]
+            dbg_nh_n = dbg_nh[dbg_nh["regime"] == "Null_0pct"]
+            bg_nh_null_fp = int(dbg_nh_n["detected"].sum())
+            bg_nh_null_tot = int(len(dbg_nh_n))
+            dbg_nh_m = dbg_nh[dbg_nh["regime"] == "Mixed_50pct"]
+            bg_nh_w_cos_0x = float(dbg_nh_m[np.isclose(dbg_nh_m["bg_mult_mu"], 0.0)]["w_bg_cos_agg"].mean())
+            bg_nh_w_cos_4x = float(dbg_nh_m[np.isclose(dbg_nh_m["bg_mult_mu"], 4.0)]["w_bg_cos_agg"].mean())
+            bg_nh_c_red_0x = float(dbg_nh_m[np.isclose(dbg_nh_m["bg_mult_mu"], 0.0)]["c_l2_red_pct"].mean())
+            bg_nh_c_red_4x = float(dbg_nh_m[np.isclose(dbg_nh_m["bg_mult_mu"], 4.0)]["c_l2_red_pct"].mean())
+
+    # P0-3 Reference Q-gate comparison & P0-4 synthetic spectra & P1 disjoint/Neff audits
+    rq_null_fp, rq_null_tot, cg_qnull_fp = 9, 55, 0
+    rq_zh_fp, rq_zh_tot = 9, 20
+    rq_lodo_fp, rq_lodo_tot, cg_qlodo_fp = 3, 12, 0
+    rq_lp_det, rq_lp_tot, cg_qlp_det = 30, 65, 53
+    rq_pap_det, rq_pap_tot, cg_qpap_det = 0, 20, 10
+    p_qgate = res_path("ref_q_gate_comparison.csv", base_dir=res_dir)
+    if p_qgate.exists():
+        dq = pd.read_csv(p_qgate)
+        dq_n = dq[dq["category"] == "Matched_Null"]
+        rq_null_fp, rq_null_tot = int(dq_n["ref_q_triggered"].sum()), int(len(dq_n))
+        cg_qnull_fp = int(dq_n["calgep_triggered"].sum())
+        dq_z = dq_n[dq_n["cohort"] == "Zheng_68k"]
+        rq_zh_fp, rq_zh_tot = int(dq_z["ref_q_triggered"].sum()), int(len(dq_z))
+        dq_l = dq[dq["category"] == "LODO_Null"]
+        rq_lodo_fp, rq_lodo_tot = int(dq_l["ref_q_triggered"].sum()), int(len(dq_l))
+        cg_qlodo_fp = int(dq_l["calgep_triggered"].sum())
+        dq_p = dq[dq["category"] == "LowPrev_Power"]
+        rq_lp_det, rq_lp_tot = int(dq_p["ref_q_triggered"].sum()), int(len(dq_p))
+        cg_qlp_det = int(dq_p["calgep_triggered"].sum())
+        dq_pap = dq_p[dq_p["cohort"] == "Papalexi_ECCITE"]
+        rq_pap_det, rq_pap_tot = int(dq_pap["ref_q_triggered"].sum()), int(len(dq_pap))
+        cg_qpap_det = int(dq_pap["calgep_triggered"].sum())
+
+    spec_cg_null_fp, spec_q_null_fp, spec_sn_null_fp = 1.0, 4.0, 100.0
+    spec_mcr_min, spec_mcr_max, spec_h0_max = 0.115, 0.656, 0.324
+    spec_cg_b1_nrmse, spec_nnls_nrmse = 0.239, 0.477
+    spec_rank_exact, spec_rank_tot = 60, 60
+    p_sg = res_path("chemometrics_spectra_gate.csv", base_dir=res_dir)
+    if p_sg.exists():
+        dsg = pd.read_csv(p_sg)
+        dsg0 = dsg[np.isclose(dsg["amplitude"], 0.0)]
+        spec_cg_null_fp = 100.0 * float(dsg0["calgep_triggered"].mean())
+        spec_q_null_fp = 100.0 * float(dsg0["ref_q_triggered"].mean())
+        spec_sn_null_fp = 100.0 * float(dsg0["screenot_triggered"].mean())
+    p_sb = res_path("chemometrics_spectra_band.csv", base_dir=res_dir)
+    if p_sb.exists():
+        dsb = pd.read_csv(p_sb)
+        dsb_ex = dsb[dsb["anchor_mode"] == "exact_compact"]
+        ps_mcr = dsb_ex[dsb_ex["solver"] == "Fixed_H_MCR_ALS"].groupby("seed")["c_nrmse_act"]
+        spec_mcr_min = float(ps_mcr.min().mean())
+        spec_mcr_max = float(ps_mcr.max().mean())
+        ps_h0 = dsb_ex[(dsb_ex["solver"] == "CalGEP_HALS") & np.isclose(dsb_ex["beta"], 0.0)].groupby("seed")["c_nrmse_act"]
+        spec_h0_max = float(ps_h0.max().mean())
+        spec_cg_b1_nrmse = float(dsb_ex[(dsb_ex["solver"] == "CalGEP_HALS") & np.isclose(dsb_ex["beta"], 1.0)]["c_nrmse_act"].mean())
+    p_sr = res_path("chemometrics_spectra_recovery.csv", base_dir=res_dir)
+    if p_sr.exists():
+        dsr = pd.read_csv(p_sr)
+        spec_nnls_nrmse = float(dsr[(dsr["regime"] == "exact_coupled") & (dsr["method"] == "Closed_NNLS")]["c_nrmse_act"].mean())
+    p_srk = res_path("chemometrics_spectra_rank.csv", base_dir=res_dir)
+    if p_srk.exists():
+        dsrk = pd.read_csv(p_srk)
+        spec_rank_exact = int(dsrk["exact_rank"].sum())
+        spec_rank_tot = int(len(dsrk))
+
+    disj_null_fp, disj_null_tot, disj_pert_det, disj_pert_tot = 0, 10, 15, 15
+    p_disj = res_path("disjoint_dict_cal_audit.csv", base_dir=res_dir)
+    if p_disj.exists():
+        ddj = pd.read_csv(p_disj)
+        ddj_d = ddj[ddj["cal_split_mode"] == "disjoint_Ydict_Ycal"]
+        ddj_n = ddj_d[ddj_d["scenario"] == "Null_0pct"]
+        ddj_p = ddj_d[ddj_d["scenario"] != "Null_0pct"]
+        disj_null_fp, disj_null_tot = int(ddj_n["triggered"].sum()), int(len(ddj_n))
+        disj_pert_det, disj_pert_tot = int(ddj_p["triggered"].sum()), int(len(ddj_p))
+
+    neff_null_min, neff_cov_min, neff_cov_max, neff_acinar_pure = 0.724, 0.326, 0.543, 0.021
+    p_neff = res_path("neff_covariate_audit.csv", base_dir=res_dir)
+    if p_neff.exists():
+        dnf = pd.read_csv(p_neff)
+        dn_null = dnf[dnf["scenario"].isin(["Matched_Null", "Baron_Null"])]
+        dn_cov = dnf[dnf["scenario"].isin(["CD4T_Enriched_70pct", "Myeloid_Enriched_70pct", "B_Enriched_50pct", "High_LibSize_Top30pct", "Low_LibSize_Bot30pct"])]
+        dn_ac = dnf[dnf["scenario"] == "Baron_Acinar_100pct"]
+        if len(dn_null):
+            neff_null_min = float(dn_null["neff_over_n0"].min())
+        if len(dn_cov):
+            neff_cov_min = float(dn_cov["neff_over_n0"].min())
+            neff_cov_max = float(dn_cov["neff_over_n0"].max())
+        if len(dn_ac):
+            neff_acinar_pure = float(dn_ac["neff_over_n0"].iloc[0])
+
+    sp_mcr_red, sp_mcr_bias, sp_cg_ref_bias = 53.9, -2.545, -1.564
+    p_spsh = res_path("spikein_repair_vs_shrinkage.csv", base_dir=res_dir)
+    if p_spsh.exists():
+        dsps = pd.read_csv(p_spsh)
+        if (dsps["method"] == "Fixed_H_MCR_ALS_Gated").any():
+            sp_mcr_red = float(dsps[dsps["method"] == "Fixed_H_MCR_ALS_Gated"]["l2_reduction_vs_nnls_pct"].mean())
+            sp_mcr_bias = float(dsps[dsps["method"] == "Fixed_H_MCR_ALS_Gated"]["net_bias"].mean())
+            sp_cg_ref_bias = float(dsps[dsps["method"] == "CalGEP_Beta1"]["net_bias"].mean())
 
     pap_loro_hits, pap_loro_folds, pap_group_p = 3, 3, 1.0 / 65780.0
     pap_loro_frozen_folds, pap_loro_frozen_hits = 2, 14
@@ -294,6 +411,8 @@ def sync_latex_macros_and_manifest(
     t2c_pert_jmu = dt2_core[(dt2_core["frac_pos"] > 0.0) & (dt2_core["method"] == "Joint_MU_NMF+RefCalGate")]
     t2c_pert_rsvd = dt2_core[(dt2_core["frac_pos"] > 0.0) & (dt2_core["method"] == "Residual_SVD+RefCalGate")]
     t2c_pert_2step = dt2_core[(dt2_core["frac_pos"] > 0.0) & (dt2_core["method"] == "2Step_ResNMF+RefCalGate")]
+    t2c_pert_mcr = dt2_core[(dt2_core["frac_pos"] > 0.0) & (dt2_core["method"] == "Fixed_H_MCR_ALS+RefCalGate")]
+    t1c_pert_mcr = dt1_core[(dt1_core["frac_pos"] > 0.0) & (dt1_core["method"] == "Fixed_H_MCR_ALS")]
     core6_null_fp = int(t1c_null_cg["null_fp"].sum())
     core6_null_tot = int(len(t1c_null_cg))
     core6_cg_pert = float(t1c_pert_cg["unsup_pert_prauc"].mean())
@@ -308,6 +427,18 @@ def sync_latex_macros_and_manifest(
     core6_2step_pert = float(t2c_pert_2step["unsup_pert_prauc"].mean())
     core6_2step_glob = float(t2c_pert_2step["unsup_global_prauc"].mean())
     core6_2step_r = float(t2c_pert_2step["signed_r_combined"].mean())
+    core6_mcr_pert = float(t2c_pert_mcr["unsup_pert_prauc"].mean()) if len(t2c_pert_mcr) else 0.827
+    core6_mcr_glob = float(t2c_pert_mcr["unsup_global_prauc"].mean()) if len(t2c_pert_mcr) else 0.890
+    core6_mcr_r = float(t2c_pert_mcr["signed_r_combined"].mean()) if len(t2c_pert_mcr) else 0.669
+    core6_mcr_state_f1 = float(t2c_pert_mcr[t2c_pert_mcr["dataset"] == "Kang2018_PBMC"]["pert_ct_f1"].mean()) if len(t2c_pert_mcr) else 0.663
+    core6_mcr_unseen_f1 = float(t2c_pert_mcr[t2c_pert_mcr["dataset"].isin(["UnseenCT_Baron_Acinar", "UnseenCT_Kang_B", "UnseenCT_Kang_NK", "UnseenCT_Kang_Dendritic"])]["pert_ct_f1"].mean()) if len(t2c_pert_mcr) else 0.765
+    core6_mcr_scen_f1 = float(t2c_pert_mcr[t2c_pert_mcr["dataset"].isin(real5)]["pert_ct_f1"].mean()) if len(t2c_pert_mcr) else 0.721
+    core6_mcr_eq_f1 = float(t2c_pert_mcr[t2c_pert_mcr["dataset"].isin(real5)].groupby("dataset")["pert_ct_f1"].mean().mean()) if len(t2c_pert_mcr) else 0.745
+    core6_mcr_med_sec = float(dt2_core[dt2_core["method"] == "Fixed_H_MCR_ALS+RefCalGate"]["runtime_sec"].median()) if len(t2c_pert_mcr) else 6.84
+    core6_mcr_stand_pert = float(t1c_pert_mcr["unsup_pert_prauc"].mean()) if len(t1c_pert_mcr) else 0.838
+    core6_mcr_stand_glob = float(t1c_pert_mcr["unsup_global_prauc"].mean()) if len(t1c_pert_mcr) else 0.896
+    core6_mcr_stand_r = float(t1c_pert_mcr["signed_r_combined"].mean()) if len(t1c_pert_mcr) else 0.685
+    core6_mcr_stand_med_sec = float(dt1_core[dt1_core["method"] == "Fixed_H_MCR_ALS"]["runtime_sec"].median()) if len(t1c_pert_mcr) else 5.16
     core6_cg_rt_med = float(dt1_core[dt1_core["method"] == "CalGEP_v5"]["runtime_sec"].median())
     core6_inmf_rt_med = float(dt1_core[dt1_core["method"] == "iNMF_LIGER_oracle"]["runtime_sec"].median())
     jmu_eq_f1 = float(t2c_pert_jmu[t2c_pert_jmu["dataset"].isin(real5)].groupby("dataset")["pert_ct_f1"].mean().mean())
@@ -539,6 +670,63 @@ def sync_latex_macros_and_manifest(
         "BgCRedZeroX": f"{bg_c_red_0x:.1f}\\%",
         "BgCRedFourX": f"{bg_c_red_4x:.1f}\\%",
         "BgWpmRFourX": f"{bg_wpm_r_4x:.3f}",
+        "BgNearHNullFPFrac": f"{bg_nh_null_fp}/{bg_nh_null_tot}",
+        "BgNearHWCosZeroX": f"{bg_nh_w_cos_0x:.3f}",
+        "BgNearHWCosFourX": f"{bg_nh_w_cos_4x:.3f}",
+        "BgNearHCRedZeroX": f"{bg_nh_c_red_0x:.1f}\\%",
+        "BgNearHCRedFourX": f"{bg_nh_c_red_4x:.1f}\\%",
+        "CoreSixMcrPertPR": f"{core6_mcr_pert:.3f}",
+        "CoreSixMcrGlobPR": f"{core6_mcr_glob:.3f}",
+        "CoreSixMcrSignedR": f"{core6_mcr_r:.3f}",
+        "CoreSixMcrStateFOne": f"{core6_mcr_state_f1:.3f}",
+        "CoreSixMcrUnseenFOne": f"{core6_mcr_unseen_f1:.3f}",
+        "CoreSixMcrFiveScenFOne": f"{core6_mcr_scen_f1:.3f}",
+        "CoreSixMcrFiveEqFOne": f"{core6_mcr_eq_f1:.3f}",
+        "CoreSixMcrMedSec": f"{core6_mcr_med_sec:.2f}",
+        "CoreSixMcrStandPertPR": f"{core6_mcr_stand_pert:.3f}",
+        "CoreSixMcrStandGlobPR": f"{core6_mcr_stand_glob:.3f}",
+        "CoreSixMcrStandSignedR": f"{core6_mcr_stand_r:.3f}",
+        "CoreSixMcrStandMedSec": f"{core6_mcr_stand_med_sec:.2f}",
+        "LodoShrinkageMcrRedPct": f"{lodo_shr_mcr_red:.1f}\\%",
+        "LodoShrinkageMcrFOne": f"{lodo_shr_mcr_f1:.3f}",
+        "LodoShrinkageMcrAcc": f"{lodo_shr_mcr_acc:.3f}",
+        "LodoShrinkageMcrMaxCos": f"{lodo_shr_mcr_cos:.3f}",
+        "FactLeakMcrRedPct": f"{f2_leak_mcr_red:.1f}\\%",
+        "FactCoexMcrRedPct": f"{f2_coex_mcr_red:.1f}\\%",
+        "FactCoexMcrRetPct": f"{f2_coex_mcr_ret:.1f}\\%",
+        "FactCoexMcrShiftR": f"{f2_coex_mcr_sr:.3f}",
+        "SpikeInMcrRedPct": f"{sp_mcr_red:.1f}\\%",
+        "SpikeInMcrBias": f"{sp_mcr_bias:.3f}",
+        "SpikeInCalgepRefBias": f"{sp_cg_ref_bias:.3f}",
+        "RefQNullFPFrac": f"{rq_null_fp}/{rq_null_tot}",
+        "RefQNullFPPct": f"{100.0 * rq_null_fp / max(rq_null_tot, 1):.1f}\\%",
+        "CalgepQAuditNullFPFrac": f"{cg_qnull_fp}/{rq_null_tot}",
+        "RefQZhengFPFrac": f"{rq_zh_fp}/{rq_zh_tot}",
+        "RefQZhengFPPct": f"{100.0 * rq_zh_fp / max(rq_zh_tot, 1):.1f}\\%",
+        "RefQLodoFPFrac": f"{rq_lodo_fp}/{rq_lodo_tot}",
+        "RefQLodoFPPct": f"{100.0 * rq_lodo_fp / max(rq_lodo_tot, 1):.1f}\\%",
+        "CalgepQLodoFPFrac": f"{cg_qlodo_fp}/{rq_lodo_tot}",
+        "RefQLowPrevDetFrac": f"{rq_lp_det}/{rq_lp_tot}",
+        "RefQLowPrevDetPct": f"{100.0 * rq_lp_det / max(rq_lp_tot, 1):.1f}\\%",
+        "CalgepQLowPrevDetFrac": f"{cg_qlp_det}/{rq_lp_tot}",
+        "CalgepQLowPrevDetPct": f"{100.0 * cg_qlp_det / max(rq_lp_tot, 1):.1f}\\%",
+        "RefQPapDetFrac": f"{rq_pap_det}/{rq_pap_tot}",
+        "CalgepQPapDetFrac": f"{cg_qpap_det}/{rq_pap_tot}",
+        "SpecCalgepNullFP": f"{spec_cg_null_fp:.0f}\\%",
+        "SpecRefQNullFP": f"{spec_q_null_fp:.0f}\\%",
+        "SpecScreeNotNullFP": f"{spec_sn_null_fp:.0f}\\%",
+        "SpecMcrBandMin": f"{spec_mcr_min:.3f}",
+        "SpecMcrBandMax": f"{spec_mcr_max:.3f}",
+        "SpecHalsZeroBandMax": f"{spec_h0_max:.3f}",
+        "SpecCalgepBetaOneNrmse": f"{spec_cg_b1_nrmse:.3f}",
+        "SpecNnlsNrmse": f"{spec_nnls_nrmse:.3f}",
+        "SpecRankExactFrac": f"{spec_rank_exact}/{spec_rank_tot}",
+        "DisjNullFPFrac": f"{disj_null_fp}/{disj_null_tot}",
+        "DisjPertDetFrac": f"{disj_pert_det}/{disj_pert_tot}",
+        "NeffNullMin": f"{neff_null_min:.3f}",
+        "NeffCovMin": f"{neff_cov_min:.3f}",
+        "NeffCovMax": f"{neff_cov_max:.3f}",
+        "NeffUnseenAcinarPure": f"{neff_acinar_pure:.3f}",
     }
     macro_path = export_latex_macros(macros, out_path=tex_dir / "metrics_macros.tex")
     chemolab_dir = tex_dir.parent / "elsevier_chemolab"
