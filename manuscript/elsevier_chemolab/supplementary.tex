@@ -898,7 +898,7 @@ Closed-NNLS & $\log(1+\mathrm{CP10K})$ & Frozen $K$ ($L=0$) & None & Exact thin-
 Residual-SVD & $\log(1+\mathrm{CP10K})$ & Known $L$ / Gate / ScreeNOT & None & Frozen $C_0$, truncated SVD on $R$ & 3 seeds; Main T2, S8A \\
 Joint-MU-NMF & $\log(1+\mathrm{CP10K})$ & Known $L$ / CalGEP gate & None & NNDSVD-init.\ multiplicative updates (120 iter), frozen $H$ & 3 seeds; Main T2--T3, S5 \\
 Fixed-$H$ MCR-ALS & $\log(1+\mathrm{CP10K})$ / synth. & Known $L$ / CalGEP gate & None & Exact alternating NNLS, NNDSVD init, $\mathrm{tol}=10^{-4}$, frozen $H$, unit-$\ell_2$ $W$ & 3/5 seeds; Main T2--T3, S5, S14 \\
-Reference $Q$-Gate & $\log(1+\mathrm{CP10K})$ / synth. & Binary ($\alpha=0.01$) & Optional donor-block & Cohort-level SIMCA-like $Q(R)=\|R\|_F^2$ on identical sketch, $\pi$, $\mu$, draws & 5 seeds / 12 LODO; Fig.~1, S14 \\
+Reference $Q$-Gate & $\log(1+\mathrm{CP10K})$ / synth. & Binary ($\alpha=0.01$) & Optional donor-block & Cohort-level SIMCA-like $Q(R)=\|R\|_F^2$ on identical sketch, $\pi$, $\mu$, draws & 5 seeds / 12 LODO; Fig.~2b, S14 \\
 iNMF-MU (custom) & $\log(1+\mathrm{CP10K})$ & $K + L$ (shared+spec.) & Dataset split & Python multiplicative-update solver ($\lambda_{\mathrm{inmf}} = 5.0$, 80 iter) & 3 seeds; Main T2, S11B \\
 Harmony / Symphony & $\log(1+\mathrm{CP10K})$ & 20 PCs & Batch / ref-query & \texttt{harmonypy} / \texttt{symphonypy} ridge PCA & 2--3 seeds; S7B, S8A--B \\
 LDVAE / scArches & Raw integer UMI & $K+L$ / 10 latent & Ref vs.\ query batch & \texttt{scvi-tools}; 120/80 ep., GPU (Baron) & 3 seeds; S8B \\
