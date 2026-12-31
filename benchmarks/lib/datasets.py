@@ -90,6 +90,8 @@ RESULT_CATEGORIES: dict[str, str] = {
     "chemometrics_spectra_profiles.csv": "theory",
     "chemometrics_spectra_band.csv": "theory",
     "chemometrics_spectra_init_summary.csv": "theory",
+    "chemometrics_spectra_blind_opa.csv": "theory",
+    "chemometrics_spectra_resolved.csv": "theory",
     "monocyte_precision_recall_audit.csv": "theory",
     # Biology & clinical validation
     "biology_enrichment.csv": "biology",

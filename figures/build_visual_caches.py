@@ -26,10 +26,23 @@ def sync_result_caches() -> None:
     extra_copies = [
         ("null_covariate_stress.csv", "fig2_covariate_stress.csv"),
         ("donor_lodo_null_and_rare.csv", "fig2_lodo_audit.csv"),
+        ("ref_q_gate_comparison.csv", "fig1_ref_q_comparison.csv"),
+        ("chemometrics_spectra_profiles.csv", "fig1_spectra_profiles.csv"),
+        ("chemometrics_spectra_gate.csv", "fig1_spectra_gate.csv"),
+        ("chemometrics_spectra_band.csv", "fig1_spectra_band.csv"),
+        ("chemometrics_spectra_recovery.csv", "fig1_spectra_recovery.csv"),
+        ("chemometrics_spectra_rank.csv", "fig1_spectra_rank.csv"),
+        ("chemometrics_spectra_blind_opa.csv", "fig1_spectra_blind_opa.csv"),
+        ("chemometrics_spectra_resolved.csv", "fig1_spectra_resolved.csv"),
         ("real_leakage_donor_stats.csv", "fig3_donor_repair.csv"),
+        ("lodo_repair_vs_shrinkage.csv", "fig3_lodo_repair_vs_shrinkage.csv"),
+        ("monocyte_precision_recall_audit.csv", "fig3_monocyte_pr_audit.csv"),
+        ("factorial_2x2_leakage_vs_stateshift.csv", "fig3_factorial_2x2.csv"),
         ("spikein_ground_truth_recovery.csv", "fig3_spikein_recovery.csv"),
         ("kang_stim_confusion_5seed.csv", "fig3_kang_confusion_5seed.csv"),
         ("papalexi_25guide_ranking.csv", "fig5_papalexi_25guide.csv"),
+        ("papalexi_loro_26target_ranking.csv", "fig5_papalexi_loro.csv"),
+        ("cpu_sparse_scaling.csv", "figS1_cpu_sparse_scaling.csv"),
         ("prevalence_bbp_frontier.csv", "figS2_prevalence_frontier.csv"),
         ("overlap_boundary_sweep.csv", "figS2_overlap_sweep.csv"),
         ("ortho_beta_multicohort_sensitivity.csv", "figS2_beta_sensitivity.csv"),
@@ -66,6 +79,7 @@ from benchmarks.lib import res_path
 from benchmarks.lib.baselines import (
     fit_2step_resnmf,
     fit_calgep_fixed_k,
+    fit_fixed_h_mcr_als,
     fit_inmf_liger,
     fit_joint_mu_nmf,
     fit_residual_svd,
@@ -377,9 +391,10 @@ def build_fig3_dictionary_caches() -> None:
         seen_now[d] = seen_now.get(d, 0) + 1
         ref_labels.append(f"{d} {seen_now[d]}" if counts[d] > 1 else d)
 
-    # Fit 4 methods on identical frozen H_ref & query X_q (k_new = 2)
+    # Fit 5 frozen-H methods on identical H_ref & query X_q (k_new = 2)
     res_cal = fit_calgep(X_q, H_ref, ref_sketch=sketch, alpha=0.01, ortho_beta=1.0, seed=0)
     k_det = max(int(res_cal["k_new"]), 2)
+    res_mcr = fit_fixed_h_mcr_als(X_q_dense, H_ref, k_new=k_det, n_iter=35, tol=1e-4, seed=0, mu_ref=mu_ref, C_ref0=C0_q)
     res_b0 = fit_calgep_fixed_k(X_q, H_ref, k_new=k_det, C_ref0=C0_q, mu_ref=mu_ref, ortho_beta=0.0, seed=0)
     res_jmu = fit_joint_mu_nmf(X_q_dense, H_ref, k_new=k_det, n_iter=120, seed=0, mu_ref=mu_ref, C_ref0=C0_q)
     res_2s = fit_2step_resnmf(X_q_dense, H_ref, k_new=k_det, max_iter=120, seed=0, mu_ref=mu_ref, C_ref0=C0_q)
@@ -397,6 +412,7 @@ def build_fig3_dictionary_caches() -> None:
 
     method_H = {
         "CalGEP": _norm_and_orient(res_cal["H_new"]),
+        "FixedHMCR": _norm_and_orient(res_mcr["H_raw"]),
         "Unreg": _norm_and_orient(res_b0["H_raw"]),
         "JointMU": _norm_and_orient(res_jmu["H_raw"]),
         "ResNMF2Step": _norm_and_orient(res_2s["H_raw"]),
@@ -543,6 +559,7 @@ def build_fig4_biology_caches() -> None:
         for c_i, g in enumerate(sel_genes):
             v_g = X_p[gmask, v_map[g]].toarray().ravel()
             delta = float(np.mean(v_g) - nt_means[g])
+            pct_g = float(np.mean(v_g > 0.0))
             hm_rows.append({
                 "guide_rank": int(r_i),
                 "gene_target": gt,
@@ -552,6 +569,7 @@ def build_fig4_biology_caches() -> None:
                 "gene": g,
                 "delta_vs_nt": delta,
                 "z_vs_nt": delta / nt_sds[g],
+                "pct_expr": pct_g,
             })
     pd.DataFrame(hm_rows).to_csv(CACHE_DIR / "fig4_papalexi_guide_heatmap.csv", index=False)
 
@@ -670,6 +688,13 @@ def main() -> None:
         return
     if "--fig1-only" in sys.argv:
         build_fig1_and_s1_caches()
+        return
+    if "--fast-caches" in sys.argv:
+        build_fig3_dictionary_caches()
+        build_fig4_biology_caches()
+        build_supp_caches()
+        sync_result_caches()
+        print("[DONE] Fast visual caches refreshed in", CACHE_DIR, flush=True)
         return
     build_fig1_and_s1_caches()
     build_fig2_multicohort_caches()

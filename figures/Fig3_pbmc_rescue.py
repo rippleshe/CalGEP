@@ -1,176 +1,209 @@
-"""Fig. 2: Kang PBMC IFN-beta stimulation — 4-method UMAP geometry, myeloid rescue, donor repair, and marker de-theft.
+"""Fig. 3 (CILS & CBC): Kang PBMC within-lineage coordinate mitigation, factorial separation, donor drift & de-theft.
 
-Elsevier CBC 190 mm double-column, pure black Arial typography, zero pale-gray subtitles:
-  - Row 1 (a-d): Four-method condition embeddings (CalGEP, Closed-NNLS, Harmony, iNMF / LIGER).
-  - Row 2 (e-h): Fixed reference UMAP colored by predicted lineage (Ground truth, Closed-NNLS, CalGEP, Unreg.).
-  - Row 3 (i-j): Paired 8-donor reference centroid drift repair and 4-method novel dictionary W loading heatmap.
+All four panels operate at unified reference rank K = 10 (190 mm double-column, zero UMAP spam):
+  a. Five-seed pure-stimulated PBMC monocyte precision-recall & F1 trade-off across five frozen-H solvers.
+  b. Five-seed 2x2 factorial coexisting shift + leakage Pareto scatter (shift magnitude retained vs. C* error cut).
+  c. Paired 8-donor LODO centroid drift mitigation (Mixed 50%) vs. training-fitted Centroid Shrinkage & Fixed-H MCR-ALS.
+  d. Five-method novel dictionary W loading heatmap (including Fixed-H MCR-ALS) showing reference-marker de-theft.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 
 import matplotlib.gridspec as gridspec
-from matplotlib.lines import Line2D
-from matplotlib.patches import Ellipse
 import matplotlib.pyplot as plt
 import numpy as np
 
-from _calgep_style import (
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from figures._calgep_style import (
     CBC_FULL_IN,
     CMAP_SEQ,
-    COND_COLORS,
     INK,
+    OI_AMBER,
     OI_BLUE,
+    OI_SLATE,
     OI_TEAL,
     OI_VERMILION,
-    PBMC_CT_COLORS,
-    PBMC_CT_ORDER,
     apply_cbc_style,
-    col_float,
     load_csv,
     panel_tag,
     style_colorbar,
     style_matrix_axes,
     style_open_axes,
-    style_umap_frameless,
     sync_manuscript_copy,
 )
 
-OUT = Path(__file__).resolve().parent
+FIG_DIR = Path(__file__).resolve().parent
+OUT_LOCAL_PDF = FIG_DIR / "Fig3_pbmc_rescue.pdf"
 
 
 def main() -> None:
     apply_cbc_style()
-    mm = load_csv("fig1_kang_multimethod_umap.csv")
-    pred = load_csv("fig1_kang_pred_umap.csv")
-    d_rows = [r for r in load_csv("fig3_donor_repair.csv") if r["scenario"] == "Mixed50"]
+
+    pr_rows = load_csv("fig3_monocyte_pr_audit.csv")
+    fac_rows = load_csv("fig3_factorial_2x2.csv")
+    lodo_rows = [r for r in load_csv("fig3_lodo_repair_vs_shrinkage.csv") if r["scenario"] == "Mixed50"]
     hn_rows = load_csv("fig3_4method_hn.csv")
 
-    fig = plt.figure(figsize=(CBC_FULL_IN, 7.65))
+    fig = plt.figure(figsize=(CBC_FULL_IN, CBC_FULL_IN * 0.80))
 
-    # ---- Row 1 (a-d): 4-method condition embeddings ----
-    conds = np.array([r["condition"] for r in mm])
-    gs1 = gridspec.GridSpec(1, 4, left=0.082, right=0.985, top=0.955, bottom=0.742, wspace=0.10)
-    r1_specs = [
-        ("a", "CalGEP", "calgep_open_u1", "calgep_open_u2"),
-        ("b", "Closed-NNLS", "nnls_u1", "nnls_u2"),
-        ("c", "Harmony", "harmony_u1", "harmony_u2"),
-        ("d", "iNMF-MU", "inmf_all_u1", "inmf_all_u2"),
+    # ------------------------------------------------------------------
+    # Panel a: Five-seed myeloid lineage F1 & overall accuracy trade-off
+    # ------------------------------------------------------------------
+    gs_a = gridspec.GridSpec(1, 1, left=0.140, right=0.495, top=0.925, bottom=0.585)
+    ax_a = fig.add_subplot(gs_a[0, 0])
+    style_open_axes(ax_a, grid_axis="x")
+
+    metrics = [
+        ("cd14_f1", "CD14+ Mono F1"),
+        ("fcgr3a_f1", "FCGR3A+ Mono F1"),
+        ("macro_f1", "7-lineage Macro-F1"),
+        ("micro_f1", "Micro-Accuracy"),
     ]
-    for i, (tag, ttl, ux, uy) in enumerate(r1_specs):
-        ax = fig.add_subplot(gs1[0, i])
-        x = col_float(mm, ux)
-        y = col_float(mm, uy)
-        for c_lbl in ("Control", "IFN-beta"):
-            m = conds == c_lbl
-            ax.scatter(x[m], y[m], c=COND_COLORS[c_lbl], s=3.0, alpha=0.75, linewidths=0)
-        style_umap_frameless(ax, x, y, show_axes_L=(i == 0), pad_frac=0.07)
-        ax.set_title(ttl)
-        panel_tag(ax, tag, dx=-0.12 if i == 0 else -0.04, dy=1.04)
-
-    fig.text(0.028, 0.848, "Condition\nembedding", rotation=90, ha="center", va="center",
-             fontsize=9.0, fontweight="bold", color=INK)
-
-    h_cond = [
-        Line2D([0], [0], marker="o", color="none", mfc=COND_COLORS["Control"], mec="none", ms=5.5, label="Control"),
-        Line2D([0], [0], marker="o", color="none", mfc=COND_COLORS["IFN-beta"], mec="none", ms=5.5, label=r"IFN-$\beta$"),
+    method_specs = [
+        ("CalGEP_Beta1", r"CalGEP ($\beta=1$)", OI_BLUE, "o", +0.26),
+        ("Joint_MU_Gated", "Joint-MU (gated)", OI_TEAL, "D", +0.13),
+        ("Fixed_H_MCR_ALS_Gated", "Fixed-$H$ MCR-ALS", OI_VERMILION, "s", 0.00),
+        ("CalGEP_Beta0", r"Unreg. ($\beta=0$)", OI_AMBER, "^", -0.13),
+        ("Closed_NNLS", "Closed-NNLS", OI_SLATE, "X", -0.26),
     ]
-    fig.legend(handles=h_cond, loc="center", bbox_to_anchor=(0.53, 0.712), ncol=2, frameon=False)
 
-    # ---- Row 2 (e-h): Fixed reference UMAP colored by predicted lineage ----
-    px = col_float(pred, "umap1")
-    py = col_float(pred, "umap2")
-    true_ct = np.array([r["true_ct"] for r in pred])
-    mye_mask = np.isin(true_ct, ["CD14+Mono", "FCGR3A+Mono", "Dendritic"])
-    # Trim isolated outlier cells so the dashed ellipse hugs the main myeloid lobe cleanly
-    mx_med, my_med = float(np.median(px[mye_mask])), float(np.median(py[mye_mask]))
-    d_mye = np.hypot(px[mye_mask] - mx_med, py[mye_mask] - my_med)
-    core_mye = d_mye <= float(np.percentile(d_mye, 95.0))
-    px_m, py_m = px[mye_mask][core_mye], py[mye_mask][core_mye]
-    mx_lo, mx_hi = float(np.min(px_m)), float(np.max(px_m))
-    my_lo, my_hi = float(np.min(py_m)), float(np.max(py_m))
-    ex_c, ey_c = 0.5 * (mx_lo + mx_hi), 0.5 * (my_lo + my_hi)
-    ew = (mx_hi - mx_lo) * 1.24
-    eh = (my_hi - my_lo) * 1.16
-    rx_p = max(float(np.ptp(px)), 1e-4)
-    ry_p = max(float(np.ptp(py)), 1e-4)
-    x_lim_r2 = (float(np.min(px)) - 0.21 * rx_p, float(np.max(px)) + 0.08 * rx_p)
-    y_bot_r2 = min(float(np.min(py)) - 0.23 * ry_p, ey_c - 0.5 * eh - 0.14 * ry_p)
-    y_lim_r2 = (y_bot_r2, float(np.max(py)) + 0.08 * ry_p)
+    y_base = np.arange(len(metrics), dtype=np.float64)[::-1]
+    for sep in (0.5, 1.5, 2.5):
+        ax_a.plot([0.46, 0.93], [sep, sep], color="#E2E8F0", lw=0.65, zorder=1)
 
-    gs2 = gridspec.GridSpec(1, 4, left=0.082, right=0.985, top=0.655, bottom=0.440, wspace=0.10)
-    r2_specs = [
-        ("e", "Ground truth", "true_ct"),
-        ("f", "Closed-NNLS", "pred_nnls"),
-        ("g", "CalGEP (β = 1)", "pred_calgep"),
-        ("h", "Unreg. (β = 0)", "pred_unreg"),
+    for m_key, m_lbl, col, mk, dy in method_specs:
+        sub = [r for r in pr_rows if r["method"] == m_key]
+        means, ses = [], []
+        for col_k, _ in metrics:
+            v = np.array([float(r[col_k]) for r in sub], dtype=np.float64)
+            means.append(float(np.mean(v)))
+            ses.append(float(np.std(v, ddof=1) / np.sqrt(len(v))))
+        ys = y_base + dy
+        mfc = "white" if m_key == "Fixed_H_MCR_ALS_Gated" else col
+        ax_a.errorbar(
+            means, ys, xerr=ses, fmt=mk, color=col, mfc=mfc, mec=col, mew=1.15 if mfc == "white" else 0.5,
+            ms=4.8 if m_key == "CalGEP_Beta1" else 4.2, elinewidth=1.0, capsize=1.8, linestyle="none",
+            label=m_lbl, zorder=6 if m_key == "CalGEP_Beta1" else 4,
+        )
+
+    ax_a.set_yticks(y_base)
+    ax_a.set_yticklabels([m[1] for m in metrics], fontsize=7.8)
+    ax_a.set_xlim(0.0, 0.93)
+    ax_a.set_ylim(-0.55, 3.55)
+    ax_a.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8])
+    ax_a.set_xlabel("Score (5-seed mean ± SE, $K = 10$)")
+    ax_a.set_title("Myeloid rescue vs. marker-theft trade-off")
+    ax_a.legend(
+        loc="lower left", bbox_to_anchor=(0.01, 0.02), frameon=True, facecolor="white",
+        edgecolor="#E2E8F0", framealpha=0.95, fontsize=7.2, labelspacing=0.22, handletextpad=0.25,
+    )
+    panel_tag(ax_a, "a", dx=-0.34, dy=1.05)
+
+    # ------------------------------------------------------------------
+    # Panel b: 2x2 factorial coexisting shift + leakage Pareto scatter
+    # ------------------------------------------------------------------
+    gs_b = gridspec.GridSpec(1, 1, left=0.595, right=0.980, top=0.925, bottom=0.585)
+    ax_b = fig.add_subplot(gs_b[0, 0])
+    style_open_axes(ax_b, grid_axis="both")
+
+    coex = [r for r in fac_rows if r["regime"] == "Coexisting_Shift_Leakage"]
+    ax_b.axhline(0.0, color="#64748B", lw=0.75, ls="--", zorder=1)
+
+    fac_specs = [
+        ("CalGEP_Beta1", r"CalGEP ($\beta=1$)", OI_BLUE, "o", (0.0, 3.2), "center", "bottom"),
+        ("Fixed_H_MCR_ALS_Gated", "Fixed-$H$\nMCR-ALS", OI_VERMILION, "s", (-1.8, 1.5), "right", "bottom"),
+        ("Joint_MU_Gated", "Joint-MU", OI_TEAL, "D", (0.4, 2.4), "left", "bottom"),
+        ("CalGEP_Beta0", r"Unreg. ($\beta=0$)", OI_AMBER, "^", (1.6, -0.5), "left", "center"),
+        ("Centroid_Shrink_Control", "Centroid shrink", OI_SLATE, "v", (-1.2, 2.8), "right", "bottom"),
+        ("Closed_NNLS", "Closed-NNLS", INK, "X", (0.0, -3.0), "center", "top"),
     ]
-    for i, (tag, ttl, col_k) in enumerate(r2_specs):
-        ax = fig.add_subplot(gs2[0, i])
-        labels = np.array([r[col_k] for r in pred])
-        for ct_raw, _ in reversed(PBMC_CT_ORDER):
-            m = labels == ct_raw
-            if np.any(m):
-                ax.scatter(px[m], py[m], c=PBMC_CT_COLORS[ct_raw],
-                           s=4.2 if ct_raw in ("CD14+Mono", "FCGR3A+Mono") else 3.0,
-                           alpha=0.86, linewidths=0)
-        ring = Ellipse((ex_c, ey_c), width=ew, height=eh, fill=False,
-                       edgecolor=INK, ls="--", lw=0.72, alpha=0.70, zorder=6, clip_on=False)
-        ax.add_patch(ring)
-        style_umap_frameless(ax, px, py, show_axes_L=(i == 0), pad_frac=0.07)
-        ax.set_xlim(*x_lim_r2)
-        ax.set_ylim(*y_lim_r2)
-        ax.set_title(ttl)
-        panel_tag(ax, tag, dx=-0.12 if i == 0 else -0.04, dy=1.04)
+    for m_key, m_lbl, col, mk, (dx, dy), ha_s, va_s in fac_specs:
+        sub = [r for r in coex if r["method"] == m_key]
+        xv = np.array([float(r["shift_retained_pct"]) for r in sub], dtype=np.float64)
+        yv = np.array([float(r["l2_red_vs_nnls_pct"]) for r in sub], dtype=np.float64)
+        xm, xs = float(np.mean(xv)), float(np.std(xv, ddof=1) / np.sqrt(len(xv)))
+        ym, ys = float(np.mean(yv)), float(np.std(yv, ddof=1) / np.sqrt(len(yv)))
+        mfc = "white" if m_key == "Fixed_H_MCR_ALS_Gated" else col
+        ax_b.errorbar(
+            xm, ym, xerr=xs, yerr=ys, fmt=mk, color=col, mfc=mfc, mec=col,
+            mew=1.25 if mfc == "white" else 0.5, ms=5.8 if m_key == "CalGEP_Beta1" else 4.8,
+            elinewidth=1.0, capsize=2.0, zorder=6 if m_key == "CalGEP_Beta1" else 4,
+        )
+        ax_b.text(
+            xm + dx, ym + dy, m_lbl, ha=ha_s, va=va_s, fontsize=7.4,
+            fontweight="bold" if m_key == "CalGEP_Beta1" else "normal", color=INK,
+        )
 
-    fig.text(0.028, 0.548, "Predicted\nlineage", rotation=90, ha="center", va="center",
-             fontsize=9.0, fontweight="bold", color=INK)
+    ax_b.set_xlim(27.0, 69.0)
+    ax_b.set_ylim(-8.5, 48.5)
+    ax_b.set_xticks([30, 40, 50, 60])
+    ax_b.set_yticks([0, 10, 20, 30, 40])
+    ax_b.set_xlabel("Genuine reference shift retained (%)")
+    ax_b.set_ylabel(r"Active-cell $C^*$ error cut (%)")
+    ax_b.set_title("Coexisting shift & leakage (2×2 factorial)")
+    panel_tag(ax_b, "b", dx=-0.18, dy=1.05)
 
-    h_ct = [
-        Line2D([0], [0], marker="o", color="none", mfc=PBMC_CT_COLORS[raw], mec="none", ms=5.2, label=disp)
-        for raw, disp in PBMC_CT_ORDER
-    ]
-    fig.legend(handles=h_ct, loc="center", bbox_to_anchor=(0.53, 0.405), ncol=7,
-               fontsize=7.8, handletextpad=0.25, columnspacing=0.75, frameon=False)
+    # ------------------------------------------------------------------
+    # Panel c: Paired 8-donor LODO drift repair vs. controls (K = 10)
+    # ------------------------------------------------------------------
+    gs_c = gridspec.GridSpec(1, 1, left=0.088, right=0.388, top=0.405, bottom=0.115)
+    ax_c = fig.add_subplot(gs_c[0, 0])
+    style_open_axes(ax_c, grid_axis="x")
 
-    # ---- Row 3 (i-j): 8-donor paired drift repair + 4-method gene loading heatmap ----
-    gs_i = gridspec.GridSpec(1, 1, left=0.088, right=0.370, top=0.328, bottom=0.095)
-    ax_i = fig.add_subplot(gs_i[0, 0])
-    style_open_axes(ax_i, grid_axis="x")
+    donors = sorted({r["donor"] for r in lodo_rows})
+    piv: dict[str, dict[str, float]] = {d: {} for d in donors}
+    for r in lodo_rows:
+        piv[r["donor"]][r["method"]] = float(r["paired_drift_l2"])
+    donors.sort(key=lambda d: piv[d]["Closed_NNLS"])
 
-    d_rows.sort(key=lambda r: float(r["l2_nnls"]))
-    y_pos = np.arange(len(d_rows))
-    nnls_v = np.array([float(r["l2_nnls"]) for r in d_rows])
-    cal_v = np.array([float(r["l2_calgep"]) for r in d_rows])
-    d_lbls = [f"D{r['donor']}" for r in d_rows]
+    y_pos = np.arange(len(donors))
+    nnls_v = np.array([piv[d]["Closed_NNLS"] for d in donors])
+    cal_v = np.array([piv[d]["CalGEP_Beta1"] for d in donors])
+    shr_v = np.array([piv[d]["Centroid_Shrink_Control"] for d in donors])
+    mcr_v = np.array([piv[d]["Fixed_H_MCR_ALS_Gated"] for d in donors])
+    d_lbls = [f"D{d}" for d in donors]
 
     for yi, x0, x1 in zip(y_pos, nnls_v, cal_v):
-        ax_i.annotate(
+        ax_c.annotate(
             "", xy=(x1, yi), xytext=(x0, yi),
-            arrowprops=dict(arrowstyle="-|>", color="#495057", lw=0.95, mutation_scale=6.8, shrinkA=4.8, shrinkB=4.8),
+            arrowprops=dict(arrowstyle="-|>", color="#475569", lw=0.95, mutation_scale=6.5, shrinkA=4.5, shrinkB=4.5),
             zorder=3,
         )
-    ax_i.scatter(nnls_v, y_pos, s=30, color=OI_VERMILION, edgecolor="white", lw=0.5, label="Closed-NNLS", zorder=5)
-    ax_i.scatter(cal_v, y_pos, s=32, color=OI_BLUE, edgecolor="white", lw=0.5, label="CalGEP", zorder=6)
+    ax_c.scatter(shr_v, y_pos, s=22, marker="d", facecolors="white", edgecolors=OI_SLATE, lw=0.95, label="Shrink (−5%)", zorder=4)
+    ax_c.scatter(mcr_v, y_pos, s=24, marker="^", facecolors="white", edgecolors=OI_TEAL, lw=0.95, label="MCR-ALS (−23%)", zorder=5)
+    ax_c.scatter(nnls_v, y_pos, s=28, color=OI_VERMILION, edgecolors="white", lw=0.45, label="Closed-NNLS", zorder=6)
+    ax_c.scatter(cal_v, y_pos, s=30, color=OI_BLUE, edgecolors="white", lw=0.45, label="CalGEP (−33%)", zorder=7)
 
-    ax_i.set_yticks(y_pos)
-    ax_i.set_yticklabels(d_lbls, fontsize=8.0)
-    ax_i.set_xlim(1.35, 4.15)
-    ax_i.set_ylim(-0.6, 8.3)
-    ax_i.set_xticks([1.5, 2.5, 3.5])
-    ax_i.set_xlabel(r"Centroid drift ($L_2$)")
-    ax_i.set_title("Paired donor drift", pad=22.0)
-    ax_i.legend(loc="lower center", bbox_to_anchor=(0.48, 0.99), ncol=2,
-                fontsize=7.6, handletextpad=0.25, columnspacing=0.65)
-    panel_tag(ax_i, "i", dx=-0.26, dy=1.13)
+    ax_c.text(1.62, 6.75, "8/8 donors\nP = 0.0078", ha="left", va="top", fontsize=7.3, fontweight="bold", color=INK)
+    ax_c.set_yticks(y_pos)
+    ax_c.set_yticklabels(d_lbls, fontsize=7.8)
+    ax_c.set_xlim(1.55, 4.10)
+    ax_c.set_ylim(-0.6, 8.2)
+    ax_c.set_xticks([1.5, 2.0, 2.5, 3.0, 3.5, 4.0])
+    ax_c.set_xlabel(r"Held-out donor centroid drift ($L_2$)")
+    ax_c.set_title("Paired LODO donor drift ($K = 10$)", pad=28.0)
+    ax_c.legend(
+        loc="lower center", bbox_to_anchor=(0.48, 1.005), ncol=2, frameon=False,
+        fontsize=7.2, handletextpad=0.22, columnspacing=0.55, labelspacing=0.18,
+    )
+    panel_tag(ax_c, "c", dx=-0.24, dy=1.22)
 
-    gs_j = gridspec.GridSpec(1, 1, left=0.535, right=0.910, top=0.328, bottom=0.095)
-    ax_j = fig.add_subplot(gs_j[0, 0])
+    # ------------------------------------------------------------------
+    # Panel d: Five-method novel dictionary W & reference-marker theft
+    # ------------------------------------------------------------------
+    gs_d = gridspec.GridSpec(1, 1, left=0.548, right=0.910, top=0.405, bottom=0.115)
+    ax_d = fig.add_subplot(gs_d[0, 0])
 
     methods = [
-        ("CalGEP", "CalGEP (β=1)"),
-        ("Unreg", "Unreg. (β=0)"),
+        ("CalGEP", r"CalGEP ($\beta=1$)"),
+        ("FixedHMCR", "Fixed-$H$ MCR-ALS"),
+        ("Unreg", r"Unreg. ($\beta=0$)"),
         ("JointMU", "Joint-MU"),
         ("ResNMF2Step", "2Step-ResNMF"),
     ]
@@ -179,7 +212,7 @@ def main() -> None:
     groups = [r["gene_group"] for r in sub_cal]
     n_ifn = sum(1 for g in groups if g.startswith("IFN"))
 
-    mat = np.zeros((8, len(genes)), dtype=np.float64)
+    mat = np.zeros((2 * len(methods), len(genes)), dtype=np.float64)
     row_lbls = []
     for mi, (mkey, mlbl) in enumerate(methods):
         sub_m = sorted([r for r in hn_rows if r["method"] == mkey], key=lambda r: int(r["gene_idx"]))
@@ -188,31 +221,34 @@ def main() -> None:
         row_lbls.append(f"{mlbl} $W_1$")
         row_lbls.append(f"{mlbl} $W_2$")
 
-    im = ax_j.imshow(mat, aspect="auto", cmap=CMAP_SEQ, vmin=0.0, vmax=0.30, interpolation="nearest")
-    for sep in (1.5, 3.5, 5.5):
-        ax_j.axhline(sep, color="white", lw=1.6)
-    ax_j.axvline(n_ifn - 0.5, color=INK, ls="--", lw=0.95)
-    ax_j.axvline(3.5, color="#8C959F", ls=":", lw=0.80)
+    im = ax_d.imshow(mat, aspect="auto", cmap=CMAP_SEQ, vmin=0.0, vmax=0.30, interpolation="nearest")
+    for sep in (1.5, 3.5, 5.5, 7.5):
+        ax_d.axhline(sep, color="white", lw=1.6)
+    ax_d.axvline(n_ifn - 0.5, color="white", lw=2.0)
+    ax_d.axvline(n_ifn - 0.5, color=INK, ls="--", lw=0.90)
+    ax_d.axvline(3.5, color="white", lw=1.6)
 
-    ax_j.set_yticks(np.arange(8))
-    ax_j.set_yticklabels(row_lbls, fontsize=7.2)
-    ax_j.set_xticks(np.arange(len(genes)))
-    ax_j.set_xticklabels(genes, rotation=48, ha="right", fontsize=7.2, style="italic")
+    ax_d.set_yticks(np.arange(2 * len(methods)))
+    ax_d.set_yticklabels(row_lbls, fontsize=7.0)
+    ax_d.set_xticks(np.arange(len(genes)))
+    ax_d.set_xticklabels(genes, rotation=48, ha="right", fontsize=7.2, style="italic")
 
-    ax_j.text(1.40, -0.82, "Myeloid IFN", ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=INK)
-    ax_j.text(5.60, -0.82, "Core ISG", ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=INK)
-    ax_j.text(n_ifn + (len(genes) - n_ifn - 1) / 2, -0.82, "Reference backbone",
-              ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=INK)
-    style_matrix_axes(ax_j)
+    ax_d.text(1.5, -0.78, "Myeloid", ha="center", va="bottom", fontsize=7.2, fontweight="bold", color=INK)
+    ax_d.text(5.5, -0.78, "Core ISG", ha="center", va="bottom", fontsize=7.2, fontweight="bold", color=INK)
+    ax_d.text(n_ifn + (len(genes) - n_ifn - 1) / 2, -0.78, "Reference backbone",
+              ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=INK)
+    ax_d.set_title("Novel dictionary $W$ & marker theft", pad=17.5)
+    style_matrix_axes(ax_d)
 
-    cax = fig.add_axes([0.922, 0.095, 0.010, 0.233])
+    cax = fig.add_axes([0.922, 0.115, 0.011, 0.290])
     cb = fig.colorbar(im, cax=cax, extend="max")
     style_colorbar(cb, "Loading $W$", ticks=[0.0, 0.15, 0.30])
-    panel_tag(ax_j, "j", dx=-0.38, dy=1.13)
+    panel_tag(ax_d, "d", dx=-0.38, dy=1.22)
 
-    fig.savefig(OUT / "Fig3_pbmc_rescue.pdf")
-    sync_manuscript_copy(fig, OUT / "Fig3_pbmc_rescue.pdf", "Fig3")
+    fig.savefig(OUT_LOCAL_PDF)
+    sync_manuscript_copy(fig, OUT_LOCAL_PDF, "Fig3")
     plt.close(fig)
+    print(f"Saved {OUT_LOCAL_PDF} + synced CILS & CBC Fig3")
 
 
 if __name__ == "__main__":

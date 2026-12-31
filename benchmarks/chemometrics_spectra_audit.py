@@ -1018,11 +1018,116 @@ def run_fullgene_q_vs_sigma1_audit(out_dir: Path) -> pd.DataFrame:
     return df_fg
 
 
+def run_blind_opa_and_resolved_spectra(out_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """100% blind measured-spectrum (OPA/SIMPLISMA-style) multi-start audit + resolved spectral profiles.
+
+    Initializes Fixed-H MCR-ALS and CalGEP HALS strictly from the top-10 highest-residual measured
+    query spectra x_i / ||x_i||_2 (zero oracle knowledge of W*), exposing rotational-ambiguity
+    trapping in unregularized MCR-ALS and exporting representative resolved spectra for Fig. 1d.
+    """
+    t0 = time.perf_counter()
+    opa_rows: list[dict] = []
+    res_prof_rows: list[dict] = []
+    print("[audit_blind_opa] Running blind measured-spectrum (OPA) multi-start audit (5 seeds x 10 starts)...", flush=True)
+
+    for anchor_mode in ("exact_compact", "gaussian_tail"):
+        H_b, Wt_b, grid_x = make_spectral_dictionary(g=512, anchor_mode=anchor_mode, overlap_level=0.55)
+        for seed in range(5):
+            sim = simulate_spectral_cohort(
+                H_b, Wt_b, n_ref=400, n_q=300, l_true=1,
+                amp=1.6, frac_active=0.50, coupled_precursor=True,
+                noise_sigma=0.045, ar_phi=0.55, seed=6000 + seed * 19,
+            )
+            X, C_true, U_true, Wt = sim["X"], sim["C_q_true"], sim["U_true"], sim["W_true"]
+            act = U_true[:, 0] > 0.0
+            C0 = fit_nnls_batch(X, H_b)
+            mu_zero = np.zeros(X.shape[1], dtype=np.float64)
+            cn = max(float(np.linalg.norm(C_true[act])), 1e-12)
+            res_norms = np.linalg.norm(X - C0 @ H_b, axis=1)
+            top_rows = np.argsort(-res_norms)[:10]
+
+            rep_w_mcr = None
+            rep_w_b025 = None
+            rep_w_b1 = None
+
+            for rank_idx, row_i in enumerate(top_rows):
+                w0 = np.maximum(X[row_i], 0.0).copy()
+                w0 /= max(float(np.linalg.norm(w0)), 1e-12)
+                u0 = np.maximum(X @ w0, 1e-6)[:, None]
+
+                # (a) Fixed-H MCR-ALS (beta=0, 45 exact alternating NNLS iterations)
+                H_mcr = w0[None, :].copy()
+                for _it in range(45):
+                    C_all = fit_nnls_batch(X, np.vstack([H_b, H_mcr]))
+                    Cr_m, Cn_m = C_all[:, :3], C_all[:, 3:]
+                    den = max(float(np.dot(Cn_m[:, 0], Cn_m[:, 0])), 1e-12)
+                    H_mcr = np.maximum((Cn_m[:, 0] @ (X - Cr_m @ H_b)) / den, 0.0)[None, :]
+                    nrm = float(np.linalg.norm(H_mcr[0]))
+                    if nrm > 1e-12:
+                        H_mcr[0] /= nrm
+                        Cn_m[:, 0] *= nrm
+                opa_rows.append({
+                    "anchor_mode": anchor_mode,
+                    "seed": seed,
+                    "start_rank": int(rank_idx),
+                    "solver": "Fixed_H_MCR_ALS",
+                    "beta": 0.0,
+                    "c_nrmse_act": float(np.linalg.norm(Cr_m[act] - C_true[act]) / cn),
+                    "w_cosine": _matched_w_cosine(H_mcr, Wt),
+                    "max_cos_hw": float(np.max(np.abs(H_b @ H_mcr.T))),
+                })
+                if anchor_mode == "exact_compact" and seed == 0 and rank_idx == 0:
+                    rep_w_mcr = H_mcr[0].copy()
+
+                # (b) CalGEP HALS across beta in {0.0, 0.1, 0.25, 0.5, 1.0, 2.0, 4.0}
+                U_s = u0 / max(float(np.linalg.norm(u0)), 1e-12)
+                S_s = np.array([float(np.linalg.norm(u0))], dtype=np.float64)
+                for beta in (0.0, 0.1, 0.25, 0.5, 1.0, 2.0, 4.0):
+                    Cr_h, _, Hn_h, _, _ = _run_anchored_cone_hals(
+                        X, H_b, C0, mu_zero, U_s, S_s, w0[None, :], 1, ortho_beta=beta, n_iter=60, tol=1e-6
+                    )
+                    opa_rows.append({
+                        "anchor_mode": anchor_mode,
+                        "seed": seed,
+                        "start_rank": int(rank_idx),
+                        "solver": "CalGEP_HALS",
+                        "beta": float(beta),
+                        "c_nrmse_act": float(np.linalg.norm(Cr_h[act] - C_true[act]) / cn),
+                        "w_cosine": _matched_w_cosine(Hn_h, Wt),
+                        "max_cos_hw": float(np.max(np.abs(H_b @ Hn_h.T))) if Hn_h.shape[0] > 0 else 0.0,
+                    })
+                    if anchor_mode == "exact_compact" and seed == 0 and rank_idx == 0:
+                        if abs(beta - 0.25) < 1e-9:
+                            rep_w_b025 = Hn_h[0].copy()
+                        elif abs(beta - 1.0) < 1e-9:
+                            rep_w_b1 = Hn_h[0].copy()
+
+            if anchor_mode == "exact_compact" and seed == 0 and rep_w_mcr is not None:
+                for ch_i, xv in enumerate(grid_x):
+                    res_prof_rows.append({
+                        "channel": ch_i,
+                        "x_axis": float(xv),
+                        "H1_ref": float(H_b[0, ch_i]),
+                        "W1_true": float(Wt[0, ch_i]),
+                        "W1_mcr_blind_opa": float(rep_w_mcr[ch_i]),
+                        "W1_calgep_b025_opa": float(rep_w_b025[ch_i]),
+                        "W1_calgep_b1_opa": float(rep_w_b1[ch_i]),
+                    })
+
+    df_opa = pd.DataFrame(opa_rows)
+    df_res = pd.DataFrame(res_prof_rows)
+    df_opa.to_csv(res_path("chemometrics_spectra_blind_opa.csv", base_dir=out_dir, mkdir=True), index=False)
+    df_res.to_csv(res_path("chemometrics_spectra_resolved.csv", base_dir=out_dir, mkdir=True), index=False)
+    print(f"[audit_blind_opa] Saved blind_opa ({len(df_opa)}) & resolved ({len(df_res)}) in {time.perf_counter() - t0:.1f}s", flush=True)
+    print(df_opa.groupby(["anchor_mode", "solver", "beta"])[["c_nrmse_act", "w_cosine", "max_cos_hw"]].agg(["min", "mean", "max"]).round(4))
+    return df_opa, df_res
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Synthetic non-negative overlapping spectra benchmark & v1.1.1 audits.")
     parser.add_argument(
         "--suite",
-        choices=["all", "spectra", "audit_v111", "init_audit", "val_null", "fg_q_audit"],
+        choices=["all", "spectra", "audit_v111", "init_audit", "val_null", "fg_q_audit", "blind_opa"],
         default="all",
     )
     parser.add_argument("--out-dir", type=Path, default=RESULTS_DIR)
@@ -1037,6 +1142,8 @@ def main() -> None:
         run_val_null_gate_audit(args.out_dir)
     if args.suite in ("all", "audit_v111", "fg_q_audit"):
         run_fullgene_q_vs_sigma1_audit(args.out_dir)
+    if args.suite in ("all", "blind_opa"):
+        run_blind_opa_and_resolved_spectra(args.out_dir)
 
 
 if __name__ == "__main__":

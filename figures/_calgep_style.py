@@ -287,12 +287,11 @@ def col_float(rows: list[dict[str, str]], key: str) -> np.ndarray:
 
 
 def sync_manuscript_copy(fig, local_pdf: Path, manuscript_name: str) -> None:
-    """Mirror saved vector PDF and PNG preview to Elsevier manuscript figures directories."""
+    """Mirror saved vector PDF and 500-DPI PNG preview to Elsevier CILS & CBC manuscript directories."""
     _ = local_pdf
     MANUSCRIPT_FIG_DIR.mkdir(parents=True, exist_ok=True)
+    CHEMOLAB_FIG_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(MANUSCRIPT_FIG_DIR / f"{manuscript_name}.pdf")
-    fig.savefig(MANUSCRIPT_FIG_DIR / f"{manuscript_name}.png", dpi=300)
-    if manuscript_name in {"Fig2", "Fig3", "Fig4", "Fig5", "FigS1"}:
-        CHEMOLAB_FIG_DIR.mkdir(parents=True, exist_ok=True)
-        fig.savefig(CHEMOLAB_FIG_DIR / f"{manuscript_name}.pdf")
-        fig.savefig(CHEMOLAB_FIG_DIR / f"{manuscript_name}.png", dpi=300)
+    fig.savefig(MANUSCRIPT_FIG_DIR / f"{manuscript_name}.png", dpi=500)
+    fig.savefig(CHEMOLAB_FIG_DIR / f"{manuscript_name}.pdf")
+    fig.savefig(CHEMOLAB_FIG_DIR / f"{manuscript_name}.png", dpi=500)

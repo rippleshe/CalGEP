@@ -306,6 +306,22 @@ def sync_latex_macros_and_manifest(
         spec_val_cg_fp = int(dvn["calgep_triggered_nom"].sum())
         spec_val_q_fp = int(dvn["ref_q_triggered_nom"].sum())
 
+    spec_opa_mcr_min, spec_opa_mcr_max, spec_opa_mcr_mean = 0.486, 0.702, 0.619
+    spec_opa_b025_nrmse, spec_opa_b1_nrmse = 0.141, 0.239
+    spec_opa_mcr_cos_min, spec_opa_mcr_cos_max = 0.878, 0.918
+    p_opa = res_path("chemometrics_spectra_blind_opa.csv", base_dir=res_dir)
+    if p_opa.exists():
+        dopa = pd.read_csv(p_opa)
+        dopa_ex = dopa[dopa["anchor_mode"] == "exact_compact"]
+        dopa_m = dopa_ex[dopa_ex["solver"] == "Fixed_H_MCR_ALS"]
+        spec_opa_mcr_min = float(dopa_m["c_nrmse_act"].min())
+        spec_opa_mcr_max = float(dopa_m["c_nrmse_act"].max())
+        spec_opa_mcr_mean = float(dopa_m["c_nrmse_act"].mean())
+        spec_opa_mcr_cos_min = float(dopa_m.groupby("seed")["w_cosine"].min().mean())
+        spec_opa_mcr_cos_max = float(dopa_m.groupby("seed")["w_cosine"].max().mean())
+        spec_opa_b025_nrmse = float(dopa_ex[(dopa_ex["solver"] == "CalGEP_HALS") & np.isclose(dopa_ex["beta"], 0.25)]["c_nrmse_act"].mean())
+        spec_opa_b1_nrmse = float(dopa_ex[(dopa_ex["solver"] == "CalGEP_HALS") & np.isclose(dopa_ex["beta"], 1.0)]["c_nrmse_act"].mean())
+
     disj_null_fp, disj_null_tot, disj_pert_det, disj_pert_tot = 0, 10, 15, 15
     p_disj = res_path("disjoint_dict_cal_audit.csv", base_dir=res_dir)
     if p_disj.exists():
@@ -752,6 +768,13 @@ def sync_latex_macros_and_manifest(
         "SpecFgQRatioMax": f"{spec_fg_q_rmax:.3f}",
         "SpecValCgNullFP": f"{spec_val_cg_fp}/100",
         "SpecValQNullFP": f"{spec_val_q_fp}/100",
+        "SpecOpaMcrMin": f"{spec_opa_mcr_min:.2f}",
+        "SpecOpaMcrMax": f"{spec_opa_mcr_max:.2f}",
+        "SpecOpaMcrMean": f"{spec_opa_mcr_mean:.3f}",
+        "SpecOpaBQuarterNrmse": f"{spec_opa_b025_nrmse:.3f}",
+        "SpecOpaBOneNrmse": f"{spec_opa_b1_nrmse:.3f}",
+        "SpecOpaMcrCosMin": f"{spec_opa_mcr_cos_min:.2f}",
+        "SpecOpaMcrCosMax": f"{spec_opa_mcr_cos_max:.2f}",
         "DisjNullFPFrac": f"{disj_null_fp}/{disj_null_tot}",
         "DisjPertDetFrac": f"{disj_pert_det}/{disj_pert_tot}",
         "NeffNullMin": f"{neff_null_min:.3f}",

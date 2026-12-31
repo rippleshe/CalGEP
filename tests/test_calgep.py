@@ -50,11 +50,11 @@ from benchmarks.lib import (
 
 EXPECTED_FIGURES = [
     "Fig1_spectra_chemometrics",
-    "Fig2_null_umaps",
+    "Fig2_empirical_calibration",
     "Fig3_pbmc_rescue",
     "Fig4_crosstissue_discovery",
     "Fig5_crispr_validation",
-    "FigS1_pbmc_lineages_umap",
+    "FigS1_theory_and_sensitivity",
 ]
 
 EXPECTED_BENCHMARKS = [
@@ -1173,6 +1173,8 @@ def test_deliverables_and_structure():
         "results/theory/chemometrics_spectra_rank.csv",
         "results/theory/chemometrics_spectra_band.csv",
         "results/theory/chemometrics_spectra_init_summary.csv",
+        "results/theory/chemometrics_spectra_blind_opa.csv",
+        "results/theory/chemometrics_spectra_resolved.csv",
         "results/theory/monocyte_precision_recall_audit.csv",
         "results/calibration/ref_q_gate_comparison.csv",
         "results/calibration/fullgene_q_vs_sigma1_audit.csv",

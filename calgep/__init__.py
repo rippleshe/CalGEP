@@ -23,4 +23,4 @@ __all__ = [
     "spectral_novelty_gate",
     "generate_openset_dataset",
 ]
-__version__ = "1.1.1"
+__version__ = "1.2.0"
