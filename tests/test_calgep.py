@@ -54,7 +54,6 @@ EXPECTED_FIGURES = [
     "Fig3_pbmc_rescue",
     "Fig4_crosstissue_discovery",
     "Fig5_crispr_validation",
-    "FigS1_theory_and_sensitivity",
 ]
 
 EXPECTED_BENCHMARKS = [
@@ -1216,7 +1215,7 @@ def test_deliverables_and_structure():
     assert not missing, f"Missing or empty deliverables: {missing}"
     stale_exp = sorted(p.name for p in (REPO_ROOT / "results").glob("exp*.csv"))
     assert not stale_exp, f"Orphan legacy exp*.csv files remain in results/: {stale_exp}"
-    assert len(EXPECTED_FIGURES) == 6
+    assert len(EXPECTED_FIGURES) == 5
     print(f"[PASS] All {len(required)} deliverables verified non-empty (0 orphan exp*.csv, {len(EXPECTED_FIGURES)} figures)")
 
 

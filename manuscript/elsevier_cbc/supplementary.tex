@@ -24,12 +24,10 @@
 \input{metrics_macros.tex}
 \graphicspath{{figures/}}
 
-\renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\theequation}{S\arabic{equation}}
 \captionsetup{font=small,labelfont=bf,labelsep=period,skip=5pt}
 \captionsetup[table]{position=top}
-\captionsetup[figure]{position=bottom}
 
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcolumntype{C}{>{\centering\arraybackslash}X}
@@ -79,7 +77,6 @@ Shuo She\,\orcidlink{0009-0003-9446-9618}\\[4pt]
 \midrule
 \hyperref[sec:noteS1]{\textbf{Supplementary Note S1}} & Complete step-by-step mathematical proofs of Theorems~1--3 and explicit $K = 2$ counterexample \\
 \hyperref[sec:noteS2]{\textbf{Supplementary Note S2}} & Algorithmic specification: thin-QR/SVD NNLS, $\sqrt{N_0}$-truncated $k$-NN weights, BBP shrinkage, unbalanced split-subspace ANOVA donor blocks, mixing-invariant score, cone HALS, and complexity \\
-\hyperref[sec:figs]{\textbf{Supplementary Fig.\ S1}} & Numerical verification of Theorems~1--3 and single-threaded sparse CSR CPU scaling on Zheng-68k PBMC \\
 \hyperref[sec:part1]{\textbf{Supplementary Tables S1--S4}} & 400-null audit, $N$/$K$ sensitivity \& disjoint $Y_{\mathrm{dict}}/Y_{\mathrm{cal}}$ split (S1), 19 covariate shifts, $N_e/N_0$ \& QC stress (S2), 12-donor LODO, same-$R_Y$ 3-gate \& simulated donor power (S3), and prevalence floors \& rank recovery (S4) \\
 \hyperref[sec:part2]{\textbf{Supplementary Tables S5--S8}} & 162+ spike-ins, 8-fold LODO shrinkage control \& $2\times 2$ factorial incl.\ Fixed-$H$ MCR-ALS (S5), paired ablation stats, $7\times 7$ confusion, monocyte P/R/F1 \& $\beta$ stability (S6), per-task core-6 benchmark \& Harmony erasure (S7), and cross-paradigm positioning (S8) \\
 \hyperref[sec:part3]{\textbf{Supplementary Tables S9--S11}} & Theorem~1--3 verification, dictionary robustness \& near-orthogonal/near-$H$ shared background (S9), Kang $L=2$ restart stability, strict training-replicate Papalexi LORO \& replicate-null audit (S10), and CPU scaling \& Track~1 runtimes incl.\ Fixed-$H$ MCR-ALS (S11) \\
@@ -324,17 +321,6 @@ and sweep columns $k = 1,\dots,K + \hat{L}$ of $F = [C, U]$ (guarding $\Omega_{k
 
 \item \textbf{Complexity:} Stage~1 costs $O(\mathrm{nnz}(X)K + N K^3 + \mathrm{nnz}(X)K_{\max} + (N + G)K_{\max}^2)$; Stage~2 costs $O(N_b[\min(N_0, N) r^2 + \min(N, D_q N_0) r + (r + D)^3])$ plus cached $k$-NN query lookup (eliminating $O(N_0^2)$ online reference indexing); Stage~3 costs $O(T[\mathrm{nnz}(X)K_{\mathrm{all}} + (N + G)K_{\mathrm{all}}^2])$ with $O(\mathrm{nnz}(X) + (N_0 + G)r + (N + G)K_{\mathrm{all}})$ memory ($K_{\mathrm{all}} = K + \hat{L}$).
 \end{enumerate}
-
-\clearpage
-\section*{Supplementary Figure S1}
-\label{sec:figs}
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{FigS1.pdf}
-\caption{Numerical verification of Theorems~1--3 on real PBMC structure and single-threaded sparse CSR CPU scaling (Supplementary Tables~S9 and S11A). (\textbf{a}) Theorem~1 leakage--truncation conservation across reference--novel overlap $\rho$ (relative energy error $< 3\times 10^{-14}$ across 35,000 cells, five seeds). (\textbf{b}) Theorem~2A prevalence centering law: reference-mean centering scales as $\sqrt{p}$ (3/3 detected at 100\%), whereas query-mean centering scales as $\sqrt{p(1-p)}$ and collapses to 0/3 at 100\% ($\pm$ SE). (\textbf{c}) Theorem~3 anchor--overlap leakage law across shared reference energy $s$ and $\beta \in \{0.25, 1, 4\}$ on noisy PBMC ($R^2 = \PropThreeRealRSq$, $\pm$ SE). (\textbf{d}) Single-threaded (\texttt{OMP\_NUM\_THREADS=1}) sparse CSR scaling on Zheng-68k PBMC ($N = 1\text{k}$ to $64.6\text{k}$ cells, $N_0 = 4{,}000$, $K = 10$, $\hat{L} = 1$) showing inline stage breakdown (NNLS, $k$-NN, spectral gate rSVD, and HALS) with five-repeat total runtime IQR caps and peak RAM ($0.80$--$1.50$~GiB).}
-\label{fig:S1}
-\end{figure}
 
 \clearpage
 \section*{Supplementary Tables S1--S4: Empirical Calibration \& Operating Boundaries}
