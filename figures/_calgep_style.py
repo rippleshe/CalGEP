@@ -1,0 +1,293 @@
+"""Elsevier Computational Biology and Chemistry (CBC) publication style for CalGEP.
+
+Strictly calibrated to Tavotto's verified `computational-biology-and-chemistry` journal spec:
+  - Target width: 190.0 mm (Elsevier official double-column / full-width artwork standard).
+  - Typography: Pure Arial (TrueType pdf.fonttype=42), pure black (#000000) high-contrast ink,
+    base >= 8.5-9.0 pt so finished printed normal text stays >= 7.0 pt and sub/superscripts >= 6.0 pt.
+  - Strict visual restraint: ZERO pale-gray subtitles, ZERO rounded callout pills, ZERO pastel
+    background shading bands, ZERO decorative arrows, ZERO heavy highlight frames.
+  - Colorblind-safe Okabe-Ito discrete palette & perceptually ordered sequential/diverging ramps.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+
+import matplotlib as mpl
+from matplotlib.colors import LinearSegmentedColormap
+import numpy as np
+
+FIG_DIR = Path(__file__).resolve().parent
+CACHE_DIR = FIG_DIR / "cache"
+MANUSCRIPT_FIG_DIR = FIG_DIR.parent / "manuscript" / "elsevier_cbc" / "figures"
+
+# Official Elsevier Computational Biology and Chemistry full-width (double column) = 190.0 mm
+CBC_FULL_MM = 190.0
+CBC_FULL_IN = CBC_FULL_MM / 25.4  # 7.4803 in
+
+# ---- Colorblind-Safe Okabe-Ito Scientific Discrete Palette ----
+OI_BLUE = "#0072B2"          # Crisp deep ocean blue (Control / FCGR3A+ / CalGEP)
+OI_VERMILION = "#D55E00"     # Warm vermilion (IFN-beta / CD14+ / Severe / Target)
+OI_TEAL = "#009E73"          # Balanced bluish-green (Healthy / CD4+ T / Repair)
+OI_SKY = "#56B4E9"           # Clean sky blue (CD8+ T)
+OI_AMBER = "#E69F00"         # Clear goldenrod (B cells / Mild / Ductal)
+OI_PURPLE = "#CC79A7"        # Muted reddish-purple (DC)
+OI_SLATE = "#6C757D"         # Neutral charcoal-slate (Flu / NK / off-pathway)
+
+INK = "#000000"              # Pure high-contrast black for ALL text and axes
+GRID_COLOR = "#EAECEF"       # Ultra-subtle neutral guide line
+QUIET_CELL = "#D9DEE5"       # Neutral gray floor for unactivated cells (prints crisply)
+
+PBMC_CT_COLORS = {
+    "CD14+Mono": OI_VERMILION,
+    "CD14+ Mono": OI_VERMILION,
+    "FCGR3A+Mono": OI_BLUE,
+    "FCGR3A+ Mono": OI_BLUE,
+    "Dendritic": OI_PURPLE,
+    "DC": OI_PURPLE,
+    "CD4T": OI_TEAL,
+    "CD4+ T": OI_TEAL,
+    "CD8T": OI_SKY,
+    "CD8+ T": OI_SKY,
+    "B": OI_AMBER,
+    "NK": OI_SLATE,
+}
+
+PBMC_CT_ORDER = [
+    ("CD14+Mono", "CD14+ Mono"),
+    ("FCGR3A+Mono", "FCGR3A+ Mono"),
+    ("Dendritic", "DC"),
+    ("CD4T", "CD4+ T"),
+    ("CD8T", "CD8+ T"),
+    ("B", "B"),
+    ("NK", "NK"),
+]
+
+COND_COLORS = {
+    "Control": OI_BLUE,
+    "Healthy": OI_BLUE,
+    "IFN-beta": OI_VERMILION,
+    "Stimulated": OI_VERMILION,
+}
+
+
+def _build_activity_cmap() -> LinearSegmentedColormap:
+    """Clean neutral gray -> warm vermilion -> deep crimson ramp for single-cell activity."""
+    stops = [0.0, 0.08, 0.30, 0.58, 0.82, 1.0]
+    cols = [
+        "#D9DEE5",
+        "#F5CFC6",
+        "#EA8E73",
+        "#D54B2A",
+        "#9E1C22",
+        "#580812",
+    ]
+    return LinearSegmentedColormap.from_list("cbc_activity", list(zip(stops, cols)), N=256)
+
+
+def _build_seq_cmap() -> LinearSegmentedColormap:
+    """Clean white -> soft blush -> deep crimson ramp for positive expression heatmaps/dotplots."""
+    stops = [0.0, 0.20, 0.48, 0.76, 1.0]
+    cols = [
+        "#FFFFFF",
+        "#F7D4CC",
+        "#E3755B",
+        "#B52328",
+        "#5C0914",
+    ]
+    return LinearSegmentedColormap.from_list("cbc_seq_crimson", list(zip(stops, cols)), N=256)
+
+
+def _build_repression_cmap() -> LinearSegmentedColormap:
+    """Perceptually uniform diverging blue-white-vermilion ramp centered at 0 for KO delta."""
+    cols = ["#08306B", "#1D619B", "#6BAED6", "#CFE3F2", "#FFFFFF", "#F8CFC4", "#D55E00"]
+    return LinearSegmentedColormap.from_list("cbc_repression", cols, N=256)
+
+
+CMAP_ACTIVITY = _build_activity_cmap()
+CMAP_SEQ = _build_seq_cmap()
+CMAP_REPRESS = _build_repression_cmap()
+
+
+def apply_cbc_style() -> None:
+    """Apply strict Elsevier CBC typography: pure black Arial >= 8.5 pt, clean vector PDF."""
+    mpl.rcParams.update({
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+        "mathtext.fontset": "custom",
+        "mathtext.rm": "Arial",
+        "mathtext.it": "Arial:italic",
+        "mathtext.bf": "Arial:bold",
+        "mathtext.sf": "Arial",
+        "mathtext.default": "regular",
+        "font.size": 9.0,
+        "axes.titlesize": 9.5,
+        "axes.titleweight": "bold",
+        "axes.titlepad": 5.5,
+        "axes.labelsize": 9.0,
+        "axes.labelweight": "normal",
+        "axes.labelpad": 4.0,
+        "legend.fontsize": 8.5,
+        "legend.frameon": False,
+        "legend.handlelength": 1.35,
+        "legend.handletextpad": 0.40,
+        "legend.columnspacing": 0.95,
+        "xtick.labelsize": 8.5,
+        "ytick.labelsize": 8.5,
+        "axes.linewidth": 0.75,
+        "axes.edgecolor": INK,
+        "text.color": INK,
+        "axes.labelcolor": INK,
+        "xtick.color": INK,
+        "ytick.color": INK,
+        "xtick.direction": "out",
+        "ytick.direction": "out",
+        "xtick.major.size": 3.0,
+        "ytick.major.size": 3.0,
+        "xtick.major.width": 0.75,
+        "ytick.major.width": 0.75,
+        "xtick.minor.visible": False,
+        "ytick.minor.visible": False,
+        "savefig.facecolor": "white",
+        "figure.facecolor": "white",
+        "axes.facecolor": "white",
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+    })
+
+
+def style_open_axes(ax, grid_axis: str | None = None) -> None:
+    """Open top/right spines with crisp 0.75 pt black left and bottom axes."""
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_visible(True)
+        ax.spines[side].set_edgecolor(INK)
+        ax.spines[side].set_linewidth(0.75)
+    if grid_axis in ("x", "y", "both"):
+        ax.grid(True, axis=grid_axis, linestyle="-", linewidth=0.50, color=GRID_COLOR, zorder=0)
+        ax.set_axisbelow(True)
+
+
+def style_matrix_axes(ax) -> None:
+    """Clean 0.75 pt frame reserved strictly for heatmaps and dotplots."""
+    for sp in ax.spines.values():
+        sp.set_visible(True)
+        sp.set_edgecolor(INK)
+        sp.set_linewidth(0.75)
+    ax.tick_params(length=2.8, width=0.75, color=INK, labelcolor=INK)
+
+
+def style_umap_frameless(
+    ax,
+    x: np.ndarray,
+    y: np.ndarray,
+    show_axes_L: bool = False,
+    pad_frac: float = 0.08,
+) -> None:
+    """Frameless Scanpy/Nature UMAP with optional crisp black bottom-left L-arrows."""
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+
+    rx = max(float(np.ptp(x)), 1e-4)
+    ry = max(float(np.ptp(y)), 1e-4)
+    extra = 0.14 if show_axes_L else 0.0
+    ax.set_xlim(float(np.min(x)) - (pad_frac + extra) * rx, float(np.max(x)) + pad_frac * rx)
+    ax.set_ylim(float(np.min(y)) - (pad_frac + extra) * ry, float(np.max(y)) + pad_frac * ry)
+
+    if show_axes_L:
+        x0, y0 = 0.04, 0.06
+        arm = 0.22
+        ax.annotate(
+            "", xy=(x0 + arm, y0), xytext=(x0, y0),
+            xycoords="axes fraction",
+            arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.75, mutation_scale=5.5, shrinkA=0, shrinkB=0),
+            clip_on=False,
+        )
+        ax.annotate(
+            "", xy=(x0, y0 + arm), xytext=(x0, y0),
+            xycoords="axes fraction",
+            arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.75, mutation_scale=5.5, shrinkA=0, shrinkB=0),
+            clip_on=False,
+        )
+        ax.text(x0 + arm * 0.50, y0 - 0.025, "UMAP 1", transform=ax.transAxes,
+                ha="center", va="top", fontsize=7.5, color=INK, clip_on=False)
+        ax.text(x0 - 0.028, y0 + arm * 0.50, "UMAP 2", transform=ax.transAxes,
+                ha="right", va="center", rotation=90, fontsize=7.5, color=INK, clip_on=False)
+
+
+def panel_tag(ax, letter: str, dx: float = -0.08, dy: float = 1.04, fontsize: float = 11.0) -> None:
+    """Crisp bold lowercase black panel letter outside top-left of axes."""
+    ax.text(
+        dx, dy, letter,
+        transform=ax.transAxes,
+        ha="left", va="bottom",
+        fontsize=fontsize, fontweight="bold", color=INK,
+        clip_on=False,
+    )
+
+
+def style_colorbar(cb, label: str, ticks: list[float] | None = None, labelpad: float = 3.5) -> None:
+    """Crisp black publication colorbar meeting Elsevier CBC >= 8 pt lettering."""
+    cb.outline.set_edgecolor(INK)
+    cb.outline.set_linewidth(0.60)
+    if ticks is not None:
+        cb.set_ticks(ticks)
+    cb.ax.tick_params(labelsize=8.0, length=2.5, width=0.65, color=INK, labelcolor=INK)
+    cb.set_label(label, fontsize=8.5, color=INK, labelpad=labelpad)
+
+
+def scatter_activity(
+    ax,
+    x: np.ndarray,
+    y: np.ndarray,
+    vals: np.ndarray,
+    vmax: float = 1.0,
+    s: float = 5.0,
+    zero_eps: float = 0.04,
+):
+    """Plot continuous cell activity: neutral gray silent cells -> deep crimson active cells."""
+    v = np.clip(np.asarray(vals, dtype=np.float64), 0.0, vmax)
+    quiet = v <= zero_eps * vmax
+    active = ~quiet
+    if np.any(quiet):
+        ax.scatter(
+            x[quiet], y[quiet],
+            c=QUIET_CELL, s=s, alpha=0.85,
+            linewidths=0, zorder=1,
+        )
+    sc = None
+    if np.any(active):
+        idx = np.where(active)[0]
+        ord_i = idx[np.argsort(v[idx])]
+        sc = ax.scatter(
+            x[ord_i], y[ord_i],
+            c=v[ord_i], cmap=CMAP_ACTIVITY, vmin=0.0, vmax=vmax,
+            s=s * 1.15, alpha=0.92, linewidths=0, zorder=2,
+        )
+    return sc
+
+
+def load_csv(filename: str) -> list[dict[str, str]]:
+    with (CACHE_DIR / filename).open("r", encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def col_float(rows: list[dict[str, str]], key: str) -> np.ndarray:
+    out = np.empty(len(rows), dtype=np.float64)
+    for i, r in enumerate(rows):
+        val = r.get(key, "")
+        out[i] = np.nan if val in ("", "nan", "NaN", "None") else float(val)
+    return out
+
+
+def sync_manuscript_copy(fig, local_pdf: Path, manuscript_name: str) -> None:
+    """Mirror saved vector PDF and PNG preview to manuscript/elsevier_cbc/figures/."""
+    _ = local_pdf
+    MANUSCRIPT_FIG_DIR.mkdir(parents=True, exist_ok=True)
+    fig.savefig(MANUSCRIPT_FIG_DIR / f"{manuscript_name}.pdf")
+    fig.savefig(MANUSCRIPT_FIG_DIR / f"{manuscript_name}.png", dpi=300)

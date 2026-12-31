@@ -1,0 +1,422 @@
+{
+  "schema_version": "1.2",
+  "numeric_facts": [
+    {
+      "fact_id": "N001",
+      "concept": "matched_null_fp_rate",
+      "section": "abstract",
+      "value": 0.0,
+      "unit": "percent",
+      "numerator": 0,
+      "denominator": 21,
+      "sample_size": 21,
+      "analysis_set": "matched_null_21",
+      "evidence_ids": [
+        "E001"
+      ]
+    },
+    {
+      "fact_id": "N002",
+      "concept": "matched_null_fp_rate",
+      "section": "results",
+      "value": 0.0,
+      "unit": "percent",
+      "numerator": 0,
+      "denominator": 21,
+      "sample_size": 21,
+      "analysis_set": "matched_null_21",
+      "evidence_ids": [
+        "E001"
+      ]
+    },
+    {
+      "fact_id": "N003",
+      "concept": "covariate_shift_fp_rate",
+      "section": "abstract",
+      "value": 0.0,
+      "unit": "percent",
+      "numerator": 0,
+      "denominator": 19,
+      "sample_size": 19,
+      "analysis_set": "covariate_shift_19",
+      "evidence_ids": [
+        "E002"
+      ]
+    },
+    {
+      "fact_id": "N004",
+      "concept": "covariate_shift_fp_rate",
+      "section": "results",
+      "value": 0.0,
+      "unit": "percent",
+      "numerator": 0,
+      "denominator": 19,
+      "sample_size": 19,
+      "analysis_set": "covariate_shift_19",
+      "evidence_ids": [
+        "E002"
+      ]
+    },
+    {
+      "fact_id": "N005",
+      "concept": "lodo_donor_block_fp_rate",
+      "section": "abstract",
+      "value": 0.0,
+      "unit": "percent",
+      "numerator": 0,
+      "denominator": 12,
+      "sample_size": 12,
+      "analysis_set": "lodo_donors_16",
+      "evidence_ids": [
+        "E003"
+      ]
+    },
+    {
+      "fact_id": "N006",
+      "concept": "lodo_donor_block_fp_rate",
+      "section": "results",
+      "value": 0.0,
+      "unit": "percent",
+      "numerator": 0,
+      "denominator": 12,
+      "sample_size": 12,
+      "analysis_set": "lodo_donors_16",
+      "evidence_ids": [
+        "E003"
+      ]
+    },
+    {
+      "fact_id": "N007",
+      "concept": "unified_null_fp_rate",
+      "section": "abstract",
+      "value": 0.0,
+      "unit": "percent",
+      "numerator": 0,
+      "denominator": 22,
+      "sample_size": 22,
+      "analysis_set": "unified_8cohort_null_22",
+      "evidence_ids": [
+        "E004"
+      ]
+    },
+    {
+      "fact_id": "N008",
+      "concept": "unified_null_fp_rate",
+      "section": "results",
+      "value": 0.0,
+      "unit": "percent",
+      "numerator": 0,
+      "denominator": 22,
+      "sample_size": 22,
+      "analysis_set": "unified_8cohort_null_22",
+      "evidence_ids": [
+        "E004"
+      ]
+    },
+    {
+      "fact_id": "N009",
+      "concept": "calgep_ct5_macro_f1",
+      "section": "abstract",
+      "value": 0.7381,
+      "unit": "score",
+      "numerator": null,
+      "denominator": null,
+      "sample_size": 21,
+      "analysis_set": "unified_5ct_perturbed",
+      "evidence_ids": [
+        "E004"
+      ]
+    },
+    {
+      "fact_id": "N010",
+      "concept": "calgep_ct5_macro_f1",
+      "section": "results",
+      "value": 0.7381,
+      "unit": "score",
+      "numerator": null,
+      "denominator": null,
+      "sample_size": 21,
+      "analysis_set": "unified_5ct_perturbed",
+      "evidence_ids": [
+        "E004"
+      ]
+    },
+    {
+      "fact_id": "N011",
+      "concept": "calgep_ct5_retention_pct",
+      "section": "abstract",
+      "value": 97.3292,
+      "unit": "percent",
+      "numerator": null,
+      "denominator": null,
+      "sample_size": 21,
+      "analysis_set": "unified_5ct_perturbed",
+      "evidence_ids": [
+        "E004"
+      ]
+    },
+    {
+      "fact_id": "N012",
+      "concept": "calgep_ct5_retention_pct",
+      "section": "results",
+      "value": 97.3292,
+      "unit": "percent",
+      "numerator": null,
+      "denominator": null,
+      "sample_size": 21,
+      "analysis_set": "unified_5ct_perturbed",
+      "evidence_ids": [
+        "E004"
+      ]
+    },
+    {
+      "fact_id": "N013",
+      "concept": "kang_mixed50_l2_reduction_pct",
+      "section": "abstract",
+      "value": 37.1048,
+      "unit": "percent",
+      "numerator": null,
+      "denominator": null,
+      "sample_size": 21,
+      "analysis_set": "kang_mixed50_leakage",
+      "evidence_ids": [
+        "E005"
+      ]
+    },
+    {
+      "fact_id": "N014",
+      "concept": "kang_mixed50_l2_reduction_pct",
+      "section": "results",
+      "value": 37.1048,
+      "unit": "percent",
+      "numerator": null,
+      "denominator": null,
+      "sample_size": 21,
+      "analysis_set": "kang_mixed50_leakage",
+      "evidence_ids": [
+        "E005"
+      ]
+    },
+    {
+      "fact_id": "N015",
+      "concept": "kang_pure100_l2_reduction_pct",
+      "section": "abstract",
+      "value": 38.222,
+      "unit": "percent",
+      "numerator": null,
+      "denominator": null,
+      "sample_size": 21,
+      "analysis_set": "kang_pure100_leakage",
+      "evidence_ids": [
+        "E005"
+      ]
+    },
+    {
+      "fact_id": "N016",
+      "concept": "kang_pure100_l2_reduction_pct",
+      "section": "results",
+      "value": 38.222,
+      "unit": "percent",
+      "numerator": null,
+      "denominator": null,
+      "sample_size": 21,
+      "analysis_set": "kang_pure100_leakage",
+      "evidence_ids": [
+        "E005"
+      ]
+    },
+    {
+      "fact_id": "N017",
+      "concept": "spikein_l2_reduction_pct",
+      "section": "abstract",
+      "value": 53.2102,
+      "unit": "percent",
+      "numerator": null,
+      "denominator": null,
+      "sample_size": 27,
+      "analysis_set": "spikein_162_ortho_hals",
+      "evidence_ids": [
+        "E006"
+      ]
+    },
+    {
+      "fact_id": "N018",
+      "concept": "spikein_l2_reduction_pct",
+      "section": "results",
+      "value": 53.2102,
+      "unit": "percent",
+      "numerator": null,
+      "denominator": null,
+      "sample_size": 27,
+      "analysis_set": "spikein_162_ortho_hals",
+      "evidence_ids": [
+        "E006"
+      ]
+    },
+    {
+      "fact_id": "N019",
+      "concept": "multiprog_within_one_pct",
+      "section": "results",
+      "value": 100.0,
+      "unit": "percent",
+      "numerator": 50,
+      "denominator": 50,
+      "sample_size": 50,
+      "analysis_set": "multiprog_50_queries",
+      "evidence_ids": [
+        "E008"
+      ]
+    },
+    {
+      "fact_id": "N020",
+      "concept": "multiprog_within_one_pct",
+      "section": "supplementary",
+      "value": 100.0,
+      "unit": "percent",
+      "numerator": 50,
+      "denominator": 50,
+      "sample_size": 50,
+      "analysis_set": "multiprog_50_queries",
+      "evidence_ids": [
+        "E008"
+      ]
+    },
+    {
+      "fact_id": "N021",
+      "concept": "theorem3_real_anchor_law_r2",
+      "section": "abstract",
+      "value": 0.9788,
+      "unit": "score",
+      "numerator": null,
+      "denominator": null,
+      "sample_size": 125,
+      "analysis_set": "theorem3_real_anchor_phase",
+      "evidence_ids": [
+        "E010"
+      ]
+    },
+    {
+      "fact_id": "N022",
+      "concept": "theorem3_real_anchor_law_r2",
+      "section": "results",
+      "value": 0.9788,
+      "unit": "score",
+      "numerator": null,
+      "denominator": null,
+      "sample_size": 125,
+      "analysis_set": "theorem3_real_anchor_phase",
+      "evidence_ids": [
+        "E010"
+      ]
+    },
+    {
+      "fact_id": "N023",
+      "concept": "fpr600_alpha001_pct",
+      "section": "abstract",
+      "value": 0.0,
+      "unit": "percent",
+      "numerator": 0,
+      "denominator": 200,
+      "sample_size": 200,
+      "analysis_set": "fpr600_three_atlases",
+      "evidence_ids": [
+        "E012"
+      ]
+    },
+    {
+      "fact_id": "N024",
+      "concept": "fpr600_alpha001_pct",
+      "section": "results",
+      "value": 0.0,
+      "unit": "percent",
+      "numerator": 0,
+      "denominator": 200,
+      "sample_size": 200,
+      "analysis_set": "fpr600_three_atlases",
+      "evidence_ids": [
+        "E012"
+      ]
+    },
+    {
+      "fact_id": "N025",
+      "concept": "qc_doublet_null_fp_rate",
+      "section": "results",
+      "value": 0.0,
+      "unit": "percent",
+      "numerator": 0,
+      "denominator": 24,
+      "sample_size": 24,
+      "analysis_set": "qc_doublet_24",
+      "evidence_ids": [
+        "E013"
+      ]
+    },
+    {
+      "fact_id": "N026",
+      "concept": "qc_doublet_null_fp_rate",
+      "section": "supplementary",
+      "value": 0.0,
+      "unit": "percent",
+      "numerator": 0,
+      "denominator": 24,
+      "sample_size": 24,
+      "analysis_set": "qc_doublet_24",
+      "evidence_ids": [
+        "E013"
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "method_id": "M001",
+      "name": "BBP-shrunk empirical reference calibration (RefCal-Gate & ANOVA Donor-Block)",
+      "analysis_intent": "confirmatory",
+      "protocol_status": "prespecified",
+      "outcome_ids": [
+        "O001",
+        "O002",
+        "O003",
+        "O004"
+      ]
+    },
+    {
+      "method_id": "M002",
+      "name": "Regime-stratified 6-task core human open-set GEP and plug-in RefCal-Gate benchmark",
+      "analysis_intent": "confirmatory",
+      "protocol_status": "prespecified",
+      "outcome_ids": [
+        "O005",
+        "O006"
+      ]
+    },
+    {
+      "method_id": "M003",
+      "name": "Real-cohort coordinate repair, LODO shrinkage controls, and ground-truth spike-in evaluation",
+      "analysis_intent": "confirmatory",
+      "protocol_status": "prespecified",
+      "outcome_ids": [
+        "O007",
+        "O008"
+      ]
+    },
+    {
+      "method_id": "M004",
+      "name": "Unbiased MSigDB Hallmark rank/ORA enrichment, disjoint CRISPR DE, and frozen-W LORO",
+      "analysis_intent": "exploratory",
+      "protocol_status": "prespecified",
+      "outcome_ids": [
+        "O009"
+      ]
+    },
+    {
+      "method_id": "M005",
+      "name": "Direct numerical verification of Theorems 1-3 and doublet/ambient QC boundary stress",
+      "analysis_intent": "confirmatory",
+      "protocol_status": "prespecified",
+      "outcome_ids": [
+        "O010",
+        "O011"
+      ]
+    }
+  ]
+}

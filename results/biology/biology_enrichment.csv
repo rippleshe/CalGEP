@@ -1,0 +1,81 @@
+dataset,program,direction,pathway,overlap,set_size_in_bg,bg_size,top_n,fold_enrichment,pval,genes,fdr
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Mucosal Defense / Goblet / Helminth,11,28,4795,50,37.675000000000004,9.252847498948301e-16,"REG3B,REG3G,DEFA24,SPINK4,ITLN1,DEFA21,DEFA22,LYZ1,ANG4,CLCA3B",7.402277999158641e-15
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Antigen Presentation / MHC-II,3,5,4795,50,57.54,1.0517229245209832e-05,"CD74,B2M,PSMB8",4.206891698083933e-05
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Absorptive Enterocyte Metabolism,4,35,4795,50,10.96,0.00043184502320128885,"FABP2,APOA1,ALDOB,CES2E",0.0011515867285367702
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Mucosal Defense / Goblet / Helminth,3,28,4795,50,10.275,0.0029095105673169787,"KRT18,TFF3,ZG16",0.005819021134633957
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Ribosomal / Translation,1,22,4795,50,4.359090909090909,0.206355181898111,RPS4X,0.3301682910369776
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Absorptive Enterocyte Metabolism,1,35,4795,50,2.74,0.30801677881182826,PRAP1,0.41068903841577103
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Ribosomal / Translation,0,22,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Antigen Presentation / MHC-II,0,5,4795,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Type-I IFN / Antiviral ISG,18,19,4219,50,79.93894736842105,1.2604081324856368e-35,"ISG15,IFI6,ISG20,IFIT3,IFIT1,IFIT2,IRF7,RSAD2,OASL,HERC5",3.0249795179655283e-34
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Myeloid Homeostatic / S100A / Lysozyme,7,20,4219,50,29.533000000000005,1.4667564876713312e-09,"FTL,FTH1,CST3,TYROBP,LGALS1,FCER1G,S100A4",7.0404311408223895e-09
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Myeloid Chemokine & Inflammation,5,23,4219,50,18.343478260869567,5.462286217489436e-06,"TNFSF10,GBP1,SOCS1,GBP4,CXCL10",2.1849144869957742e-05
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Myeloid Chemokine & Inflammation,4,23,4219,50,14.674782608695653,0.00013098735524223775,"NFKBIA,APOBEC3A,IDO1,CCL4",0.0004490995036876723
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Erythroid / Platelet COVID-19 Signature,0,10,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),MHC-II & Antigen Presentation,0,10,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Myeloid Homeostatic / S100A / Lysozyme,0,20,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Ribosomal / Translation,0,10,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Type-I IFN / Antiviral ISG,0,19,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Erythroid / Platelet COVID-19 Signature,0,10,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),MHC-II & Antigen Presentation,0,10,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Ribosomal / Translation,0,10,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Myeloid Chemokine & Inflammation,14,23,4219,50,51.361739130434785,1.121826619030382e-22,"CXCL10,APOBEC3A,IDO1,TNFSF10,IL1RN,TNFSF13B,CCL3,CCL2,CCL4,TYMP",1.3461919428364585e-21
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Type-I IFN / Antiviral ISG,11,19,4219,50,48.85157894736842,1.4145223774644664e-17,"ISG15,IFITM3,RSAD2,ISG20,IFIT1,IFIT3,IFIT2,IFI6,IRF7,OASL",1.1316179019715732e-16
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Myeloid Homeostatic / S100A / Lysozyme,8,20,4219,50,33.752,2.457173778818476e-11,"LGALS3,AIF1,FTH1,LST1,S100A4,CD14,FTL,CTSD",1.4743042672910856e-10
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Ribosomal / Translation,3,10,4219,50,25.314,0.00017732619814379014,"RPL21,RPS6,RPL3",0.0005319785944313705
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Myeloid Homeostatic / S100A / Lysozyme,3,20,4219,50,12.657,0.0015495052487768622,"LYZ,FCN1,MS4A6A",0.004132013996738299
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Myeloid Chemokine & Inflammation,1,23,4219,50,3.668695652173913,0.24037187098334642,IER3,0.5768924903600314
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Erythroid / Platelet COVID-19 Signature,0,10,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),MHC-II & Antigen Presentation,0,10,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Ribosomal / Translation,0,10,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Type-I IFN / Antiviral ISG,0,19,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Erythroid / Platelet COVID-19 Signature,0,10,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),MHC-II & Antigen Presentation,0,10,4219,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Myeloid Homeostatic / S100A / Lysozyme,12,22,2686,50,29.30181818181818,2.394524593373817e-16,"S100A4,LYZ,CTSS,TYROBP,S100A9,CST3,LGALS1,S100A8,AIF1,FCN1",8.620288536145741e-15
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Ribosomal / Translation,4,4,2686,50,53.72,1.0642696982211959e-07,"RPS4X,RPS18,RPS19,RPS29",9.578427283990763e-07
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Erythroid / Platelet COVID-19 Signature,4,12,2686,50,17.906666666666666,4.717384951257053e-05,"HBA2,HBA1,HBB,SLC25A37",0.0002122823228065674
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),MHC-II & Antigen Presentation,3,9,2686,50,17.906666666666666,0.00047145828959215235,"HLA-DRB5,CD74,HLA-DRA",0.0018858331583686094
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Erythroid / Platelet COVID-19 Signature,3,12,2686,50,13.43,0.0011869397753946982,"PPBP,NRGN,RIPOR2",0.0035608193261840947
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Type-I IFN / Antiviral ISG,1,21,2686,50,2.558095238095238,0.3270543840255575,IFITM3,0.6114240096091181
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Type-I IFN / Antiviral ISG,0,21,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Myeloid Chemokine & Inflammation,0,21,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),MHC-II & Antigen Presentation,0,9,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Myeloid Homeostatic / S100A / Lysozyme,0,22,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Ribosomal / Translation,0,4,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Myeloid Chemokine & Inflammation,0,21,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Myeloid Chemokine & Inflammation,10,21,2686,50,25.580952380952382,5.883594648215838e-13,"CXCL8,NFKBIA,TNFAIP3,G0S2,IL1B,CCL3,IER2,IER3,CCL4,SOD2",1.0590470366788509e-11
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Ribosomal / Translation,4,4,2686,50,53.72,1.0642696982211959e-07,"RPS18,RPS4X,RPS29,RPS19",9.578427283990763e-07
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),MHC-II & Antigen Presentation,5,9,2686,50,29.84444444444445,2.173974955815831e-07,"CD74,HLA-DRA,HLA-DPB1,HLA-DRB1,HLA-DPA1",1.5652619681873982e-06
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Myeloid Homeostatic / S100A / Lysozyme,5,22,2686,50,12.209090909090909,3.783984821355974e-05,"CTSS,CD14,PSAP,FCN1,MS4A6A",0.0001946049336697358
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Erythroid / Platelet COVID-19 Signature,3,12,2686,50,13.43,0.0011869397753946982,"HBB,HBA2,HBA1",0.0035608193261840947
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Type-I IFN / Antiviral ISG,3,21,2686,50,7.6742857142857135,0.006376463858457002,"IFITM3,IFITM1,ISG15",0.017657899915727082
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Erythroid / Platelet COVID-19 Signature,2,12,2686,50,8.953333333333333,0.019900471570971887,"CLU,SLC25A37",0.05117264118249914
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Myeloid Homeostatic / S100A / Lysozyme,2,22,2686,50,4.883636363636364,0.0619163364558898,"S100A8,S100A12",0.14859920749413552
+Lee2020_COVID19,COVID19_Program_2,Activated (+),MHC-II & Antigen Presentation,0,9,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Ribosomal / Translation,0,4,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Type-I IFN / Antiviral ISG,0,21,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Myeloid Chemokine & Inflammation,0,21,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Erythroid / Platelet COVID-19 Signature,5,12,2686,50,22.383333333333336,1.3099809197109322e-06,"PPBP,MYL9,CLU,NRGN,HBB",7.859885518265592e-06
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Erythroid / Platelet COVID-19 Signature,3,12,2686,50,13.43,0.0011869397753946982,"RIPOR2,RGS18,TSC22D1",0.0035608193261840947
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Ribosomal / Translation,1,4,2686,50,13.43,0.07244606397792558,RPS4X,0.16300364395033257
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Type-I IFN / Antiviral ISG,1,21,2686,50,2.558095238095238,0.3270543840255575,IFITM3,0.6114240096091181
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Myeloid Chemokine & Inflammation,1,21,2686,50,2.558095238095238,0.3270543840255575,SOD2,0.6114240096091181
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Myeloid Homeostatic / S100A / Lysozyme,1,22,2686,50,2.441818181818182,0.3396800053383989,S100A9,0.6114240096091181
+Lee2020_COVID19,COVID19_Program_3,Activated (+),MHC-II & Antigen Presentation,0,9,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Ribosomal / Translation,0,4,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Type-I IFN / Antiviral ISG,0,21,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Myeloid Chemokine & Inflammation,0,21,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),MHC-II & Antigen Presentation,0,9,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Myeloid Homeostatic / S100A / Lysozyme,0,22,2686,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),MHC-II & Antigen Presentation,8,11,10168,50,147.8981818181818,3.100244947447092e-17,"CD74,HLA-DRA,HLA-DRB1,HLA-DPA1,HLA-DRB5,HLA-DQB1,HLA-DMA,HLA-DPB1",3.5581260999925865e-16
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Myeloid Chemokine & Inflammation,10,29,10168,50,70.12413793103448,5.930210166654311e-17,"WARS,GBP5,GBP1,CXCL10,SOCS1,GBP4,SOD2,GBP2,FCGR1A,FCGR1B",3.5581260999925865e-16
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Myeloid Homeostatic / S100A / Lysozyme,8,23,10168,50,70.73391304347825,8.814429008814645e-14,"S100A4,LGALS1,S100A6,CTSD,VCAN,CST3,FTH1,PSAP",3.5257716035258574e-13
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Type-I IFN / Antiviral ISG,2,35,10168,50,11.620571428571429,0.012714701835763608,"ISG15,IFI6",0.03051528440583266
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Type-I IFN / Antiviral ISG,2,35,10168,50,11.620571428571429,0.012714701835763608,"STAT1,IFITM1",0.03051528440583266
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Myeloid Homeostatic / S100A / Lysozyme,1,23,10168,50,8.841739130434782,0.10729763857603743,CTSS,0.21459527715207485
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Myeloid Chemokine & Inflammation,1,29,10168,50,7.012413793103448,0.13337915007203263,IL1B,0.22864997155205596
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Erythroid / Platelet COVID-19 Signature,0,5,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),MHC-II & Antigen Presentation,0,11,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Ribosomal / Translation,0,61,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Erythroid / Platelet COVID-19 Signature,0,5,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Ribosomal / Translation,0,61,10168,50,0.0,1.0,,1.0

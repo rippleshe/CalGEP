@@ -1,0 +1,4 @@
+Closed-set NMF projection couples coordinate leakage to residual truncation.
+CalGEP holds 400 null blocks (0/400), 19 shifts, and 12 held-out donors silent.
+Anchor-constrained HALS repairs 53.2% spike-in error without marker theft.
+CalGEP cuts 8/8 donor drift, isolates acinar cells, and ranks IFNGR hits top-5.

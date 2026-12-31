@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "calgep"
+version = "1.0.0"
+description = "Reference-Calibrated Open-Set Gene Program Discovery and Coordinate De-Leakage for Single-Cell Transcriptomics"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [
+    {name = "Shuo She", email = "shuoshe@hunnu.edu.cn"},
+]
+keywords = [
+    "single-cell RNA-seq",
+    "gene expression programs",
+    "non-negative matrix factorization",
+    "open-set reference mapping",
+    "random matrix theory",
+]
+dependencies = [
+    "numpy>=1.23",
+    "scipy>=1.10",
+    "scikit-learn>=1.2",
+]
+
+[project.optional-dependencies]
+bench = [
+    "anndata>=0.10",
+    "pandas>=2.0",
+    "scanpy>=1.10",
+    "matplotlib>=3.7",
+    "screenot>=0.1",
+    "harmonypy>=0.0.9",
+    "symphonypy>=0.2",
+    "cnmf>=1.7",
+    "starcatpy>=1.0",
+    "scvi-tools>=1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/rippleshe/CalGEP"
+Repository = "https://github.com/rippleshe/CalGEP"
+Issues = "https://github.com/rippleshe/CalGEP/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["calgep*"]

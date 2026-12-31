@@ -1,0 +1,655 @@
+dataset,program,direction,pathway,overlap,set_size_in_bg,bg_size,top_n,fold_enrichment,pval,genes,fdr
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Interferon Alpha Response,5,36,4795,50,13.319444444444445,2.9704718069267864e-05,"CD74,IFITM3,B2M,PSMB8,LY6E",0.0029110623707882506
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Interferon Gamma Response,5,57,4795,50,8.412280701754387,0.0002798307078545379,"CD74,IFITM3,B2M,PSMB8,LY6E",0.013711704684872357
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),mTORC1 Signaling,4,71,4795,50,5.402816901408451,0.006085078596812723,"HSPA5,SDF2L1,HSP90B1,HSPE1",0.14679986070679954
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Glycolysis,4,71,4795,50,5.402816901408451,0.006085078596812723,"FBP2,TFF3,CTH,ALDOB",0.14679986070679954
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Unfolded Protein Response,3,39,4795,50,7.376923076923076,0.0074897888115714045,"HSPA5,HSP90B1,PDIA6",0.14679986070679954
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Estrogen Response Early,4,81,4795,50,4.735802469135802,0.00965576717682902,"KRT8,KRT19,KRT18,TFF3",0.15771086388820732
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Fatty Acid Metabolism,3,52,4795,50,5.532692307692307,0.01647772868860076,"FABP2,MAOA,ACAA2",0.23068820164041065
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Apoptosis,3,60,4795,50,4.795,0.024077828801958075,"KRT18,CCND2,CTH",0.2949534028239864
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Allograft Rejection,2,29,4795,50,6.613793103448276,0.03617188932689676,"CD74,B2M",0.37731745144569456
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Oxidative Phosphorylation,2,30,4795,50,6.3933333333333335,0.03850178075976475,"OAT,ACAA2",0.37731745144569456
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Androgen Response,2,43,4795,50,4.46046511627907,0.07341385067289004,"KRT8,KRT19",0.6540506696312022
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),KRAS Signaling Up,2,57,4795,50,3.364912280701754,0.11852164059392645,"PSMB8,PIGR",0.967926731517066
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Hypoxia,2,74,4795,50,2.591891891891892,0.1799420290026833,"HSPA5,PLAC8",1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Xenobiotic Metabolism,2,76,4795,50,2.5236842105263158,0.18747740417600284,"CCL25,MAOA",1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Wnt-beta Catenin Signaling,1,21,4795,50,4.566666666666666,0.19795504622810814,CCND2,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),PI3K/AKT/mTOR  Signaling,1,22,4795,50,4.359090909090909,0.206355181898111,HSP90B1,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Estrogen Response Late,2,81,4795,50,2.367901234567901,0.20650484011932663,"KRT19,TFF3",1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Protein Secretion,1,24,4795,50,3.995833333333333,0.22289761126750304,KRT18,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Allograft Rejection,1,29,4795,50,3.306896551724138,0.26278949277687225,CCND2,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Myc Targets V2,1,32,4795,50,2.996875,0.2857538758943083,HSPE1,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Coagulation,1,38,4795,50,2.5236842105263158,0.32959920507766216,APOA1,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Pperoxisome,1,41,4795,50,2.3390243902439027,0.35052154207341507,FABP6,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Androgen Response,1,43,4795,50,2.230232558139535,0.36411284688670664,B2M,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Bile Acid Metabolism,1,45,4795,50,2.131111111111111,0.3774253048930222,APOA1,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Inflammatory Response,1,49,4795,50,1.957142857142857,0.40323599635142493,LY6E,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),UV Response Up,1,51,4795,50,1.880392156862745,0.41574511380343704,MAOA,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Adipogenesis,1,56,4795,50,1.7125000000000001,0.44590450388309016,ACAA2,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),KRAS Signaling Up,1,57,4795,50,1.682456140350877,0.4517506264418251,CCND2,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Complement,1,58,4795,50,1.653448275862069,0.4575362888896742,HSPA5,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Apoptosis,1,60,4795,50,1.5983333333333334,0.46892867794100523,IFITM3,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),IL-2/STAT5 Signaling,1,62,4795,50,1.546774193548387,0.4800864995689814,IFITM3,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),IL-2/STAT5 Signaling,1,62,4795,50,1.546774193548387,0.4800864995689814,CCND2,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Glycolysis,1,71,4795,50,1.3507042253521127,0.5275186583459106,HSPA5,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),mTORC1 Signaling,1,71,4795,50,1.3507042253521127,0.5275186583459106,CTH,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),p53 Pathway,1,72,4795,50,1.3319444444444444,0.5325195192863644,GPX2,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),p53 Pathway,1,72,4795,50,1.3319444444444444,0.5325195192863644,CCND2,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Myc Targets V1,1,73,4795,50,1.3136986301369864,0.5374684974857463,HSPE1,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Hypoxia,1,74,4795,50,1.295945945945946,0.5423661203416786,ALDOB,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),TNF-alpha Signaling via NF-kB,0,62,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Cholesterol Homeostasis,0,29,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Mitotic Spindle,0,85,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Wnt-beta Catenin Signaling,0,21,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),TGF-beta Signaling,0,20,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),IL-6/JAK/STAT3 Signaling,0,20,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),DNA Repair,0,52,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),G2-M Checkpoint,0,109,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Notch Signaling,0,11,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Adipogenesis,0,56,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Estrogen Response Early,0,81,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Estrogen Response Late,0,81,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Myogenesis,0,55,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Protein Secretion,0,24,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Apical Junction,0,48,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Apical Surface,0,10,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Hedgehog Signaling,0,13,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),E2F Targets,0,126,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Epithelial Mesenchymal Transition,0,40,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Xenobiotic Metabolism,0,76,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Fatty Acid Metabolism,0,52,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Oxidative Phosphorylation,0,30,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Reactive Oxygen Species Pathway,0,18,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),UV Response Up,0,51,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),UV Response Dn,0,54,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),heme Metabolism,0,54,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Coagulation,0,38,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Bile Acid Metabolism,0,45,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Pperoxisome,0,41,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Spermatogenesis,0,31,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),KRAS Signaling Dn,0,39,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Activated (+),Pancreas Beta Cells,0,17,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),TNF-alpha Signaling via NF-kB,0,62,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Cholesterol Homeostasis,0,29,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Mitotic Spindle,0,85,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),TGF-beta Signaling,0,20,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),IL-6/JAK/STAT3 Signaling,0,20,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),DNA Repair,0,52,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),G2-M Checkpoint,0,109,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Notch Signaling,0,11,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Myogenesis,0,55,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Interferon Alpha Response,0,36,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Interferon Gamma Response,0,57,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Apical Junction,0,48,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Apical Surface,0,10,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Hedgehog Signaling,0,13,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Complement,0,58,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Unfolded Protein Response,0,39,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),PI3K/AKT/mTOR  Signaling,0,22,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),E2F Targets,0,126,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Myc Targets V1,0,73,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Myc Targets V2,0,32,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Epithelial Mesenchymal Transition,0,40,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Inflammatory Response,0,49,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Reactive Oxygen Species Pathway,0,18,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),UV Response Dn,0,54,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),heme Metabolism,0,54,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Spermatogenesis,0,31,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),KRAS Signaling Dn,0,39,4795,50,0.0,1.0,,1.0
+Haber_Hpoly,Hpoly_Mucosal_Program,Repressed (-),Pancreas Beta Cells,0,17,4795,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Interferon Alpha Response,18,35,4219,50,43.39542857142857,2.6801937639201455e-27,"ISG15,ISG20,IFIT3,IFIT2,IRF7,RSAD2,OASL,B2M,SAMD9,EIF2AK2",4.824348775056262e-25
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Interferon Gamma Response,21,82,4219,50,21.60951219512195,3.2776349231846044e-24,"ISG15,ISG20,IFIT3,IFIT1,IFIT2,IRF7,TNFSF10,MT2A,RSAD2,OASL",1.9665809539107626e-22
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Inflammatory Response,9,63,4219,50,12.054285714285713,3.1804162553735385e-08,"IRF7,TNFSF10,EIF2AK2,CCR7,SELL,CXCL10,RTP4,IFITM1,CD69",1.1449498519344738e-06
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),TNF-alpha Signaling via NF-kB,7,88,4219,50,6.712045454545454,6.514497301050568e-05,"JUNB,BTG1,DUSP2,SQSTM1,CCL5,NFKBIA,CCL4",0.0013028994602101137
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Complement,6,68,4219,50,7.445294117647059,0.00012758246258029902,"PFN1,TIMP1,FCER1G,LCK,CCL5,CTSC",0.0020877130240412566
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Apoptosis,6,70,4219,50,7.232571428571428,0.00015010827159858562,"ISG20,SAT1,TNFSF10,IFITM3,ANXA1,CD69",0.0022516240739787843
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),IL-2/STAT5 Signaling,6,73,4219,50,6.935342465753425,0.00018969990608815068,"TNFSF10,SOCS1,SELL,IFITM3,GBP4,CXCL10",0.002626614084297471
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),PI3K/AKT/mTOR  Signaling,4,29,4219,50,11.638620689655173,0.0003333967748684758,"PFN1,SQSTM1,CXCR4,LCK",0.00428652996259469
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Allograft Rejection,6,89,4219,50,5.688539325842696,0.0005607804018775109,"TIMP1,LTB,LCK,CCL5,CCL4,SPI1",0.00672936482253013
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),TNF-alpha Signaling via NF-kB,5,88,4219,50,4.7943181818181815,0.0035645791917092817,"IFIT2,SAT1,DDX58,CXCL10,CD69",0.032081212725383536
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),UV Response Up,4,58,4219,50,5.819310344827587,0.004627016167188185,"JUNB,BTG1,SQSTM1,NFKBIA",0.03966013857589873
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Inflammatory Response,4,63,4219,50,5.357460317460317,0.006220581323308478,"TIMP1,LCK,CCL5,NFKBIA",0.04306556300752023
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Hypoxia,4,65,4219,50,5.192615384615385,0.006948922049525009,"GAPDH,BTG1,S100A4,CXCR4",0.0463261469968334
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Apoptosis,4,70,4219,50,4.821714285714286,0.009012057047408819,"TIMP1,HSPB1,SQSTM1,HMGB2",0.055936905811503006
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Interferon Gamma Response,4,82,4219,50,4.11609756097561,0.015498369683132427,"BTG1,CCL5,NFKBIA,IDO1",0.09299021809879456
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),TGF-beta Signaling,2,18,4219,50,9.375555555555556,0.0186605964305376,"JUNB,ID3",0.10835185024183122
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),mTORC1 Signaling,4,90,4219,50,3.7502222222222223,0.021133228730040154,"GAPDH,SQSTM1,CXCR4,CTSC",0.11188179915903611
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Reactive Oxygen Species Pathway,2,21,4219,50,8.036190476190477,0.025041699099664052,"FTL,JUNB",0.12520849549832025
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Glycolysis,3,62,4219,50,4.082903225806452,0.036323703130622685,"ISG20,RBCK1,CHST12",0.1767099071219482
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Hypoxia,3,65,4219,50,3.894461538461538,0.040934342743488485,"ISG20,MT2A,PLAC8",0.19389951825862967
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Protein Secretion,2,28,4219,50,6.027142857142858,0.04277492818553964,"CD63,CTSC",0.19742274547172142
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Androgen Response,2,30,4219,50,5.625333333333333,0.048496721550411334,"SAT1,B2M",0.2030095320714893
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Apical Junction,2,30,4219,50,5.625333333333333,0.048496721550411334,"PFN1,ACTB",0.2030095320714893
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Epithelial Mesenchymal Transition,2,31,4219,50,5.443870967741936,0.05145683368833274,"TIMP1,LGALS1",0.21050522872499755
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),IL-6/JAK/STAT3 Signaling,2,37,4219,50,4.561081081081081,0.07048959030800284,"SOCS1,CXCL10",0.2643359636550106
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Allograft Rejection,3,89,4219,50,2.844269662921348,0.08756037726196828,"IRF7,B2M,SOCS1",0.32165036545212833
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),KRAS Signaling Up,2,48,4219,50,3.5158333333333336,0.11009558033799277,"FCER1G,CXCR4",0.36698526779330926
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Apical Surface,1,11,4219,50,7.670909090909091,0.12304349736694185,HSPB1,0.38855841273771113
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),KRAS Signaling Dn,1,16,4219,50,5.273750000000001,0.1739441665824619,RSAD2,0.5049991933039216
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),G2-M Checkpoint,2,72,4219,50,2.343888888888889,0.20964045310457077,"MT2A,HSPA8",0.5492950638572984
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),p53 Pathway,2,72,4219,50,2.343888888888889,0.20964045310457077,"SAT1,SOCS1",0.5492950638572984
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),p53 Pathway,2,72,4219,50,2.343888888888889,0.20964045310457077,"BTG1,S100A4",0.5492950638572984
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Bile Acid Metabolism,1,21,4219,50,4.018095238095238,0.22194614532881443,LCK,0.5492950638572984
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),DNA Repair,2,75,4219,50,2.2501333333333333,0.22276966478657104,"CMPK2,NT5C3A",0.5492950638572984
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Epithelial Mesenchymal Transition,1,31,4219,50,2.721935483870968,0.3098927464644067,SAT1,0.6886505476986815
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Coagulation,1,31,4219,50,2.721935483870968,0.3098927464644067,ANXA1,0.6886505476986815
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Coagulation,1,31,4219,50,2.721935483870968,0.3098927464644067,TIMP1,0.6886505476986815
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),IL-6/JAK/STAT3 Signaling,1,37,4219,50,2.2805405405405406,0.3579029712089212,LTB,0.7669349383048311
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Myc Targets V2,1,37,4219,50,2.2805405405405406,0.3579029712089212,DUSP2,0.7669349383048311
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Xenobiotic Metabolism,1,48,4219,50,1.7579166666666668,0.4375673079045089,MT2A,0.9050579750524684
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),KRAS Signaling Up,1,48,4219,50,1.7579166666666668,0.4375673079045089,CXCL10,0.9050579750524684
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Estrogen Response Late,1,51,4219,50,1.6545098039215687,0.45755708738763684,ISG20,0.9050579750524684
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Estrogen Response Late,1,51,4219,50,1.6545098039215687,0.45755708738763684,DUSP2,0.9050579750524684
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Unfolded Protein Response,1,54,4219,50,1.5625925925925925,0.47685011013464995,IFIT1,0.9229356970348063
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Glycolysis,1,62,4219,50,1.360967741935484,0.525070342577738,CXCR4,0.9845068923332588
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Fatty Acid Metabolism,1,66,4219,50,1.2784848484848483,0.5475189786437958,LGALS1,0.9954890520796288
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Complement,1,68,4219,50,1.2408823529411765,0.5583499691229007,IRF7,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),IL-2/STAT5 Signaling,1,73,4219,50,1.1558904109589043,0.5843280876615853,LTB,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),E2F Targets,1,90,4219,50,0.9375555555555556,0.6619372144006965,HMGB2,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Cholesterol Homeostasis,0,31,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Mitotic Spindle,0,49,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),TGF-beta Signaling,0,18,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Adipogenesis,0,68,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Estrogen Response Early,0,43,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Myogenesis,0,24,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Protein Secretion,0,28,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Apical Junction,0,30,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Apical Surface,0,11,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),PI3K/AKT/mTOR  Signaling,0,29,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),mTORC1 Signaling,0,90,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),E2F Targets,0,90,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Myc Targets V1,0,111,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Myc Targets V2,0,37,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Fatty Acid Metabolism,0,66,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Oxidative Phosphorylation,0,92,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Reactive Oxygen Species Pathway,0,21,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),UV Response Up,0,58,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),UV Response Dn,0,36,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),heme Metabolism,0,70,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Bile Acid Metabolism,0,21,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Pperoxisome,0,35,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Activated (+),Spermatogenesis,0,19,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Cholesterol Homeostasis,0,31,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Mitotic Spindle,0,49,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),DNA Repair,0,75,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),G2-M Checkpoint,0,72,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Adipogenesis,0,68,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Estrogen Response Early,0,43,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Androgen Response,0,30,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Myogenesis,0,24,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Interferon Alpha Response,0,35,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Unfolded Protein Response,0,54,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Myc Targets V1,0,111,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Xenobiotic Metabolism,0,48,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Oxidative Phosphorylation,0,92,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),UV Response Dn,0,36,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),heme Metabolism,0,70,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Pperoxisome,0,35,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),Spermatogenesis,0,19,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Lymphoid_CoreISG,Repressed (-),KRAS Signaling Dn,0,16,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Interferon Gamma Response,22,82,4219,50,22.638536585365852,6.402317658321758e-26,"CXCL10,ISG15,IDO1,IFITM3,RSAD2,ISG20,TNFSF10,IFIT1,IFIT3,IFIT2",5.7620858924895824e-24
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Interferon Alpha Response,11,35,4219,50,26.51942857142857,6.809723377102902e-14,"CXCL10,ISG15,IFITM3,RSAD2,ISG20,IFIT3,IFIT2,IRF7,IFI27,OASL",3.064375519696306e-12
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),TNF-alpha Signaling via NF-kB,9,88,4219,50,8.629772727272726,6.1500142533233e-07,"CXCL10,IFIT2,CCL2,CCL4,SAT1,NFKBIA,NINJ1,DDX58,TNFAIP6",1.84500427599699e-05
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Complement,8,68,4219,50,9.927058823529412,9.389582799923274e-07,"TIMP1,PFN1,LGALS3,PLAUR,LTA4H,CTSD,SERPINA1,HSPA5",2.414464148551699e-05
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Inflammatory Response,7,63,4219,50,9.375555555555556,7.111487721819878e-06,"CXCL10,TNFSF10,CCL2,IRF7,CCL7,NFKBIA,TNFAIP6",0.00016000847374094727
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Hypoxia,6,65,4219,50,7.788923076923076,9.89135605700237e-05,"PLAUR,S100A4,PLIN2,LDHA,IER3,HSPA5",0.0017804440902604267
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Glycolysis,5,62,4219,50,6.804838709677419,0.0007419075283441215,"LDHA,AKR1A1,SOD1,IER3,HSPA5",0.008346459693871367
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Apoptosis,5,70,4219,50,6.027142857142858,0.0012922748738807997,"IFITM3,ISG20,TNFSF10,HSPB1,SAT1",0.012922748738807997
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Apoptosis,5,70,4219,50,6.027142857142858,0.0012922748738807997,"TIMP1,LGALS3,CD14,SOD1,IER3",0.012922748738807997
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),p53 Pathway,5,72,4219,50,5.8597222222222225,0.0014675793116293127,"ADA,S100A4,FUCA1,CTSD,IER3",0.0139033829522777
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Cholesterol Homeostasis,3,31,4219,50,8.165806451612903,0.005575095550551505,"LGALS3,CXCL16,PLAUR",0.041813216629136285
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Epithelial Mesenchymal Transition,3,31,4219,50,8.165806451612903,0.005575095550551505,"TIMP1,PLAUR,FUCA1",0.041813216629136285
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Coagulation,3,31,4219,50,8.165806451612903,0.005575095550551505,"TIMP1,LTA4H,SERPINA1",0.041813216629136285
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Inflammatory Response,4,63,4219,50,5.357460317460317,0.006220581323308478,"TIMP1,PLAUR,CD14,C5AR1",0.04306556300752023
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Complement,4,68,4219,50,4.963529411764706,0.008144246342284427,"HSPA1A,IRF7,FCN1,CTSC",0.05235586934325703
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),TNF-alpha Signaling via NF-kB,4,88,4219,50,3.8354545454545454,0.01962137629418735,"PLAUR,PHLDA1,CXCL3,IER3",0.11037024165480384
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Allograft Rejection,4,89,4219,50,3.792359550561798,0.020368576273268026,"CCL2,IRF7,CCL4,CCL7",0.1111013251269165
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Reactive Oxygen Species Pathway,2,21,4219,50,8.036190476190477,0.025041699099664052,"FTL,SOD1",0.12520849549832025
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Adipogenesis,3,68,4219,50,3.7226470588235294,0.04582828688293271,"ATP1B3,PLIN2,SOD1",0.2030095320714893
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Apical Junction,2,30,4219,50,5.625333333333333,0.048496721550411334,"ACTB,PFN1",0.2030095320714893
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),IL-2/STAT5 Signaling,3,73,4219,50,3.4676712328767123,0.05460190405818297,"CXCL10,IFITM3,TNFSF10",0.2184076162327319
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),IL-6/JAK/STAT3 Signaling,2,37,4219,50,4.561081081081081,0.07048959030800284,"CXCL10,CCL7",0.2643359636550106
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),IL-6/JAK/STAT3 Signaling,2,37,4219,50,4.561081081081081,0.07048959030800284,"CD14,CXCL3",0.2643359636550106
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),mTORC1 Signaling,3,90,4219,50,2.812666666666667,0.08985096859065553,"LTA4H,LDHA,HSPA5",0.3234634869263599
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Oxidative Phosphorylation,3,92,4219,50,2.7515217391304345,0.0945080197417898,"LDHA,COX5A,NDUFV2",0.3335577167357287
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Xenobiotic Metabolism,2,48,4219,50,3.5158333333333336,0.11009558033799277,"MT2A,NINJ1",0.36698526779330926
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),KRAS Signaling Up,2,48,4219,50,3.5158333333333336,0.11009558033799277,"PLAUR,FUCA1",0.36698526779330926
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Apical Surface,1,11,4219,50,7.670909090909091,0.12304349736694185,HSPB1,0.38855841273771113
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Apical Surface,1,11,4219,50,7.670909090909091,0.12304349736694185,PLAUR,0.38855841273771113
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Unfolded Protein Response,2,54,4219,50,3.125185185185185,0.13367598412968273,"IFIT1,CCL2",0.41485650247142913
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Myc Targets V1,3,111,4219,50,2.2805405405405406,0.14332395870349457,"RPS6,LDHA,COX5A",0.43725953502761056
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Glycolysis,2,62,4219,50,2.721935483870968,0.16667649204000312,"ISG20,TXN",0.5000294761200094
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),KRAS Signaling Dn,1,16,4219,50,5.273750000000001,0.1739441665824619,RSAD2,0.5049991933039216
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Hypoxia,2,65,4219,50,2.5963076923076924,0.17940470265430972,"ISG20,MT2A",0.5125848647265991
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),p53 Pathway,2,72,4219,50,2.343888888888889,0.20964045310457077,"SAT1,NINJ1",0.5492950638572984
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),IL-2/STAT5 Signaling,2,73,4219,50,2.3117808219178086,0.2140077361763001,"PLIN2,PHLDA1",0.5492950638572984
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Reactive Oxygen Species Pathway,1,21,4219,50,4.018095238095238,0.22194614532881443,TXN,0.5492950638572984
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Bile Acid Metabolism,1,21,4219,50,4.018095238095238,0.22194614532881443,SOD1,0.5492950638572984
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),DNA Repair,2,75,4219,50,2.2501333333333333,0.22276966478657104,"NT5C3A,CMPK2",0.5492950638572984
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Protein Secretion,1,28,4219,50,3.013571428571429,0.2845856644793406,CTSC,0.6830055947504174
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Protein Secretion,1,28,4219,50,3.013571428571429,0.2845856644793406,SOD1,0.6830055947504174
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),PI3K/AKT/mTOR  Signaling,1,29,4219,50,2.9096551724137933,0.2931207913645789,PFN1,0.6886505476986815
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Androgen Response,1,30,4219,50,2.8126666666666664,0.30155610411679135,SAT1,0.6886505476986815
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Epithelial Mesenchymal Transition,1,31,4219,50,2.721935483870968,0.3098927464644067,SAT1,0.6886505476986815
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Pperoxisome,1,35,4219,50,2.410857142857143,0.342275040084345,SOD1,0.7513354538436842
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),KRAS Signaling Up,1,48,4219,50,1.7579166666666668,0.4375673079045089,CXCL10,0.9050579750524684
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Estrogen Response Late,1,51,4219,50,1.6545098039215687,0.45755708738763684,ISG20,0.9050579750524684
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Estrogen Response Late,1,51,4219,50,1.6545098039215687,0.45755708738763684,SERPINA1,0.9050579750524684
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Unfolded Protein Response,1,54,4219,50,1.5625925925925925,0.47685011013464995,HSPA5,0.9229356970348063
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),UV Response Up,1,58,4219,50,1.4548275862068967,0.5015313296865406,NFKBIA,0.9502698878271294
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),UV Response Up,1,58,4219,50,1.4548275862068967,0.5015313296865406,ARRB2,0.9502698878271294
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Fatty Acid Metabolism,1,66,4219,50,1.2784848484848483,0.5475189786437958,IL4I1,0.9954890520796288
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Fatty Acid Metabolism,1,66,4219,50,1.2784848484848483,0.5475189786437958,LDHA,0.9954890520796288
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),G2-M Checkpoint,1,72,4219,50,1.1719444444444445,0.5792552061343896,MT2A,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),DNA Repair,1,75,4219,50,1.1250666666666667,0.5942946816189941,ADA,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Allograft Rejection,1,89,4219,50,0.9480898876404495,0.6577942881065875,TIMP1,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),mTORC1 Signaling,1,90,4219,50,0.9375555555555556,0.6619372144006965,CTSC,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Myc Targets V1,1,111,4219,50,0.7601801801801802,0.7384161196553218,SSB,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Cholesterol Homeostasis,0,31,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Mitotic Spindle,0,49,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),TGF-beta Signaling,0,18,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Adipogenesis,0,68,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Estrogen Response Early,0,43,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Myogenesis,0,24,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Apical Junction,0,30,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),PI3K/AKT/mTOR  Signaling,0,29,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),E2F Targets,0,90,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Myc Targets V2,0,37,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Oxidative Phosphorylation,0,92,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),UV Response Dn,0,36,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),heme Metabolism,0,70,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Coagulation,0,31,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Bile Acid Metabolism,0,21,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Pperoxisome,0,35,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Activated (+),Spermatogenesis,0,19,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Mitotic Spindle,0,49,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),TGF-beta Signaling,0,18,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),G2-M Checkpoint,0,72,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Estrogen Response Early,0,43,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Androgen Response,0,30,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Myogenesis,0,24,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Interferon Alpha Response,0,35,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Interferon Gamma Response,0,82,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),E2F Targets,0,90,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Myc Targets V2,0,37,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Xenobiotic Metabolism,0,48,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),UV Response Dn,0,36,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),heme Metabolism,0,70,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),Spermatogenesis,0,19,4219,50,0.0,1.0,,1.0
+Kang_PBMC,Kang_Myeloid_Chemokine,Repressed (-),KRAS Signaling Dn,0,16,4219,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),heme Metabolism,28,84,2686,50,17.90666666666667,2.9239700532132456e-31,"HBB,SLC25A37,BSG,GLRX5,BNIP3L,MAP2K3,TENT5C,NCOA4,FBXO7,TOP1",8.070157346868558e-29
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Allograft Rejection,8,65,2686,50,6.611692307692309,1.824554584474631e-05,"RPS19,CTSS,CD74,LTB,HLA-DRA,CCL5,CD3E,TIMP1",0.0005595300725722202
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Hypoxia,6,56,2686,50,5.755714285714285,0.0004896669600950224,"PIM1,BNIP3L,SLC2A1,MXI1,FOXO3,SIAH2",0.011262340082185516
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Complement,6,68,2686,50,4.74,0.0013925948521752766,"CTSS,S100A9,CCL5,FCN1,FCER1G,TIMP1",0.02562374528002509
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Interferon Alpha Response,4,33,2686,50,6.511515151515152,0.0029221155400905316,"CD74,IFITM2,IFITM3,SELL",0.047441405239116864
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Epithelial Mesenchymal Transition,4,41,2686,50,5.240975609756098,0.006482280676439868,"LGALS1,SAT1,IL32,TIMP1",0.08945547333487017
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Interferon Gamma Response,5,75,2686,50,3.5813333333333337,0.011803883915325927,"CD74,CCL5,IFITM2,IFITM3,BTG1",0.12530276771653676
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),KRAS Signaling Up,4,51,2686,50,4.213333333333333,0.0139578576006739,"CTSS,FCER1G,PPBP,GNG11",0.13643064670963562
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Angiogenesis,2,11,2686,50,9.767272727272728,0.016781549605042346,"S100A4,TIMP1",0.14051208838438864
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),p53 Pathway,4,54,2686,50,3.9792592592592597,0.016957876375322128,"S100A4,S100A10,SAT1,BTG1",0.14051208838438864
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Fatty Acid Metabolism,3,34,2686,50,4.74,0.024221343528434514,"S100A10,LGALS1,XIST",0.17592344246968225
+Lee2020_COVID19,COVID19_Program_1,Activated (+),PI3K/AKT/mTOR  Signaling,2,18,2686,50,5.968888888888889,0.04297866846132032,"MAP2K3,SLC2A1",0.27586308128661413
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Cholesterol Homeostasis,2,23,2686,50,4.671304347826087,0.06702535288803799,"ACTG1,S100A11",0.35942069520572034
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Estrogen Response Early,3,51,2686,50,3.1599999999999997,0.0677169425749908,"BLVRB,SLC2A1,SIAH2",0.35942069520572034
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Hypoxia,3,56,2686,50,2.8778571428571427,0.08456248741098356,"S100A4,GAPDH,BTG1",0.41938033044456374
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Apoptosis,3,57,2686,50,2.8273684210526313,0.08813064915139383,"IFITM3,SAT1,TIMP1",0.41938033044456374
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Androgen Response,2,28,2686,50,3.8371428571428567,0.09448059317942845,"MYL12A,SAT1",0.43461072862537087
+Lee2020_COVID19,COVID19_Program_1,Activated (+),mTORC1 Signaling,3,60,2686,50,2.686,0.09921213944231735,"MAP2K3,SLC2A1,HMBS",0.44889427026359985
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Adipogenesis,2,36,2686,50,2.9844444444444447,0.14359378922681,"STOM,RIOK3",0.5527548046381923
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Inflammatory Response,3,71,2686,50,2.2698591549295775,0.14419690555778927,"CCL5,TIMP1,SELL",0.5527548046381923
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),IL-2/STAT5 Signaling,3,75,2686,50,2.1488,0.16201509349689008,"LTB,IFITM3,SELL",0.5870069409398544
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Estrogen Response Late,2,41,2686,50,2.620487804878049,0.17652744963046346,"BLVRB,SIAH2",0.5870069409398544
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Xenobiotic Metabolism,2,41,2686,50,2.620487804878049,0.17652744963046346,"BLVRB,LPIN2",0.5870069409398544
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Apical Junction,2,43,2686,50,2.498604651162791,0.19002889702973894,"ACTG1,ACTB",0.6098601811652087
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),TNF-alpha Signaling via NF-kB,3,87,2686,50,1.8524137931034483,0.2189945175889617,"CCL5,SAT1,BTG1",0.6569835527668851
+Lee2020_COVID19,COVID19_Program_1,Activated (+),p53 Pathway,2,54,2686,50,1.9896296296296299,0.2661028931431296,"STOM,FOXO3",0.7418626111869069
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Apoptosis,2,57,2686,50,1.8849122807017544,0.2870475567207655,"BNIP3L,BCL2L1",0.7863025685887773
+Lee2020_COVID19,COVID19_Program_1,Activated (+),KRAS Signaling Dn,1,22,2686,50,2.441818181818182,0.3396800053383989,TENT5C,0.8292760665296308
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Complement,2,68,2686,50,1.58,0.3630437445607441,"PIM1,HSPA1A",0.8637937370583222
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Interferon Gamma Response,2,75,2686,50,1.4325333333333334,0.4099759748935721,"PIM1,BPGM",0.9368053356374099
+Lee2020_COVID19,COVID19_Program_1,Activated (+),IL-2/STAT5 Signaling,2,75,2686,50,1.4325333333333334,0.4099759748935721,"PIM1,BCL2L1",0.9368053356374099
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Androgen Response,1,28,2686,50,1.9185714285714284,0.4107008898990094,NCOA4,0.9368053356374099
+Lee2020_COVID19,COVID19_Program_1,Activated (+),IL-6/JAK/STAT3 Signaling,1,30,2686,50,1.7906666666666666,0.432667226494179,PIM1,0.9708630448162066
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),IL-6/JAK/STAT3 Signaling,1,30,2686,50,1.7906666666666666,0.432667226494179,LTB,0.9708630448162066
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Coagulation,1,33,2686,50,1.627878787878788,0.464120088783444,TIMP1,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Fatty Acid Metabolism,1,34,2686,50,1.58,0.4742195970988708,HSP90AA1,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Glycolysis,1,36,2686,50,1.4922222222222223,0.4938621780911,MXI1,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Adipogenesis,1,36,2686,50,1.4922222222222223,0.4938621780911,CAVIN2,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Estrogen Response Late,1,41,2686,50,1.3102439024390244,0.5398762934224451,S100A9,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),UV Response Up,1,42,2686,50,1.279047619047619,0.5485742840949893,BSG,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),UV Response Up,1,42,2686,50,1.279047619047619,0.5485742840949893,BTG1,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Mitotic Spindle,1,45,2686,50,1.1937777777777776,0.5737127395989835,EPB41,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),KRAS Signaling Up,1,51,2686,50,1.0533333333333332,0.6199429811155827,BPGM,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),G2-M Checkpoint,1,54,2686,50,0.9948148148148149,0.6411780755231317,TOP1,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),mTORC1 Signaling,1,60,2686,50,0.8953333333333333,0.6802186791891525,GAPDH,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),TNF-alpha Signaling via NF-kB,1,87,2686,50,0.6174712643678162,0.8101986295483892,MAP2K3,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Cholesterol Homeostasis,0,23,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),TGF-beta Signaling,0,16,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),DNA Repair,0,27,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Myogenesis,0,46,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Protein Secretion,0,14,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Interferon Alpha Response,0,33,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Apical Junction,0,43,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Apical Surface,0,10,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Unfolded Protein Response,0,24,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),E2F Targets,0,64,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Myc Targets V1,0,25,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Myc Targets V2,0,10,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Epithelial Mesenchymal Transition,0,41,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Inflammatory Response,0,71,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Oxidative Phosphorylation,0,11,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Reactive Oxygen Species Pathway,0,21,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),UV Response Dn,0,20,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Angiogenesis,0,11,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Coagulation,0,33,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Bile Acid Metabolism,0,19,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Pperoxisome,0,20,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Allograft Rejection,0,65,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Activated (+),Spermatogenesis,0,16,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Mitotic Spindle,0,45,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),TGF-beta Signaling,0,16,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),DNA Repair,0,27,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),G2-M Checkpoint,0,54,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Estrogen Response Early,0,51,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Myogenesis,0,46,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Protein Secretion,0,14,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Apical Surface,0,10,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Unfolded Protein Response,0,24,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),PI3K/AKT/mTOR  Signaling,0,18,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),E2F Targets,0,64,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Myc Targets V1,0,25,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Myc Targets V2,0,10,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Xenobiotic Metabolism,0,41,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Oxidative Phosphorylation,0,11,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Glycolysis,0,36,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Reactive Oxygen Species Pathway,0,21,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),UV Response Dn,0,20,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),heme Metabolism,0,84,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Bile Acid Metabolism,0,19,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Pperoxisome,0,20,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),Spermatogenesis,0,16,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_1,Repressed (-),KRAS Signaling Dn,0,22,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),TNF-alpha Signaling via NF-kB,21,87,2686,50,12.966896551724139,1.3687581076129645e-19,"NAMPT,NFKBIA,TNFAIP3,G0S2,AREG,IL1B,DUSP1,SAT1,BCL2A1,IER2",1.888886188505891e-17
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Epithelial Mesenchymal Transition,8,41,2686,50,10.481951219512196,4.84846630076884e-07,"CXCL8,THBS1,TNFAIP3,AREG,SAT1,PLAUR,BASP1,JUN",3.0194596645348144e-05
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Hypoxia,9,56,2686,50,8.633571428571427,4.981684238504251e-07,"TNFAIP3,MT2A,DUSP1,IER3,IRS2,PLAUR,CXCR4,SAP30,JUN",3.0194596645348144e-05
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Apoptosis,9,57,2686,50,8.482105263157894,5.833479421207971e-07,"IL1B,IFITM3,SAT1,IER3,HMGB2,CLU,EREG,JUN,SOD2",3.0194596645348144e-05
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Interferon Gamma Response,10,75,2686,50,7.162666666666667,6.564042748988727e-07,"NAMPT,NFKBIA,TNFAIP3,IFITM2,IFITM3,IFI27,MT2A,ISG15,FPR1,SOD2",3.0194596645348144e-05
+Lee2020_COVID19,COVID19_Program_2,Activated (+),KRAS Signaling Up,8,51,2686,50,8.426666666666666,2.8057320688500005e-06,"TNFAIP3,G0S2,IL1B,MAFB,EREG,PLAUR,CXCR4,RETN",0.00011062600728608574
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Inflammatory Response,9,71,2686,50,6.809577464788732,3.968222902124658e-06,"NAMPT,CXCL8,NFKBIA,IL1B,EREG,PLAUR,IFITM1,MXD1,FPR1",0.0001369036901233007
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Interferon Alpha Response,5,33,2686,50,8.13939393939394,0.0002921858899945121,"IFITM2,IFITM3,IFI27,IFITM1,ISG15",0.007331209603498667
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Allograft Rejection,6,65,2686,50,4.958769230769231,0.0010965473693441813,"CTSS,RPS19,CD74,HLA-DRA,CD4,CCL5",0.021617648138499573
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Glycolysis,4,36,2686,50,5.968888888888889,0.004037197007534996,"IER3,IRS2,CXCR4,SAP30",0.06190368744886995
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Complement,5,68,2686,50,3.95,0.007860517608345502,"CTSS,DUSP6,FCN1,CD36,CCL5",0.10330965999539801
+Lee2020_COVID19,COVID19_Program_2,Activated (+),IL-2/STAT5 Signaling,5,75,2686,50,3.5813333333333337,0.011803883915325927,"IFITM3,IL1R2,NFKBIZ,CD83,MXD1",0.12530276771653676
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Interferon Gamma Response,5,75,2686,50,3.5813333333333337,0.011803883915325927,"FGL2,CD74,HLA-DRB1,TNFAIP2,CCL5",0.12530276771653676
+Lee2020_COVID19,COVID19_Program_2,Activated (+),p53 Pathway,4,54,2686,50,3.9792592592592597,0.016957876375322128,"SAT1,IER3,MXD1,JUN",0.14051208838438864
+Lee2020_COVID19,COVID19_Program_2,Activated (+),IL-6/JAK/STAT3 Signaling,3,30,2686,50,5.372,0.017309460163294252,"IL1B,IL1R2,JUN",0.14051208838438864
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Coagulation,3,33,2686,50,4.883636363636364,0.022372403760800658,"DUSP6,CFD,PECAM1",0.17152176216613838
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Fatty Acid Metabolism,3,34,2686,50,4.74,0.024221343528434514,"XIST,CD36,ALDH1A1",0.17592344246968225
+Lee2020_COVID19,COVID19_Program_2,Activated (+),TGF-beta Signaling,2,16,2686,50,6.715,0.0345118488123534,"THBS1,JUNB",0.23813175680523843
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Complement,4,68,2686,50,3.16,0.03612472489711246,"TNFAIP3,CLU,S100A12,PLAUR",0.24318107491714727
+Lee2020_COVID19,COVID19_Program_2,Activated (+),UV Response Up,3,42,2686,50,3.8371428571428567,0.041902925276534386,"NFKBIA,JUNB,SOD2",0.27536208038865456
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Bile Acid Metabolism,2,19,2686,50,5.6547368421052635,0.04747393156302348,"RXRA,ALDH1A1",0.29779102525896545
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Pperoxisome,2,20,2686,50,5.372,0.05213353217969331,"ACSL1,SOD2",0.31577305852469495
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Myogenesis,3,46,2686,50,3.5034782608695654,0.05262884308744916,"CFD,CD36,MEF2C",0.31577305852469495
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Reactive Oxygen Species Pathway,2,21,2686,50,5.116190476190476,0.0569500656871919,"JUNB,SOD2",0.334430172971595
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Cholesterol Homeostasis,2,23,2686,50,4.671304347826087,0.06702535288803799,"CLU,PLAUR",0.35942069520572034
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),KRAS Signaling Up,3,51,2686,50,3.1599999999999997,0.0677169425749908,"CTSS,DUSP6,PECAM1",0.35942069520572034
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Androgen Response,2,28,2686,50,3.8371428571428567,0.09448059317942845,"FKBP5,SAT1",0.43461072862537087
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),IL-6/JAK/STAT3 Signaling,2,30,2686,50,3.5813333333333333,0.10623870318818304,"CD14,CD36",0.4654266996815638
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Allograft Rejection,3,65,2686,50,2.4793846153846153,0.11886347253219033,"IL1B,EREG,CCL4",0.5125987252950708
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Coagulation,2,33,2686,50,3.255757575757576,0.12456484550106395,"THBS1,CLU",0.5289214978199023
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Fatty Acid Metabolism,2,34,2686,50,3.16,0.13083631437435336,"G0S2,ACSL1",0.5409068713619152
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Inflammatory Response,3,71,2686,50,2.2698591549295775,0.14419690555778927,"CD14,CYBB,CCL5",0.5527548046381923
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Apical Surface,1,10,2686,50,5.372,0.17157034847074723,PLAUR,0.5870069409398544
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Estrogen Response Late,2,41,2686,50,2.620487804878049,0.17652744963046346,"AREG,FKBP5",0.5870069409398544
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Xenobiotic Metabolism,2,41,2686,50,2.620487804878049,0.17652744963046346,"MT2A,ETS2",0.5870069409398544
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Myogenesis,2,46,2686,50,2.3356521739130436,0.21053730002977217,"ACSL1,CLU",0.6529021888563721
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Protein Secretion,1,14,2686,50,3.8371428571428567,0.23180490713581448,GNAS,0.687937143757901
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Estrogen Response Early,2,51,2686,50,2.1066666666666665,0.24517677919939407,"AREG,FKBP5",0.719880755947157
+Lee2020_COVID19,COVID19_Program_2,Activated (+),G2-M Checkpoint,2,54,2686,50,1.9896296296296299,0.2661028931431296,"MT2A,SAP30",0.7418626111869069
+Lee2020_COVID19,COVID19_Program_2,Activated (+),PI3K/AKT/mTOR  Signaling,1,18,2686,50,2.9844444444444447,0.2877411573458932,CXCR4,0.7863025685887773
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Bile Acid Metabolism,1,19,2686,50,2.8273684210526318,0.3010893365560525,ACSL1,0.8029358103839251
+Lee2020_COVID19,COVID19_Program_2,Activated (+),mTORC1 Signaling,2,60,2686,50,1.7906666666666666,0.3079470600845565,"NAMPT,CXCR4",0.8029358103839251
+Lee2020_COVID19,COVID19_Program_2,Activated (+),UV Response Dn,1,20,2686,50,2.686,0.31419227362849245,DUSP1,0.8029358103839251
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),UV Response Dn,1,20,2686,50,2.686,0.31419227362849245,RXRA,0.8029358103839251
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Pperoxisome,1,20,2686,50,2.686,0.31419227362849245,ALDH1A1,0.8029358103839251
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Reactive Oxygen Species Pathway,1,21,2686,50,2.558095238095238,0.3270543840255575,CDKN2D,0.8206091817368534
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Myc Targets V1,1,25,2686,50,2.1488,0.3761801706935929,NAP1L1,0.8873993770207832
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Interferon Alpha Response,1,33,2686,50,1.627878787878788,0.464120088783444,CD74,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),TNF-alpha Signaling via NF-kB,2,87,2686,50,1.2349425287356324,0.4864198211309358,"TNFAIP2,CCL5",1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Adipogenesis,1,36,2686,50,1.4922222222222223,0.4938621780911,RETN,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Adipogenesis,1,36,2686,50,1.4922222222222223,0.4938621780911,CD36,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Xenobiotic Metabolism,1,41,2686,50,1.3102439024390244,0.5398762934224451,CD36,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Apical Junction,1,43,2686,50,1.2493023255813955,0.5571110790251147,PECAM1,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),p53 Pathway,1,54,2686,50,0.9948148148148149,0.6411780755231317,RXRA,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Apoptosis,1,57,2686,50,0.9424561403508772,0.6612491153479881,CD14,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),mTORC1 Signaling,1,60,2686,50,0.8953333333333333,0.6802186791891525,FGL2,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),E2F Targets,1,64,2686,50,0.839375,0.7039000309260719,HMGB2,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),E2F Targets,1,64,2686,50,0.839375,0.7039000309260719,NAP1L1,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),IL-2/STAT5 Signaling,1,75,2686,50,0.7162666666666667,0.7605130620528092,FGL2,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),heme Metabolism,1,84,2686,50,0.6395238095238095,0.7988180435715139,SLC25A37,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),heme Metabolism,1,84,2686,50,0.6395238095238095,0.7988180435715139,HBB,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Mitotic Spindle,0,45,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),DNA Repair,0,27,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Protein Secretion,0,14,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Apical Junction,0,43,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Unfolded Protein Response,0,24,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Myc Targets V1,0,25,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Myc Targets V2,0,10,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Oxidative Phosphorylation,0,11,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Angiogenesis,0,11,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),Spermatogenesis,0,16,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Activated (+),KRAS Signaling Dn,0,22,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Hypoxia,0,56,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Cholesterol Homeostasis,0,23,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Mitotic Spindle,0,45,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),TGF-beta Signaling,0,16,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),DNA Repair,0,27,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),G2-M Checkpoint,0,54,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Estrogen Response Early,0,51,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Estrogen Response Late,0,41,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Androgen Response,0,28,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Apical Surface,0,10,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Unfolded Protein Response,0,24,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),PI3K/AKT/mTOR  Signaling,0,18,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Myc Targets V2,0,10,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Epithelial Mesenchymal Transition,0,41,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Oxidative Phosphorylation,0,11,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Glycolysis,0,36,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),UV Response Up,0,42,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Angiogenesis,0,11,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),Spermatogenesis,0,16,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_2,Repressed (-),KRAS Signaling Dn,0,22,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Epithelial Mesenchymal Transition,6,41,2686,50,7.861463414634146,8.387751450717896e-05,"MYL9,SAT1,SPARC,TGFB1,TPM1,TPM4",0.0023150194003981393
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Apical Junction,5,43,2686,50,6.246511627906978,0.0010298939866589677,"ACTB,MYL9,ACTG1,VCL,ACTN1",0.021617648138499573
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Coagulation,4,33,2686,50,6.511515151515152,0.0029221155400905316,"CLU,SPARC,CD9,GSN",0.047441405239116864
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Reactive Oxygen Species Pathway,3,21,2686,50,7.6742857142857135,0.006376463858457002,"PDLIM1,NDUFA6,SOD2",0.08945547333487017
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Cholesterol Homeostasis,3,23,2686,50,7.006956521739131,0.00827166391833313,"CLU,ACTG1,CD9",0.10377178370272473
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Myogenesis,4,46,2686,50,4.671304347826087,0.009756666578619436,"CLU,SPARC,TGFB1,GSN",0.11707999894343324
+Lee2020_COVID19,COVID19_Program_3,Activated (+),DNA Repair,3,27,2686,50,5.968888888888889,0.012966969775708074,"EIF1B,NT5C3A,RBX1",0.132551246596127
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Androgen Response,3,28,2686,50,5.755714285714285,0.014335104183258816,"NCOA4,SAT1,ACTN1",0.13643064670963562
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Oxidative Phosphorylation,2,11,2686,50,9.767272727272728,0.016781549605042346,"NDUFA6,ETFA",0.14051208838438864
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Interferon Alpha Response,3,33,2686,50,4.883636363636364,0.022372403760800658,"ELF1,IFI27,IFITM3",0.17152176216613838
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),TGF-beta Signaling,2,16,2686,50,6.715,0.0345118488123534,"FKBP1A,TGFB1",0.23813175680523843
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),KRAS Signaling Up,3,51,2686,50,3.1599999999999997,0.0677169425749908,"PPBP,F13A1,GNG11",0.35942069520572034
+Lee2020_COVID19,COVID19_Program_3,Activated (+),p53 Pathway,3,54,2686,50,2.9844444444444447,0.07762180787980434,"TSC22D1,STOM,GADD45A",0.396850420455088
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Myc Targets V1,2,25,2686,50,4.2976,0.0776446474803433,"NAP1L1,IFRD1",0.396850420455088
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Apoptosis,3,57,2686,50,2.8273684210526313,0.08813064915139383,"IFITM3,SOD2,GADD45A",0.41938033044456374
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Apoptosis,3,57,2686,50,2.8273684210526313,0.08813064915139383,"CLU,SAT1,GSN",0.41938033044456374
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),IL-6/JAK/STAT3 Signaling,2,30,2686,50,3.5813333333333333,0.10623870318818304,"CD9,TGFB1",0.4654266996815638
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Complement,3,68,2686,50,2.37,0.13130710283060984,"CLU,CCL5,CALM3",0.5409068713619152
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Adipogenesis,2,36,2686,50,2.9844444444444447,0.14359378922681,"STOM,GADD45A",0.5527548046381923
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Adipogenesis,2,36,2686,50,2.9844444444444447,0.14359378922681,"CD151,RNF11",0.5527548046381923
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Interferon Gamma Response,3,75,2686,50,2.1488,0.16201509349689008,"IFI27,IFITM3,SOD2",0.5870069409398544
+Lee2020_COVID19,COVID19_Program_3,Activated (+),IL-2/STAT5 Signaling,3,75,2686,50,2.1488,0.16201509349689008,"CA2,IFITM3,GSTO1",0.5870069409398544
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Estrogen Response Late,2,41,2686,50,2.620487804878049,0.17652744963046346,"CA2,S100A9",0.5870069409398544
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Epithelial Mesenchymal Transition,2,41,2686,50,2.620487804878049,0.17652744963046346,"DAB2,GADD45A",0.5870069409398544
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Xenobiotic Metabolism,2,41,2686,50,2.620487804878049,0.17652744963046346,"CA2,GSTO1",0.5870069409398544
+Lee2020_COVID19,COVID19_Program_3,Activated (+),UV Response Up,2,42,2686,50,2.558095238095238,0.1832586758481601,"CA2,SOD2",0.6021356492153832
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Oxidative Phosphorylation,1,11,2686,50,4.883636363636364,0.1870492283573178,CYB5R3,0.6073598473719967
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Mitotic Spindle,2,45,2686,50,2.387555555555555,0.2036717149453233,"VCL,GSN",0.640855059333716
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),heme Metabolism,3,84,2686,50,1.9185714285714284,0.20433059862814135,"NCOA4,PDZK1IP1,HBB",0.640855059333716
+Lee2020_COVID19,COVID19_Program_3,Activated (+),TNF-alpha Signaling via NF-kB,3,87,2686,50,1.8524137931034483,0.2189945175889617,"TSC22D1,SOD2,GADD45A",0.6569835527668851
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),TNF-alpha Signaling via NF-kB,3,87,2686,50,1.8524137931034483,0.2189945175889617,"CCL5,SAT1,SNN",0.6569835527668851
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Spermatogenesis,1,16,2686,50,3.3575,0.2602910130772225,ACRBP,0.7418626111869069
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),G2-M Checkpoint,2,54,2686,50,1.9896296296296299,0.2661028931431296,"AMD1,TGFB1",0.7418626111869069
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),p53 Pathway,2,54,2686,50,1.9896296296296299,0.2661028931431296,"SAT1,TGFB1",0.7418626111869069
+Lee2020_COVID19,COVID19_Program_3,Activated (+),UV Response Dn,1,20,2686,50,2.686,0.31419227362849245,DAB2,0.8029358103839251
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Pperoxisome,1,20,2686,50,2.686,0.31419227362849245,SOD2,0.8029358103839251
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Reactive Oxygen Species Pathway,1,21,2686,50,2.558095238095238,0.3270543840255575,PRDX6,0.8206091817368534
+Lee2020_COVID19,COVID19_Program_3,Activated (+),E2F Targets,2,64,2686,50,1.67875,0.33564511408325415,"NAP1L1,NAA38",0.8292760665296308
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),KRAS Signaling Dn,1,22,2686,50,2.441818181818182,0.3396800053383989,SNN,0.8292760665296308
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Allograft Rejection,2,65,2686,50,1.6529230769230772,0.342527070957891,"CCL5,TGFB1",0.8292760665296308
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Complement,2,68,2686,50,1.58,0.3630437445607441,"CA2,S100A9",0.8637937370583222
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Androgen Response,1,28,2686,50,1.9185714285714284,0.4107008898990094,TSC22D1,0.9368053356374099
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Fatty Acid Metabolism,1,34,2686,50,1.58,0.4742195970988708,CA2,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Fatty Acid Metabolism,1,34,2686,50,1.58,0.4742195970988708,PRDX6,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Glycolysis,1,36,2686,50,1.4922222222222223,0.4938621780911,PKM,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Estrogen Response Late,1,41,2686,50,1.3102439024390244,0.5398762934224451,CD9,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),UV Response Up,1,42,2686,50,1.279047619047619,0.5485742840949893,AMD1,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Apical Junction,1,43,2686,50,1.2493023255813955,0.5571110790251147,NEXN,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Mitotic Spindle,1,45,2686,50,1.1937777777777776,0.5737127395989835,KIFAP3,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Myogenesis,1,46,2686,50,1.1678260869565218,0.5817833049227441,IFRD1,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Estrogen Response Early,1,51,2686,50,1.0533333333333332,0.6199429811155827,ELF1,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),KRAS Signaling Up,1,51,2686,50,1.0533333333333332,0.6199429811155827,CA2,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),mTORC1 Signaling,1,60,2686,50,0.8953333333333333,0.6802186791891525,IFRD1,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),mTORC1 Signaling,1,60,2686,50,0.8953333333333333,0.6802186791891525,CD9,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Inflammatory Response,1,71,2686,50,0.7566197183098592,0.7412748972600873,CCL5,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Interferon Gamma Response,1,75,2686,50,0.7162666666666667,0.7605130620528092,CCL5,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),heme Metabolism,1,84,2686,50,0.6395238095238095,0.7988180435715139,CA2,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Hypoxia,0,56,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Cholesterol Homeostasis,0,23,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),TGF-beta Signaling,0,16,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),IL-6/JAK/STAT3 Signaling,0,30,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),G2-M Checkpoint,0,54,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Protein Secretion,0,14,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Apical Surface,0,10,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Unfolded Protein Response,0,24,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),PI3K/AKT/mTOR  Signaling,0,18,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Myc Targets V2,0,10,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Inflammatory Response,0,71,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Glycolysis,0,36,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Angiogenesis,0,11,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Coagulation,0,33,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Bile Acid Metabolism,0,19,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),Allograft Rejection,0,65,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Activated (+),KRAS Signaling Dn,0,22,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Hypoxia,0,56,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),DNA Repair,0,27,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Estrogen Response Early,0,51,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Protein Secretion,0,14,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Interferon Alpha Response,0,33,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Apical Surface,0,10,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Unfolded Protein Response,0,24,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),PI3K/AKT/mTOR  Signaling,0,18,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),E2F Targets,0,64,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Myc Targets V1,0,25,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Myc Targets V2,0,10,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Xenobiotic Metabolism,0,41,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),UV Response Dn,0,20,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Angiogenesis,0,11,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),IL-2/STAT5 Signaling,0,75,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Bile Acid Metabolism,0,19,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Pperoxisome,0,20,2686,50,0.0,1.0,,1.0
+Lee2020_COVID19,COVID19_Program_3,Repressed (-),Spermatogenesis,0,16,2686,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Interferon Gamma Response,25,177,10168,50,28.72316384180791,1.5947999052452612e-31,"CD74,TAP1,IRF1,CXCL10,IFI27,PSMB9,SOCS1,PSME2,GBP4,IL18BP",1.594799905245261e-29
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Interferon Alpha Response,14,93,10168,50,30.613333333333337,7.451931662852637e-18,"CD74,TAP1,IRF1,CXCL10,IFI27,PSMB9,PSME2,GBP4,UBE2L6,PSME1",3.7259658314263183e-16
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Allograft Rejection,11,124,10168,50,18.04,1.4149644494161124e-11,"CD74,HLA-DRA,TAP1,SOCS1,STAT1,PSMB10,JAK2,GBP2,HLA-DMA,CTSS",4.716548164720374e-10
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Epithelial Mesenchymal Transition,7,89,10168,50,15.994606741573035,2.2811570631755654e-07,"SPP1,TGFBI,LGALS1,IGFBP3,VCAN,TIMP1,CAPG",5.702892657938913e-06
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Apical Junction,7,99,10168,50,14.3789898989899,4.7487495336177183e-07,"YWHAH,TGFBI,VCAN,CAP1,ZYX,ACTB,FSCN1",9.497499067235436e-06
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Angiogenesis,4,19,10168,50,42.81263157894737,1.899265549171291e-06,"SPP1,S100A4,VCAN,TIMP1",3.1654425819521515e-05
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Complement,7,136,10168,50,10.467058823529412,4.0567544824099315e-06,"IRF1,PSMB9,SERPING1,LAP3,MSRB1,JAK2,CTSS",5.795363546299902e-05
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),KRAS Signaling Up,5,108,10168,50,9.414814814814815,0.00017845162775763314,"SPP1,IGFBP3,ITGB2,IL1B,ENG",0.002230645346970414
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),IL-6/JAK/STAT3 Signaling,4,67,10168,50,12.14089552238806,0.0003157206673540132,"IRF1,CXCL10,SOCS1,STAT1",0.0032060171893080664
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Apoptosis,5,123,10168,50,8.266666666666667,0.0003273068819084937,"IL1B,PPT1,LMNA,TIMP1,GSN",0.0032060171893080664
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Inflammatory Response,5,125,10168,50,8.134400000000001,0.0003526618908238873,"IRF1,CXCL10,CD70,GCH1,IFITM1",0.0032060171893080664
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Glycolysis,5,142,10168,50,7.16056338028169,0.0006328699899464085,"TGFBI,IGFBP3,VCAN,SLC16A3,PKM",0.005273916582886738
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),TNF-alpha Signaling via NF-kB,5,166,10168,50,6.125301204819277,0.0012781031547319775,"TAP1,IRF1,CXCL10,SOD2,GCH1",0.009831562728707518
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),UV Response Up,4,112,10168,50,7.262857142857143,0.0021753454487360587,"TAP1,IRF1,SOD2,GCH1",0.015538181776686134
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Apoptosis,4,123,10168,50,6.613333333333333,0.0030565187736349376,"TAP1,IRF1,SOD2,GCH1",0.0196692243682649
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Allograft Rejection,4,124,10168,50,6.56,0.003147075898922384,"ITGB2,IL1B,TIMP1,CAPG",0.0196692243682649
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Coagulation,3,62,10168,50,9.84,0.0034510324032233477,"CAPN2,TIMP1,GSN",0.02030019060719616
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Hypoxia,4,133,10168,50,6.11609022556391,0.004046125059936992,"S100A4,TGFBI,IGFBP3,ANXA2",0.022478472555205513
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),KRAS Signaling Up,3,108,10168,50,5.648888888888888,0.015911889525009177,"CXCL10,PSMB8,CTSS",0.08374678697373251
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),TGF-beta Signaling,2,44,10168,50,9.243636363636362,0.019656545953864183,"ENG,TGFBR1",0.09788482272030745
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Fatty Acid Metabolism,3,119,10168,50,5.12672268907563,0.020555812771264566,"UBE2L6,PSME1,GLUL",0.09788482272030745
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),IL-2/STAT5 Signaling,3,135,10168,50,4.519111111111111,0.02850872563498287,"SPP1,COL6A1,CAPG",0.12395098102166466
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),IL-2/STAT5 Signaling,3,135,10168,50,4.519111111111111,0.02850872563498287,"CXCL10,SOCS1,GBP4",0.12395098102166466
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),p53 Pathway,3,149,10168,50,4.094496644295302,0.036629789027985214,"S100A4,ZFP36L1,CTSD",0.1526241209499384
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Pperoxisome,2,76,10168,50,5.351578947368421,0.05363937985377913,"YWHAH,PRDX1",0.21455751941511653
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),mTORC1 Signaling,3,179,10168,50,3.408268156424581,0.057587207283239863,"ITGB2,CORO1A,PRDX1",0.2214892587816918
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Myogenesis,2,87,10168,50,4.674942528735632,0.06807148780980997,"IGFBP3,GSN",0.2521166215178147
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Estrogen Response Late,2,112,10168,50,3.6314285714285717,0.10480585173263286,"SNX10,JAK2",0.37430661333083165
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Fatty Acid Metabolism,2,119,10168,50,3.4178151260504204,0.11589368111023811,"YWHAH,LGALS1",0.3996333831387521
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Xenobiotic Metabolism,2,123,10168,50,3.3066666666666666,0.12236062490161616,"PSMB10,GCH1",0.4052497215207054
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Inflammatory Response,2,125,10168,50,3.25376,0.12562741367141866,"IL1B,TIMP1",0.4052497215207054
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Complement,2,136,10168,50,2.9905882352941173,0.14395581004692604,"CTSD,TIMP1",0.44986190639664386
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),p53 Pathway,2,149,10168,50,2.7296644295302013,0.16629141907804343,"TAP1,SOCS1",0.5039133911455861
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Reactive Oxygen Species Pathway,1,45,10168,50,4.519111111111111,0.19933357481436073,PRDX1,0.5603139361512697
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Reactive Oxygen Species Pathway,1,45,10168,50,4.519111111111111,0.19933357481436073,SOD2,0.5603139361512697
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Mitotic Spindle,2,169,10168,50,2.4066272189349114,0.20171301701445707,"GSN,FSCN1",0.5603139361512697
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Coagulation,1,62,10168,50,3.28,0.2640204032501248,SERPING1,0.7135686574327698
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),IL-6/JAK/STAT3 Signaling,1,67,10168,50,3.035223880597015,0.28205117139217406,IL1B,0.7422399247162476
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Pperoxisome,1,76,10168,50,2.6757894736842105,0.31342196719435844,SOD2,0.8036460697291242
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),UV Response Dn,1,84,10168,50,2.420952380952381,0.3401766156125055,ANXA2,0.8504415390312637
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Protein Secretion,1,87,10168,50,2.337471264367816,0.3499438997154788,PPT1,0.8535217066231191
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Interferon Alpha Response,1,93,10168,50,2.186666666666667,0.36905528057381237,ISG15,0.8787030489852676
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Estrogen Response Early,1,103,10168,50,1.974368932038835,0.39969094542707734,JAK2,0.9295138265745986
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),UV Response Up,1,112,10168,50,1.8157142857142858,0.42601346564288156,PPT1,0.9682124219156399
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),TNF-alpha Signaling via NF-kB,1,166,10168,50,1.2250602409638554,0.5617777659656271,IL1B,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Interferon Gamma Response,1,177,10168,50,1.1489265536723166,0.5852932633180773,ISG15,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Myc Targets V1,1,192,10168,50,1.0591666666666666,0.6153773693260347,GLO1,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Cholesterol Homeostasis,0,61,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Wnt-beta Catenin Signaling,0,24,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),DNA Repair,0,137,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),G2-M Checkpoint,0,165,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Notch Signaling,0,24,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Adipogenesis,0,159,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Estrogen Response Early,0,103,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Estrogen Response Late,0,112,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Androgen Response,0,79,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Apical Surface,0,16,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Hedgehog Signaling,0,15,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Unfolded Protein Response,0,101,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),PI3K/AKT/mTOR  Signaling,0,82,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),E2F Targets,0,175,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Myc Targets V2,0,53,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Xenobiotic Metabolism,0,123,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Oxidative Phosphorylation,0,177,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),heme Metabolism,0,139,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Bile Acid Metabolism,0,57,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Spermatogenesis,0,59,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),KRAS Signaling Dn,0,39,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Activated (+),Pancreas Beta Cells,0,11,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Hypoxia,0,133,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Cholesterol Homeostasis,0,61,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Mitotic Spindle,0,169,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Wnt-beta Catenin Signaling,0,24,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),TGF-beta Signaling,0,44,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),DNA Repair,0,137,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),G2-M Checkpoint,0,165,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Notch Signaling,0,24,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Adipogenesis,0,159,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Androgen Response,0,79,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Myogenesis,0,87,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Protein Secretion,0,87,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Apical Junction,0,99,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Apical Surface,0,16,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Hedgehog Signaling,0,15,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Unfolded Protein Response,0,101,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),PI3K/AKT/mTOR  Signaling,0,82,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),mTORC1 Signaling,0,179,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),E2F Targets,0,175,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Myc Targets V1,0,192,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Myc Targets V2,0,53,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Epithelial Mesenchymal Transition,0,89,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Oxidative Phosphorylation,0,177,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Glycolysis,0,142,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),UV Response Dn,0,84,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Angiogenesis,0,19,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),heme Metabolism,0,139,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Bile Acid Metabolism,0,57,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Spermatogenesis,0,59,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),KRAS Signaling Dn,0,39,10168,50,0.0,1.0,,1.0
+Papalexi_ECCITE,Papalexi_IFNGR_KO,Repressed (-),Pancreas Beta Cells,0,11,10168,50,0.0,1.0,,1.0

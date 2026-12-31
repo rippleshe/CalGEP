@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use CalGEP in your research, please cite it as below."
+title: "CalGEP: calibrated open-set reference mapping repairs coordinate leakage in single-cell gene expression programs"
+version: "1.0.0"
+date-released: "2026-12-31"
+license: MIT
+repository-code: "https://github.com/rippleshe/CalGEP"
+keywords:
+  - single-cell RNA-seq
+  - gene expression programs
+  - non-negative matrix factorization
+  - reference atlas mapping
+  - novel cell state detection
+  - random matrix theory
+authors:
+  - family-names: "She"
+    given-names: "Shuo"
+    email: "shuoshe@hunnu.edu.cn"
+    orcid: "0009-0003-9446-9618"
+    affiliation: "MOE-LCSM, School of Mathematics and Statistics, Hunan Normal University, Changsha 410081, China"
