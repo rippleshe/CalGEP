@@ -831,13 +831,13 @@ def generate_summary_tables_md(results_dir: str | Path | None = None) -> Path:
     """Compile a clean human-readable results/SUMMARY_TABLES.md from structured 4-cohort CSV outputs."""
     res_dir = Path(results_dir) if results_dir is not None else RESULTS_DIR
     lines: list[str] = [
-        "# CalGEP 核心实测汇总表（严格四队列单一真源）",
+        "# CalGEP 四队列实测汇总表",
         "",
-        "本文件由 `benchmarks/lib/reporting.py` 直接从 `results/{calibration,benchmarks,theory,biology}/` 原始 CSV 自动聚合生成，与论文正文、补充材料及 `manuscript/elsevier_cbc/metrics_macros.tex` 保持 1:1 严格一致。",
+        "本文件由 `benchmarks/lib/reporting.py` 从 `results/{calibration,benchmarks,theory,biology}/` 原始 CSV 自动聚合生成，与论文正文、补充材料及 `metrics_macros.tex` 保持同步。",
         "",
         "---",
         "",
-        "## 一、400 次同划分内非重叠细胞块零假设校准审计（3 套内部图谱 + 1 套外部单供体图谱 Zheng 68k）",
+        "## 一、400 次同划分内非重叠细胞块零假设校准（3 套内部图谱 + 1 套外部单供体图谱 Zheng 68k）",
         "",
         "| 真实单细胞图谱（同划分内非重叠细胞块） | 验证属性 | $\\alpha=0.01$ 误报数 | $\\alpha=0.05$ | $\\alpha=0.20$ | $\\alpha=0.50$ | ScreeNOT |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
@@ -877,7 +877,7 @@ def generate_summary_tables_md(results_dir: str | Path | None = None) -> Path:
     dt2_core = dt2[~dt2["dataset"].str.contains("Lee", case=False)]
     unseen_ds = ["UnseenCT_Baron_Acinar", "UnseenCT_Kang_B", "UnseenCT_Kang_NK", "UnseenCT_Kang_Dendritic"]
     lines += [
-        "| 评测分组与方法 | 零假设误报 (18) | Kang 状态 F1 | 未见类型 F1 | 5 任务 F1 (场景 / 等权) | 无监督 Pert PR | 无监督 Glob PR | 真符号 $r$ |",
+        "| 评测分组与方法 | 零假设误报 (18) | Kang 状态 F1 | 未见类型 F1 | 5 任务 F1 (场景 / 等权) | 无监督 Pert PR | 无监督 Glob PR | 有符号 $r$ |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for label, df_src in [("Track 1（独立基线）", dt1_core), ("Track 2（插拔门控对照）", dt2_core)]:

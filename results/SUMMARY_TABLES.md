@@ -1,10 +1,10 @@
-# CalGEP 核心实测汇总表（严格四队列单一真源）
+# CalGEP 四队列实测汇总表
 
-本文件由 `benchmarks/lib/reporting.py` 直接从 `results/{calibration,benchmarks,theory,biology}/` 原始 CSV 自动聚合生成，与论文正文、补充材料及 `manuscript/elsevier_cbc/metrics_macros.tex` 保持 1:1 严格一致。
+本文件由 `benchmarks/lib/reporting.py` 从 `results/{calibration,benchmarks,theory,biology}/` 原始 CSV 自动聚合生成，与论文正文、补充材料及 `metrics_macros.tex` 保持同步。
 
 ---
 
-## 一、400 次同划分内非重叠细胞块零假设校准审计（3 套内部图谱 + 1 套外部单供体图谱 Zheng 68k）
+## 一、400 次同划分内非重叠细胞块零假设校准（3 套内部图谱 + 1 套外部单供体图谱 Zheng 68k）
 
 | 真实单细胞图谱（同划分内非重叠细胞块） | 验证属性 | $\alpha=0.01$ 误报数 | $\alpha=0.05$ | $\alpha=0.20$ | $\alpha=0.50$ | ScreeNOT |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -17,7 +17,7 @@
 
 ## 二、核心四队列 6 组人源开放集主基准（场景均值 / 任务等权 5 任务 F1）
 
-| 评测分组与方法 | 零假设误报 (18) | Kang 状态 F1 | 未见类型 F1 | 5 任务 F1 (场景 / 等权) | 无监督 Pert PR | 无监督 Glob PR | 真符号 $r$ |
+| 评测分组与方法 | 零假设误报 (18) | Kang 状态 F1 | 未见类型 F1 | 5 任务 F1 (场景 / 等权) | 无监督 Pert PR | 无监督 Glob PR | 有符号 $r$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | 2Step_ResNMF (Track 1) | 18/18 | 0.624 | 0.767 | 0.706 / 0.739 | 0.499 | 0.713 | 0.648 |
 | CalGEP_v5 (Track 1) | 0/18 | 0.703 | 0.765 | 0.738 / 0.752 | 0.818 | 0.880 | 0.667 |
