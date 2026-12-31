@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "calgep"
-version = "1.0.4"
+version = "1.0.5"
 description = "Reference-Calibrated Open-Set Gene Program Discovery and Coordinate De-Leakage for Single-Cell Transcriptomics"
 readme = "README.md"
 license = {text = "MIT"}

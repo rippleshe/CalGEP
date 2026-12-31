@@ -541,6 +541,9 @@ def sync_latex_macros_and_manifest(
         "BgWpmRFourX": f"{bg_wpm_r_4x:.3f}",
     }
     macro_path = export_latex_macros(macros, out_path=tex_dir / "metrics_macros.tex")
+    chemolab_dir = tex_dir.parent / "elsevier_chemolab"
+    if chemolab_dir.exists():
+        export_latex_macros(macros, out_path=chemolab_dir / "metrics_macros.tex")
 
     def _fact_pair(fid_a: str, fid_b: str, concept: str, val: float, unit: str, num: int | None, den: int | None, n_obs: int, aset: str, ev: str, sec_a: str = "abstract", sec_b: str = "results") -> list[dict]:
         return [

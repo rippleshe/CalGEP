@@ -27,6 +27,7 @@ FIG_DIR = Path(__file__).resolve().parent
 DRAWIO_PATH = FIG_DIR / "Fig1_architecture.drawio"
 LOCAL_PDF = FIG_DIR / "Fig1_architecture.pdf"
 MANUSCRIPT_FIG_DIR = FIG_DIR.parent / "manuscript" / "elsevier_cbc" / "figures"
+CHEMOLAB_FIG_DIR = FIG_DIR.parent / "manuscript" / "elsevier_chemolab" / "figures"
 
 # Canvas: 1080 x 580 px -> 190.0 mm x 102.04 mm (crisp 1.86:1 editorial aspect)
 CANVAS_W = 1080
@@ -460,7 +461,7 @@ def _sample_sparse_residual(rows: int, cols: int, seed: int) -> list[list[str]]:
     return grid
 
 
-def build_drawio_xml() -> str:
+def build_drawio_xml(include_panel_tags: bool = True) -> str:
     d = DrawioBuilder(CANVAS_W, CANVAS_H)
 
     # Pure white anchor ensuring exact bounding box
@@ -474,7 +475,8 @@ def build_drawio_xml() -> str:
     #   Top: Exact 2D geometric vector decomposition (Theorem 1)
     #   Bottom: Direct visual Closed-NNLS vs. CalGEP single-cell UMAP contrast
     # =========================================================================
-    d.text(22, 18, 24, 26, "a", font_size=22, bold=True, align="left")
+    if include_panel_tags:
+        d.text(22, 18, 24, 26, "a", font_size=22, bold=True, align="left")
 
     # --- Top of Panel a: Crisp open 2D vector geometry ---
     ox, oy = 56.0, 266.0
@@ -560,7 +562,8 @@ def build_drawio_xml() -> str:
     #   Middle spine: Query X -> Residual R -> Spectrum -> L_hat = 0 / L_hat > 0
     #   Bottom-right: X ≈ C·H + U·W (patterned heatmaps + beta arc) -> C & W,W±
     # =========================================================================
-    d.text(400, 18, 24, 26, "b", font_size=22, bold=True, align="left")
+    if include_panel_tags:
+        d.text(400, 18, 24, 26, "b", font_size=22, bold=True, align="left")
 
     # --- Top Strip: Offline Reference Distillation (Y -> H, mu, tau_alpha) ---
     # Subtle soft backdrop ribbon behind offline reference sketch (no harsh border!)
@@ -876,6 +879,17 @@ def main(sync_manuscript: bool = True) -> None:
         if sync_manuscript:
             MANUSCRIPT_FIG_DIR.mkdir(parents=True, exist_ok=True)
             shutil.copy2(LOCAL_PDF, MANUSCRIPT_FIG_DIR / "Fig1.pdf")
+            if CHEMOLAB_FIG_DIR.parent.exists():
+                CHEMOLAB_FIG_DIR.mkdir(parents=True, exist_ok=True)
+                ga_xml = build_drawio_xml(include_panel_tags=False)
+                with tempfile.TemporaryDirectory() as td:
+                    ga_drawio = Path(td) / "graphical_abstract.drawio"
+                    ga_drawio.write_text(ga_xml, encoding="utf-8")
+                    render_drawio_to_pdf_and_png(
+                        ga_drawio,
+                        CHEMOLAB_FIG_DIR / "graphical_abstract.pdf",
+                        CHEMOLAB_FIG_DIR / "graphical_abstract.png",
+                    )
         doc = pymupdf.open(str(LOCAL_PDF))
         print(
             f"[OK] Draw.io XML: {DRAWIO_PATH.name} | "

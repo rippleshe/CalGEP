@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](pyproject.toml)
-[![Release](https://img.shields.io/badge/Version-v1.0.4-green.svg)](https://github.com/rippleshe/CalGEP/releases)
+[![Release](https://img.shields.io/badge/Version-v1.0.5-green.svg)](https://github.com/rippleshe/CalGEP/releases)
 
 Projecting perturbed single-cell RNA-seq queries onto a frozen unperturbed gene expression program (GEP) dictionary $H \in \mathbb{R}_{\ge 0}^{K \times G}$ preserves comparable biological coordinates across experiments, yet low reconstruction error does not imply accurate reference coordinates. Whenever an unmodeled response $W^*$ shares genes with $H$, closed-set non-negative least squares (Closed-NNLS) absorbs shared expression into correlated reference usages (**coordinate leakage**) while truncating the observable residual. Opening the dictionary naively fails in reverse: single-matrix spectral denoising rules retain spurious components on unperturbed tissue carrying biological covariance and donor variation, whereas unconstrained joint expansion steals reference markers.
 
@@ -24,7 +24,7 @@ at canonical $\beta = 1$ (monotone step size $1/(1+\beta) = 1/2$) to repair leak
 
 Full per-task breakdowns, ablations, and sensitivity tables are compiled automatically in [`results/SUMMARY_TABLES.md`](results/SUMMARY_TABLES.md) and the accompanying manuscript (`manuscript/elsevier_cbc/`).
 
-| Evaluation Pillar | Benchmark Scope | CalGEP (`v1.0.4`) | Primary Comparator |
+| Evaluation Pillar | Benchmark Scope | CalGEP (`v1.0.5`) | Primary Comparator |
 | :--- | :--- | :--- | :--- |
 | Empirical null silence | 400 within-split null blocks (70 splits, 4 atlases); 19 shifts; 12 LODO donors | **0/400** nulls; **0/19** shifts; **0/12** LODO; **0/24** doublets | ScreeNOT: **85.5%** nulls, **18/19** shifts, **12/12** LODO |
 | Coordinate leakage repair (semi-synthetic) | 27 paired spike-in conditions × 6 methods; 5-seed $2\times 2$ shift-vs-leakage factorial | **53.2%** spike-in repair; **-40.0%** active-cell $L_2$ error & **61.6%** shift retained when shift + leakage coexist | Gated Joint-MU: **46.3%** spike-in, **-27.9%** coexisting; $\beta=0$: **31.7%** shift retained |
@@ -144,7 +144,7 @@ CalGEP/
 ├── figures/                   # Editable Draw.io Fig. 1 + Matplotlib scripts & caches for Figs. 2–5, S1
 ├── results/                   # Structured CSV outputs, SUMMARY_TABLES.md & consistency manifest
 ├── tests/                     # 29 unit tests, hygiene checks, and AnnData quickstart demo
-├── manuscript/elsevier_cbc/   # LaTeX sources, bibliography, highlights, and compiled PDFs
+├── manuscript/                # Elsevier submission sources & PDFs (CHEMOLAB & CBC)
 ├── reproduce.py               # Unified reproduction CLI
 ├── pyproject.toml             # Package configuration
 ├── CITATION.cff               # Machine-readable citation metadata
@@ -162,7 +162,7 @@ If you use CalGEP in your research, please cite this repository (see [`CITATION.
   author  = {She, Shuo},
   title   = {CalGEP: calibrated open-set reference mapping repairs coordinate leakage in single-cell gene expression programs},
   year    = {2026},
-  version = {1.0.4},
+  version = {1.0.5},
   url     = {https://github.com/rippleshe/CalGEP}
 }
 ```
