@@ -49,10 +49,9 @@ from benchmarks.lib import (
 )
 
 EXPECTED_FIGURES = [
-    "Fig1_spectra_chemometrics",
-    "Fig2_pbmc_rescue",
-    "Fig3_crosstissue_discovery",
-    "Fig4_crispr_validation",
+    "Fig1_pbmc_rescue",
+    "Fig2_crosstissue_discovery",
+    "Fig3_crispr_validation",
 ]
 
 EXPECTED_BENCHMARKS = [
@@ -1214,7 +1213,7 @@ def test_deliverables_and_structure():
     assert not missing, f"Missing or empty deliverables: {missing}"
     stale_exp = sorted(p.name for p in (REPO_ROOT / "results").glob("exp*.csv"))
     assert not stale_exp, f"Orphan legacy exp*.csv files remain in results/: {stale_exp}"
-    assert len(EXPECTED_FIGURES) == 4
+    assert len(EXPECTED_FIGURES) == 3
     print(f"[PASS] All {len(required)} deliverables verified non-empty (0 orphan exp*.csv, {len(EXPECTED_FIGURES)} figures)")
 
 

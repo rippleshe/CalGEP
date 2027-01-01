@@ -1,11 +1,11 @@
-"""Fig. 3 (CILS & CBC): Prior-free cross-tissue discovery — 3 compact UMAPs and raw-expression marker DotPlot.
+"""Fig. 2 (CILS & CBC): Prior-free cross-tissue discovery — 3 compact UMAPs and raw-expression marker DotPlot.
 
-Unified 2-tier editorial architecture (190 mm double-column, pure-black Arial):
+Unified 2-tier editorial architecture (190 mm double-column, strict 10/9/8 pt pure-black Arial):
   - Row 1 (a-c): Unsupervised CalGEP novel usage U across Baron pancreas (acinar island outlined,
     PR-AUC 0.991) and Kang PBMC autonomous split into myeloid chemokine (U1) and pan-lineage core
     ISG (U2), normalized by 98.5th pct. Zero floating corner text inside UMAP plots.
   - Row 2 (d): Full-width cross-tissue marker DotPlot colored on ONE unified raw mean log(1 + CP10K)
-    scale [0, 4.5].
+    scale [0, 4.5] (clean graphical legend only; <1.5% threshold documented in caption).
 """
 
 from __future__ import annotations
@@ -38,22 +38,22 @@ from figures._calgep_style import (
 )
 
 FIG_DIR = Path(__file__).resolve().parent
-OUT_LOCAL_PDF = FIG_DIR / "Fig3_crosstissue_discovery.pdf"
+OUT_LOCAL_PDF = FIG_DIR / "Fig2_crosstissue_discovery.pdf"
 
 
 def _norm_q(v: np.ndarray, q: float = 98.5) -> np.ndarray:
     return np.clip(v / max(float(np.percentile(v, q)), 1e-6), 0.0, 1.0)
 
 
-def _draw_cluster_ellipse(ax, x: np.ndarray, y: np.ndarray, mask: np.ndarray, pct: float = 92.0) -> None:
+def _draw_cluster_ellipse(ax, x: np.ndarray, y: np.ndarray, mask: np.ndarray, pct: float = 92.0, pad: float = 1.16) -> None:
     xm, ym = x[mask], y[mask]
     cx, cy = float(np.median(xm)), float(np.median(ym))
     d = np.hypot(xm - cx, ym - cy)
     core = d <= float(np.percentile(d, pct))
     xc, yc = xm[core], ym[core]
     ex, ey = 0.5 * (float(np.min(xc)) + float(np.max(xc))), 0.5 * (float(np.min(yc)) + float(np.max(yc)))
-    ew = max((float(np.max(xc)) - float(np.min(xc))) * 1.16, 0.8)
-    eh = max((float(np.max(yc)) - float(np.min(yc))) * 1.16, 0.8)
+    ew = max((float(np.max(xc)) - float(np.min(xc))) * pad, 0.8)
+    eh = max((float(np.max(yc)) - float(np.min(yc))) * pad, 0.8)
     ax.add_patch(Ellipse((ex, ey), width=ew, height=eh, fill=False, edgecolor=INK, ls="--", lw=0.65, alpha=0.80, zorder=6))
 
 
@@ -99,7 +99,7 @@ def main() -> None:
 
     ax_c = fig.add_subplot(gs_u[0, 2])
     scatter_activity(ax_c, kx, ky, _norm_q(u2_lym), vmax=1.0, s=4.0)
-    _draw_cluster_ellipse(ax_c, kx, ky, k_lym_s, pct=90.0)
+    _draw_cluster_ellipse(ax_c, kx, ky, k_lym_s, pct=85.0, pad=1.22)
     style_umap_frameless(ax_c, kx, ky, show_axes_L=False, pad_frac=0.08)
     ax_c.set_title(r"PBMC IFN-$\beta$: $U_2$ (core ISG)")
     panel_tag(ax_c, "c", dx=-0.06, dy=1.04)
@@ -160,22 +160,21 @@ def main() -> None:
     cb_d = fig.colorbar(sc_dot, cax=cax_d, extend="max")
     style_colorbar(cb_d, r"Mean $\log(1+\mathrm{CP10K})$", ticks=[0.0, 1.5, 3.0, 4.5])
 
-    ax_sz = fig.add_axes([0.868, 0.125, 0.126, 0.285])
+    ax_sz = fig.add_axes([0.868, 0.135, 0.126, 0.270])
     ax_sz.axis("off")
     ax_sz.text(0.45, 0.99, "Expressing", ha="center", va="top", fontsize=8.0, fontweight="bold", color=INK)
-    for y_s, pct_v, lbl_s in [(0.77, 0.25, "25%"), (0.54, 0.60, "60%"), (0.31, 1.00, "100%")]:
+    for y_s, pct_v, lbl_s in [(0.74, 0.25, "25%"), (0.49, 0.60, "60%"), (0.24, 1.00, "100%")]:
         ax_sz.scatter([0.14], [y_s], s=12.0 + 140.0 * pct_v, color="#94A3B8", edgecolor=INK, lw=0.50)
         ax_sz.text(0.38, y_s, lbl_s, ha="left", va="center", fontsize=8.0, color=INK)
-    ax_sz.scatter([0.14], [0.11], marker="x", s=18.0, color="#94A3B8", linewidths=0.85)
-    ax_sz.text(0.38, 0.11, "Unprofiled", ha="left", va="center", fontsize=8.0, color=INK)
-    ax_sz.text(0.04, -0.05, "Blank: <1.5%", ha="left", va="center", fontsize=8.0, color=INK)
+    ax_sz.scatter([0.14], [0.02], marker="x", s=18.0, color="#94A3B8", linewidths=0.85)
+    ax_sz.text(0.38, 0.02, "Unprofiled", ha="left", va="center", fontsize=8.0, color=INK)
     ax_sz.set_xlim(0, 1)
-    ax_sz.set_ylim(-0.14, 1.04)
+    ax_sz.set_ylim(-0.08, 1.04)
 
     fig.savefig(OUT_LOCAL_PDF)
-    sync_manuscript_copy(fig, OUT_LOCAL_PDF, "Fig3")
+    sync_manuscript_copy(fig, OUT_LOCAL_PDF, "Fig2")
     plt.close(fig)
-    print(f"Saved {OUT_LOCAL_PDF} + synced CILS & CBC Fig3")
+    print(f"Saved {OUT_LOCAL_PDF} + synced CILS & CBC Fig2")
 
 
 if __name__ == "__main__":

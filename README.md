@@ -144,7 +144,7 @@ CalGEP/
 │   ├── anndata_io.py          # Scanpy / AnnData adapter with gene-alignment and scale guards
 │   └── synthetic.py           # Negative-binomial synthetic open-set scRNA-seq generator
 ├── benchmarks/                # Four-cohort benchmark suites and shared reporting utilities
-├── figures/                   # Matplotlib scripts & caches for Figs. 1–4
+├── figures/                   # Matplotlib scripts & caches for Figs. 1–3
 ├── results/                   # Structured CSV outputs, SUMMARY_TABLES.md & consistency manifest
 ├── tests/                     # 30 unit tests, hygiene checks, and AnnData quickstart demo
 ├── manuscript/                # Elsevier submission sources & PDFs (CHEMOLAB & CBC)

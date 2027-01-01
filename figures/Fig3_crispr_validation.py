@@ -1,8 +1,8 @@
-"""Fig. 4 (CILS & CBC): Prior-free CRISPR guide-associated transcriptional recovery on Papalexi ECCITE-seq.
+"""Fig. 3 (CILS & CBC): Prior-free CRISPR guide-associated transcriptional recovery on Papalexi ECCITE-seq.
 
-190 mm double-column figure with unified physical ||UW||_2 scale, equal-slope diverging colorbar, & clean top baseline:
-  - Row 1 (a-c): IFNGR guides vs. NT UMAP (N = 1,200, legend cleanly tucked inside top-left whitespace so
-    panel tags a/b/c align on one horizontal baseline), CalGEP raw ||UW||_2 UMAP [0, 10], and 26-group cliff.
+190 mm double-column figure with strict 10/9/8 pt pure-black Arial, zero gridlines, & equal-slope colorbar:
+  - Row 1 (a-c): IFNGR guides vs. NT UMAP (N = 1,200), CalGEP raw ||UW||_2 UMAP [0, 10], and 26-group
+    unsupervised ranking cliff with generous clearance between panel tags and titles.
   - Row 2 (d): Canonical IFNGR target repression DotPlot across 8 groups x 10 targets (dot area = expressing
     cell fraction; dot color = strictly equal-slope signed Delta expr. vs. NT cropped to [-1.8, +0.6]).
 """
@@ -40,7 +40,7 @@ from figures._calgep_style import (
 )
 
 FIG_DIR = Path(__file__).resolve().parent
-OUT_LOCAL_PDF = FIG_DIR / "Fig4_crispr_validation.pdf"
+OUT_LOCAL_PDF = FIG_DIR / "Fig3_crispr_validation.pdf"
 
 
 def _equal_slope_cropped_diverging(vmin: float = -1.8, vmax: float = 0.6) -> ListedColormap:
@@ -67,7 +67,7 @@ def main() -> None:
     p_ko = np.array([int(r["is_ko"]) == 1 for r in pap])
     p_u = col_float(pap, "calgep_c_new")
 
-    gs_u = gridspec.GridSpec(1, 2, left=0.055, right=0.475, top=0.915, bottom=0.560, wspace=0.28)
+    gs_u = gridspec.GridSpec(1, 2, left=0.055, right=0.475, top=0.915, bottom=0.560, wspace=0.30)
     ax_a = fig.add_subplot(gs_u[0, 0])
     ax_a.scatter(px[~p_ko], py[~p_ko], c=QUIET_CELL, s=4.0, alpha=0.82, linewidths=0, zorder=1)
     ax_a.scatter(px[p_ko], py[p_ko], c=OI_VERMILION, s=3.6, alpha=0.68, linewidths=0, zorder=2)
@@ -88,7 +88,7 @@ def main() -> None:
     sc_u = scatter_activity(ax_b, px, py, p_u, vmax=10.0, s=4.4, zero_eps=0.08)
     style_umap_frameless(ax_b, px, py, show_axes_L=False, pad_frac=0.08)
     ax_b.set_title(r"CalGEP novelty $\|UW\|_2$")
-    panel_tag(ax_b, "b", dx=-0.10, dy=1.04)
+    panel_tag(ax_b, "b", dx=-0.14, dy=1.04)
 
     cax_u = fig.add_axes([0.488, 0.575, 0.010, 0.315])
     cb_u = fig.colorbar(sc_u, cax=cax_u, extend="max")
@@ -203,9 +203,9 @@ def main() -> None:
     ax_sz.set_ylim(0, 1)
 
     fig.savefig(OUT_LOCAL_PDF)
-    sync_manuscript_copy(fig, OUT_LOCAL_PDF, "Fig4")
+    sync_manuscript_copy(fig, OUT_LOCAL_PDF, "Fig3")
     plt.close(fig)
-    print(f"Saved {OUT_LOCAL_PDF} + synced CILS & CBC Fig4")
+    print(f"Saved {OUT_LOCAL_PDF} + synced CILS & CBC Fig3")
 
 
 if __name__ == "__main__":
