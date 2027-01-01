@@ -1,9 +1,11 @@
 """Fig. 1 (CILS & CBC): Overlapping-spectra unmixing and reference concentration parity (K=3, G=512).
 
 Locked Nature/Scanpy editorial design system (190 mm, strict 10/9/8 pt pure-black Arial, zero gridlines):
-  a. Four vertically stacked pure & resolved spectral tracks sharing ONE spectral-channel axis:
-     frozen reference library H1-H3, true interferent W1*, blind-OPA Fixed-H MCR-ALS (beta=0,
-     stealing H1's selective anchor peak), and blind-OPA CalGEP (beta=1, zero anchor bleed).
+  a. Four tightly stacked independent spectral track panels sharing one x-axis [0, 1] and one
+     physical loading scale [0, 0.245] (Nature / IGV track-browser style): subtle cool-gray column
+     aligns H1's selective anchor zone across all four tracks; H1's dual peaks stand out in slate
+     while H2-H3 recede; smooth solid curves with soft fills replace jagged dashes; all four track
+     labels align flush-right in open whitespace.
   b. Strictly square (aspect=1) concentration parity plot (Estimated C1 vs. True C1*, dashed y=x)
      showing all 300 samples from the identical seed-0 run: 205 unperturbed samples anchored in
      quiet neutral gray on the lower-left diagonal, and 95 perturbed active samples separating
@@ -40,11 +42,12 @@ FIG_DIR = Path(__file__).resolve().parent
 OUT_LOCAL_PDF = FIG_DIR / "Fig1_spectra_chemometrics.pdf"
 
 C_CHARCOAL = "#1A202C"
-C_REF1 = "#4A5B6C"
-C_REF2 = "#7D8E9F"
-C_REF3 = "#A0AEBC"
-C_GHOST = "#BCC7D4"
-C_FILL_TRUE = "#E5EBF1"
+C_H1 = "#334E68"
+C_H_BG = "#B8C4D0"
+C_SILH_LINE = "#9AA6B4"
+C_SILH_FILL = "#E6ECF2"
+C_ANCHOR_COL = "#F1F5F9"
+C_FRAME_LT = "#CBD5E1"
 C_NNLS = "#6E7F91"
 
 
@@ -55,6 +58,39 @@ def _col(rows: list[dict[str, str]], key: str) -> np.ndarray:
     )
 
 
+def _style_track_axis(ax, is_bottom: bool = False) -> None:
+    """Clean Nature/IGV architectural track slot with subtle light enclosure and crisp black floor."""
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(True)
+        ax.spines[side].set_edgecolor(C_FRAME_LT)
+        ax.spines[side].set_linewidth(0.50)
+    ax.spines["left"].set_visible(True)
+    ax.spines["left"].set_edgecolor(INK)
+    ax.spines["left"].set_linewidth(0.65)
+    ax.spines["bottom"].set_visible(True)
+    ax.spines["bottom"].set_edgecolor(INK if is_bottom else C_FRAME_LT)
+    ax.spines["bottom"].set_linewidth(0.75 if is_bottom else 0.55)
+
+    ax.set_xlim(0.0, 1.0)
+    ax.set_ylim(0.0, 0.245)
+    ax.set_yticks([0.0, 0.15])
+    ax.set_yticklabels(["0", "0.15"], fontsize=8.0)
+    ax.tick_params(axis="y", length=2.4, width=0.65, pad=3.0, color=INK, labelcolor=INK)
+
+    if is_bottom:
+        ax.set_xticks([0.0, 0.25, 0.50, 0.75, 1.0])
+        ax.set_xticklabels(["0", "0.25", "0.5", "0.75", "1"], fontsize=8.0)
+        ax.tick_params(axis="x", length=3.0, width=0.75, color=INK, labelcolor=INK)
+    else:
+        ax.set_xticks([])
+        ax.tick_params(axis="x", length=0)
+
+    # Consistent whisper-gray vertical alignment band for H1's selective anchor zone
+    ax.axvspan(0.055, 0.225, color=C_ANCHOR_COL, alpha=1.0, zorder=0)
+    ax.axvline(0.055, color="#DCE3EB", lw=0.50, zorder=1)
+    ax.axvline(0.225, color="#DCE3EB", lw=0.50, zorder=1)
+
+
 def main() -> None:
     apply_cbc_style()
 
@@ -62,15 +98,17 @@ def main() -> None:
     res_rows = load_csv("fig1_spectra_resolved.csv")
     par_rows = load_csv("fig1_spectra_c_parity.csv")
 
-    fig = plt.figure(figsize=(CBC_FULL_IN, 3.68))
+    fig = plt.figure(figsize=(CBC_FULL_IN, 3.76))
 
-    gs_a = gridspec.GridSpec(1, 1, left=0.175, right=0.560, top=0.870, bottom=0.155)
-    gs_b = gridspec.GridSpec(1, 1, left=0.635, right=0.985, top=0.870, bottom=0.155)
+    # Left: 4 tightly stacked architectural spectral tracks (generous 48% width)
+    gs_a = gridspec.GridSpec(
+        4, 1, left=0.090, right=0.555, top=0.845, bottom=0.150, hspace=0.16,
+    )
+    # Right: Square parity scatter (exact same top/bottom span as the 4-track stack)
+    gs_b = gridspec.GridSpec(
+        1, 1, left=0.635, right=0.985, top=0.845, bottom=0.150,
+    )
 
-    # ------------------------------------------------------------------
-    # Panel a: Four vertically stacked spectral tracks on ONE shared axis
-    # ------------------------------------------------------------------
-    ax_a = fig.add_subplot(gs_a[0, 0])
     x = _col(prof_rows, "x_axis")
     h1 = _col(prof_rows, "H1_exact")
     h2 = _col(prof_rows, "H2_exact")
@@ -81,64 +119,55 @@ def main() -> None:
     w_mcr = _col(res_rows, "W1_mcr_blind_opa")
     w_b1 = _col(res_rows, "W1_calgep_b1_opa")
 
-    scale = 0.78 / max(float(np.max(w_b1)), float(np.max(w_true)), 0.16)
-    offsets = [3.0, 2.0, 1.0, 0.0]
+    # ------------------------------------------------------------------
+    # Panel a: 4-track Nature-style spectral strip
+    # ------------------------------------------------------------------
+    ax0 = fig.add_subplot(gs_a[0, 0])
+    _style_track_axis(ax0, is_bottom=False)
+    # Background H2 & H3 as clean fine neutral contours; H1 highlighted as unified dual-peak spectrum
+    ax0.plot(x, h2, color=C_H_BG, lw=0.85, ls="-", zorder=2)
+    ax0.plot(x, h3, color=C_H_BG, lw=0.85, ls="-", zorder=2)
+    ax0.fill_between(x, 0.0, h1, color=C_H1, alpha=0.18, zorder=3)
+    ax0.plot(x, h1, color=C_H1, lw=1.25, ls="-", zorder=4)
+    ax0.text(0.140, 0.258, r"$H_1$ anchor", ha="center", va="bottom", fontsize=8.0, color=INK, clip_on=False)
+    ax0.text(0.982, 0.88, r"Reference $H_1$ ($H_2, H_3$)", transform=ax0.transAxes,
+             ha="right", va="top", fontsize=8.0, fontweight="bold", color=INK)
+    ax0.set_title("Pure and blind-resolved spectra", pad=15.0)
+    panel_tag(ax0, "a", dx=-0.16, dy=1.26)
 
-    for xv in (0.055, 0.225):
-        ax_a.axvline(xv, color="#CBD5E1", lw=0.65, ls=":", zorder=0)
-    ax_a.text(0.140, 3.88, r"$H_1$ anchor", ha="center", va="bottom", fontsize=8.0, color=INK)
+    ax1 = fig.add_subplot(gs_a[1, 0])
+    _style_track_axis(ax1, is_bottom=False)
+    ax1.fill_between(xr, 0.0, w_true, color=C_SILH_FILL, alpha=0.95, zorder=2)
+    ax1.plot(xr, w_true, color=C_CHARCOAL, lw=1.25, ls="-", zorder=3)
+    ax1.text(0.982, 0.88, r"True unknown $W_1^*$", transform=ax1.transAxes,
+             ha="right", va="top", fontsize=8.0, fontweight="bold", color=INK)
 
-    for y0 in offsets:
-        ax_a.axhline(y0, color="#DCE3EB", lw=0.60, zorder=1)
-
-    y_ref = offsets[0]
-    ax_a.fill_between(x, y_ref, y_ref + scale * h1, color=C_REF1, alpha=0.14, zorder=2)
-    ax_a.plot(x, y_ref + scale * h1, color=C_REF1, lw=1.15, ls="-", zorder=3)
-    ax_a.plot(x, y_ref + scale * h2, color=C_REF2, lw=1.00, ls="--", zorder=3)
-    ax_a.plot(x, y_ref + scale * h3, color=C_REF3, lw=1.00, ls=":", zorder=3)
-    ax_a.text(0.140, y_ref + scale * float(np.max(h1)) + 0.05, r"$H_1$", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=INK)
-    ax_a.text(0.285, y_ref + scale * float(np.max(h2)) + 0.05, r"$H_2$", ha="center", va="bottom", fontsize=8.0, color=INK)
-    ax_a.text(0.860, y_ref + scale * float(np.max(h3)) + 0.05, r"$H_3$", ha="center", va="bottom", fontsize=8.0, color=INK)
-
-    y_tru = offsets[1]
-    ax_a.fill_between(xr, y_tru, y_tru + scale * w_true, color=C_FILL_TRUE, alpha=0.95, zorder=2)
-    ax_a.plot(xr, y_tru + scale * w_true, color=C_CHARCOAL, lw=1.35, ls="-", zorder=3)
-
-    y_mcr = offsets[2]
-    ax_a.plot(xr, y_mcr + scale * w_true, color=C_GHOST, lw=0.90, ls="-", zorder=2)
-    ax_a.fill_between(
-        xr, y_mcr, y_mcr + scale * w_mcr,
-        where=(xr >= 0.04) & (xr <= 0.24),
-        color=OI_VERMILION, alpha=0.22, zorder=3,
+    ax2 = fig.add_subplot(gs_a[2, 0])
+    _style_track_axis(ax2, is_bottom=False)
+    ax2.fill_between(xr, 0.0, w_true, color=C_SILH_FILL, alpha=0.60, zorder=2)
+    ax2.plot(xr, w_true, color=C_SILH_LINE, lw=0.80, ls="-", zorder=3)
+    ax2.fill_between(xr, 0.0, w_mcr, color=OI_VERMILION, alpha=0.14, zorder=4)
+    ax2.fill_between(
+        xr, 0.0, w_mcr, where=(xr >= 0.055) & (xr <= 0.225),
+        color=OI_VERMILION, alpha=0.28, zorder=5,
     )
-    ax_a.plot(xr, y_mcr + scale * w_mcr, color=OI_VERMILION, lw=1.35, ls="--", zorder=4)
+    ax2.plot(xr, w_mcr, color=OI_VERMILION, lw=1.25, ls="-", zorder=6)
+    ax2.text(0.982, 0.88, r"MCR-ALS ($\beta = 0$)", transform=ax2.transAxes,
+             ha="right", va="top", fontsize=8.0, fontweight="bold", color=INK)
 
-    y_cal = offsets[3]
-    ax_a.plot(xr, y_cal + scale * w_true, color=C_GHOST, lw=0.90, ls="-", zorder=2)
-    ax_a.plot(xr, y_cal + scale * w_b1, color=OI_BLUE, lw=1.40, ls="-", zorder=4)
+    ax3 = fig.add_subplot(gs_a[3, 0])
+    _style_track_axis(ax3, is_bottom=True)
+    ax3.fill_between(xr, 0.0, w_true, color=C_SILH_FILL, alpha=0.60, zorder=2)
+    ax3.plot(xr, w_true, color=C_SILH_LINE, lw=0.80, ls="-", zorder=3)
+    ax3.fill_between(xr, 0.0, w_b1, color=OI_BLUE, alpha=0.16, zorder=4)
+    ax3.plot(xr, w_b1, color=OI_BLUE, lw=1.25, ls="-", zorder=5)
+    ax3.text(0.982, 0.88, r"CalGEP ($\beta = 1$)", transform=ax3.transAxes,
+             ha="right", va="top", fontsize=8.0, fontweight="bold", color=INK)
+    ax3.set_xlabel("Spectral channel")
 
-    ax_a.spines["top"].set_visible(False)
-    ax_a.spines["right"].set_visible(False)
-    ax_a.spines["left"].set_visible(False)
-    ax_a.spines["bottom"].set_visible(True)
-    ax_a.spines["bottom"].set_edgecolor(INK)
-    ax_a.spines["bottom"].set_linewidth(0.75)
-
-    ax_a.set_xlim(0.0, 1.0)
-    ax_a.set_ylim(-0.08, 4.08)
-    ax_a.set_xticks([0.0, 0.25, 0.50, 0.75, 1.0])
-    ax_a.set_xticklabels(["0", "0.25", "0.5", "0.75", "1"])
-    ax_a.set_yticks([o + 0.30 for o in offsets])
-    ax_a.set_yticklabels([
-        r"Reference $H_1$–$H_3$",
-        r"True $W_1^*$",
-        r"MCR-ALS ($\beta = 0$)",
-        r"CalGEP ($\beta = 1$)",
-    ], fontsize=8.0)
-    ax_a.tick_params(axis="y", length=0, pad=5.0)
-    ax_a.set_xlabel("Spectral channel")
-    ax_a.set_title("Stacked pure and resolved spectra")
-    panel_tag(ax_a, "a", dx=-0.41, dy=1.055)
+    # Single shared Y-axis title centered cleanly across the 4-track stack
+    fig.text(0.024, 0.498, "Unit-norm spectral loading", rotation=90,
+             ha="center", va="center", fontsize=9.0, color=INK)
 
     # ------------------------------------------------------------------
     # Panel b: Square concentration parity plot (all 300 samples, zero grid)
@@ -161,7 +190,6 @@ def main() -> None:
     ax_b.plot([0.0, lim], [0.0, lim], color=INK, lw=0.85, ls="--", zorder=2)
     ax_b.text(1.18, 1.30, r"$y = x$", ha="center", va="bottom", fontsize=8.0, color=INK, rotation=45)
 
-    # 205 unperturbed samples anchored quietly on the lower-left diagonal
     ax_b.scatter(
         c_in_true, c_in_cal,
         s=13, marker="o", color=QUIET_CELL, alpha=0.82,
@@ -194,12 +222,12 @@ def main() -> None:
     ax_b.set_yticks([0, 1, 2, 3, 4])
     ax_b.set_xlabel(r"True reference concentration $C_1^*$")
     ax_b.set_ylabel(r"Estimated concentration $\hat{C}_1$")
-    ax_b.set_title("Reference concentration parity")
+    ax_b.set_title("Reference concentration parity", pad=15.0)
     ax_b.legend(
         loc="upper left", frameon=False, fontsize=8.0,
         handletextpad=0.30, labelspacing=0.30, borderaxespad=0.40,
     )
-    panel_tag(ax_b, "b", dx=-0.22, dy=1.055)
+    panel_tag(ax_b, "b", dx=-0.22, dy=1.060)
 
     fig.savefig(OUT_LOCAL_PDF)
     sync_manuscript_copy(fig, OUT_LOCAL_PDF, "Fig1")
