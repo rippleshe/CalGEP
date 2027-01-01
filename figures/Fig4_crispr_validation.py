@@ -20,7 +20,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
-from matplotlib.colors import LinearSegmentedColormap, ListedColormap, Normalize
+from matplotlib.colors import Normalize
 import matplotlib.gridspec as gridspec
 from matplotlib.patches import Rectangle
 import matplotlib.pyplot as plt
@@ -37,6 +37,7 @@ from figures._calgep_style import (
     OI_SLATE,
     OI_VERMILION,
     apply_cbc_style,
+    build_equal_slope_diverging,
     load_csv,
     panel_tag,
     style_colorbar,
@@ -47,16 +48,6 @@ from figures._calgep_style import (
 
 FIG_DIR = Path(__file__).resolve().parent
 OUT_LOCAL_PDF = FIG_DIR / "Fig4_crispr_validation.pdf"
-
-
-def _equal_slope_cropped_diverging(vmin: float = -1.8, vmax: float = 0.6) -> ListedColormap:
-    """Strictly equal-slope diverging navy-white-crimson ramp centered at 0 over [-M, +M], cropped to [vmin, vmax]."""
-    m = max(abs(vmin), abs(vmax))
-    sym_cols = ["#08306B", "#1D619B", "#6BAED6", "#CFE3F2", "#FFFFFF", "#F8CFC4", "#EA8C6B", "#D55E00", "#7F2704"]
-    sym_cmap = LinearSegmentedColormap.from_list("sym_repress", sym_cols, N=512)
-    t_lo = (vmin + m) / (2.0 * m)
-    t_hi = (vmax + m) / (2.0 * m)
-    return ListedColormap(sym_cmap(np.linspace(t_lo, t_hi, 256)), name="cropped_equal_slope_repress")
 
 
 def main() -> None:
@@ -91,13 +82,13 @@ def main() -> None:
     for xi, tgt in enumerate(tgt_order):
         vals = by_tgt[tgt]
         is_path = xi < 5
-        col = OI_VERMILION if is_path else (INK if tgt == "NT" else OI_SLATE)
-        fill = "#F4CFCB" if is_path else "#DCE7F2"
+        col = OI_VERMILION if is_path else (INK if tgt == "NT" else "#475569")
+        fill = "#FBEBE9" if is_path else "#EDF3F8"
 
         # Subsampled single-cell cloud behind box to show responder vs. escaping bimodality
         sub = rng.choice(vals, size=min(140, len(vals)), replace=False)
         ax_a.scatter(xi + rng.uniform(-0.22, 0.22, size=len(sub)), np.clip(sub, 0.0, 12.6),
-                     s=4.0, color=col, alpha=0.22, linewidths=0, zorder=2)
+                     s=3.2, color=col, alpha=0.28, linewidths=0, zorder=2)
 
         q10, q25, q50, q75, q90 = np.percentile(vals, [10, 25, 50, 75, 90])
         ax_a.vlines(xi, q10, min(q90, 12.6), color=INK, lw=0.80, zorder=3)
@@ -264,10 +255,10 @@ def main() -> None:
         for xi, gn in enumerate(gene_names):
             mat_del[yi, xi] = lookup_delta.get((gd, gn), 0.0)
 
-    cmap_eq = _equal_slope_cropped_diverging(vmin=-1.95, vmax=0.65)
+    cmap_eq = build_equal_slope_diverging(vmin=-1.95, vmax=0.65)
     norm_eq = Normalize(vmin=-1.95, vmax=0.65)
     # Match exact equal-slope 3:1 negative-to-positive ratio on W_pm strip too
-    cmap_wpm = _equal_slope_cropped_diverging(vmin=-0.27, vmax=0.09)
+    cmap_wpm = build_equal_slope_diverging(vmin=-0.27, vmax=0.09)
     norm_wpm = Normalize(vmin=-0.27, vmax=0.09)
 
     im_wpm = ax_cw.imshow(mat_wpm, aspect="auto", cmap=cmap_wpm, norm=norm_wpm, interpolation="nearest")

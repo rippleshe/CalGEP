@@ -74,16 +74,16 @@ def main() -> None:
         is_ac = ct == "acinar"
         col = OI_VERMILION if is_ac else OI_BLUE
 
-        # Subsampled single cells behind IQR box so separation & density are visible directly
+        # Subsampled single cells behind IQR box so separation & density stay crisp in print
         sub = rng.choice(vals, size=min(90, len(vals)), replace=False)
         ax_a.scatter(xi + rng.uniform(-0.20, 0.20, size=len(sub)), np.clip(sub, 0.0, 14.8),
-                     s=4.5, color=col, alpha=0.20, linewidths=0, zorder=1)
+                     s=3.2, color=col, alpha=0.28, linewidths=0, zorder=1)
 
         q10, q25, q50, q75, q90 = np.percentile(vals, [10, 25, 50, 75, 90])
         ax_a.vlines(xi, q10, q90, color=INK, lw=0.80, zorder=2)
         ax_a.add_patch(Rectangle(
             (xi - 0.23, q25), 0.46, max(q75 - q25, 0.14),
-            facecolor=("#F4CFCB" if is_ac else "#DCE7F2"),
+            facecolor=("#FBEBE9" if is_ac else "#EDF3F8"),
             edgecolor=INK, linewidth=0.70, zorder=3,
         ))
         ax_a.hlines(q50, xi - 0.23, xi + 0.23, color=INK, lw=1.35, zorder=4)

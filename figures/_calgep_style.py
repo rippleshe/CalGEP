@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 
 import matplotlib as mpl
-from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.colors import LinearSegmentedColormap, ListedColormap
 import numpy as np
 
 FIG_DIR = Path(__file__).resolve().parent
@@ -115,9 +115,21 @@ def _build_navy_cmap() -> LinearSegmentedColormap:
 
 
 def _build_repression_cmap() -> LinearSegmentedColormap:
-    """Perceptually uniform diverging navy-white-crimson ramp centered at 0 for KO delta."""
-    cols = ["#0E3054", "#245A8E", "#70A4CE", "#D1E2F0", "#FFFFFF", "#F4CAC2", "#C0392B"]
-    return LinearSegmentedColormap.from_list("cbc_repression", cols, N=256)
+    """Strictly symmetric navy-white-crimson diverging ramp unified with CMAP_NAVY and CMAP_SEQ."""
+    cols = [
+        "#153654", "#2F6290", "#7FA6CB", "#DCE7F2",
+        "#FFFFFF",
+        "#F7D4CC", "#E3755B", "#B52328", "#5C0914",
+    ]
+    return LinearSegmentedColormap.from_list("cbc_repression", cols, N=512)
+
+
+def build_equal_slope_diverging(vmin: float, vmax: float) -> ListedColormap:
+    """Equal-slope diverging navy-white-crimson ramp centered at 0 over [-M, +M], cropped to [vmin, vmax]."""
+    m = max(abs(vmin), abs(vmax))
+    t_lo = (vmin + m) / (2.0 * m)
+    t_hi = (vmax + m) / (2.0 * m)
+    return ListedColormap(CMAP_REPRESS(np.linspace(t_lo, t_hi, 256)), name="cbc_equal_slope_repress")
 
 
 CMAP_ACTIVITY = _build_activity_cmap()
