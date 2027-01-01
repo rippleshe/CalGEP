@@ -83,7 +83,7 @@ def main() -> None:
         by_tgt[t] = np.array([float(r["novelty_norm"]) for r in cell_rows if r["gene_target"] == t])
 
     nt_q25, nt_med, nt_q75 = np.percentile(by_tgt["NT"], [25, 50, 75])
-    ax_a.axhspan(nt_q25, nt_q75, color="#EEF2F6", zorder=0)
+    ax_a.axhspan(nt_q25, nt_q75, color="#E2E8F0", zorder=0)
     ax_a.axhline(nt_med, color=OI_SLATE, ls="--", lw=0.80, zorder=1)
     ax_a.axvline(4.5, color="#CBD5E1", ls=":", lw=0.85, zorder=1)
 
@@ -137,13 +137,12 @@ def main() -> None:
     nt_val = float(next(r[score_col] for r in guide_rows if r["gene_target"] == "NT"))
 
     ax_b1.axhline(nt_val, color=OI_SLATE, ls="--", lw=0.80, zorder=1)
-    ax_b1.text(26.3, nt_val + 0.16, "NT", ha="right", va="bottom", fontsize=8.0, color=INK)
 
     # Clean dot plot without dense 26-bar forest
     m_bg = (~is_ifngr) & (np.array(targets) != "NT")
     m_nt = np.array(targets) == "NT"
     ax_b1.scatter(ranks[m_bg], vals[m_bg], s=14, color="#94A3B8", edgecolor="none", zorder=3)
-    ax_b1.scatter(ranks[m_nt], vals[m_nt], s=22, color=INK, edgecolor="white", linewidths=0.45, zorder=4)
+    ax_b1.scatter(ranks[m_nt], vals[m_nt], s=24, color=INK, edgecolor="white", linewidths=0.45, zorder=4)
     ax_b1.scatter(ranks[is_ifngr], vals[is_ifngr], s=30, color=OI_VERMILION, edgecolor="white", linewidths=0.45, zorder=5)
 
     lbl_pos = {
@@ -151,11 +150,37 @@ def main() -> None:
         "JAK2": (3.4, 5.26),
         "IFNGR2": (4.6, 4.82),
         "IFNGR1": (5.5, 4.30),
-        "IRF1": (5.8, 1.82),
-        "STAT2": (7.8, 1.25),
+        "IRF1": (5.5, 2.08),
     }
     for tgt, (tx, ty) in lbl_pos.items():
-        ax_b1.text(tx, ty, tgt, ha="left", va="center", fontsize=8.0, style="italic", color=INK)
+        if tgt == "IRF1":
+            ax_b1.annotate(
+                tgt,
+                xy=(5.0, float(vals[4])),
+                xytext=(tx, ty),
+                ha="left", va="center", fontsize=8.0, style="italic", color=INK,
+                arrowprops=dict(arrowstyle="-", color=INK, lw=0.60, shrinkA=1.5, shrinkB=3.8),
+            )
+        else:
+            ax_b1.text(tx, ty, tgt, ha="left", va="center", fontsize=8.0, style="italic", color=INK)
+
+    # Explicit unambiguous pointers for rank-6 STAT2 and rank-10 black NT baseline
+    stat2_idx = targets.index("STAT2")
+    nt_idx = targets.index("NT")
+    ax_b1.annotate(
+        "STAT2",
+        xy=(float(ranks[stat2_idx]), float(vals[stat2_idx])),
+        xytext=(10.5, 1.56),
+        ha="left", va="center", fontsize=8.0, style="italic", color=INK,
+        arrowprops=dict(arrowstyle="-", color=INK, lw=0.60, shrinkA=1.5, shrinkB=3.5),
+    )
+    ax_b1.annotate(
+        "NT (#10)",
+        xy=(float(ranks[nt_idx]), float(vals[nt_idx])),
+        xytext=(13.5, 0.34),
+        ha="left", va="center", fontsize=8.0, color=INK,
+        arrowprops=dict(arrowstyle="-", color=INK, lw=0.60, shrinkA=1.5, shrinkB=3.8),
+    )
 
     ax_b1.set_xlim(0.2, 26.8)
     ax_b1.set_ylim(0.0, 6.25)
@@ -239,8 +264,8 @@ def main() -> None:
         for xi, gn in enumerate(gene_names):
             mat_del[yi, xi] = lookup_delta.get((gd, gn), 0.0)
 
-    cmap_eq = _equal_slope_cropped_diverging(vmin=-1.8, vmax=0.6)
-    norm_eq = Normalize(vmin=-1.8, vmax=0.6)
+    cmap_eq = _equal_slope_cropped_diverging(vmin=-1.95, vmax=0.65)
+    norm_eq = Normalize(vmin=-1.95, vmax=0.65)
     # Match exact equal-slope 3:1 negative-to-positive ratio on W_pm strip too
     cmap_wpm = _equal_slope_cropped_diverging(vmin=-0.27, vmax=0.09)
     norm_wpm = Normalize(vmin=-0.27, vmax=0.09)

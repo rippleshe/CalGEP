@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](pyproject.toml)
-[![Release](https://img.shields.io/badge/Version-v1.2.0-green.svg)](https://github.com/rippleshe/CalGEP/releases)
+[![Release](https://img.shields.io/badge/Version-v1.2.1-green.svg)](https://github.com/rippleshe/CalGEP/releases)
 
 Projecting perturbed single-cell RNA-seq queries onto a frozen unperturbed gene expression program (GEP) dictionary $H \in \mathbb{R}_{\ge 0}^{K \times G}$ preserves comparable biological coordinates across experiments, yet low reconstruction error does not imply accurate reference coordinates. Whenever an unmodeled response $W^*$ shares genes with $H$, closed-set non-negative least squares (Closed-NNLS) absorbs shared expression into correlated reference usages (**coordinate leakage**) while truncating the observable residual. Opening the dictionary naively fails in reverse: single-matrix spectral denoising rules retain spurious components on unperturbed tissue carrying biological covariance and donor variation, whereas unconstrained joint expansion steals reference markers.
 
@@ -24,7 +24,7 @@ at canonical $\beta = 1$ (monotone step size $1/(1+\beta) = 1/2$) to repair leak
 
 Full per-task breakdowns, ablations, and sensitivity tables are compiled automatically in [`results/SUMMARY_TABLES.md`](results/SUMMARY_TABLES.md) and the accompanying manuscripts (`manuscript/elsevier_chemolab/` and `manuscript/elsevier_cbc/`).
 
-| Evaluation Pillar | Benchmark Scope | CalGEP (`v1.2.0`) | Primary Comparator |
+| Evaluation Pillar | Benchmark Scope | CalGEP (`v1.2.1`) | Primary Comparator |
 | :--- | :--- | :--- | :--- |
 | Synthetic overlapping spectra | $K=3, G=512, L \in \{0,1,2\}$, 5 seeds, AR(1) $\phi=0.55$ | **1%** null FP (**0/100** val.\ null); **60/60 (100%)** exact rank; blind OPA & structured init.\ span **$< 2\times 10^{-4}$** (NRMSE **0.141 / 0.239**, $\cos$ **0.99 / 0.95**) | Fixed-$H$ MCR-ALS: blind OPA NRMSE **0.49–0.70** ($\cos$ **0.88–0.92**, $H_1$ anchor theft); structured **0.115–0.656** (blind NNDSVD 0.101); Ref.\ $Q$-gate **4%** null FP; ScreeNOT **100%** |
 | Empirical null silence | 400 within-split null blocks (70 splits); disjoint $Y_{\mathrm{dict}}/Y_{\mathrm{cal}}$; 19 shifts; 12 LODO donors | **0/400** nulls; **0/10** disjoint nulls; **0/19** shifts; **0/12** LODO; **0/24** doublets | Ref.\ $Q$-gate: **9/55** nulls (**9/20** Zheng), **3/12** LODO, **0/20** Papalexi KO; ScreeNOT: **85.5%** nulls, **12/12** LODO |
@@ -144,7 +144,7 @@ CalGEP/
 │   ├── anndata_io.py          # Scanpy / AnnData adapter with gene-alignment and scale guards
 │   └── synthetic.py           # Negative-binomial synthetic open-set scRNA-seq generator
 ├── benchmarks/                # Four-cohort benchmark suites and shared reporting utilities
-├── figures/                   # Matplotlib scripts & caches for Figs. 1–4
+├── figures/                   # Matplotlib scripts & caches for Figs. 1–4 and Fig. S1
 ├── results/                   # Structured CSV outputs, SUMMARY_TABLES.md & consistency manifest
 ├── tests/                     # 30 unit tests, hygiene checks, and AnnData quickstart demo
 ├── manuscript/                # Elsevier submission sources & PDFs (CHEMOLAB & CBC)
@@ -165,7 +165,7 @@ If you use CalGEP in your research, please cite this repository (see [`CITATION.
   author  = {She, Shuo},
   title   = {CalGEP: calibrated detection and mitigation of coordinate leakage in fixed-dictionary single-cell gene program mapping},
   year    = {2026},
-  version = {1.2.0},
+  version = {1.2.1},
   url     = {https://github.com/rippleshe/CalGEP}
 }
 ```

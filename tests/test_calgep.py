@@ -53,6 +53,7 @@ EXPECTED_FIGURES = [
     "Fig2_pbmc_rescue",
     "Fig3_crosstissue_discovery",
     "Fig4_crispr_validation",
+    "FigS1_calibration_boundary",
 ]
 
 EXPECTED_BENCHMARKS = [
@@ -1201,12 +1202,14 @@ def test_deliverables_and_structure():
         "manuscript/elsevier_chemolab/supplementary.tex",
         "manuscript/elsevier_chemolab/highlights.txt",
         "manuscript/elsevier_chemolab/figures/Fig1.pdf",
+        "manuscript/elsevier_chemolab/figures/FigS1.pdf",
         "manuscript/elsevier_cbc/metrics_macros.tex",
         "manuscript/elsevier_cbc/references.bib",
         "manuscript/elsevier_cbc/main.tex",
         "manuscript/elsevier_cbc/supplementary.tex",
         "manuscript/elsevier_cbc/highlights.txt",
         "manuscript/elsevier_cbc/figures/Fig1.pdf",
+        "manuscript/elsevier_cbc/figures/FigS1.pdf",
         "README.md",
         "pyproject.toml",
         "reproduce.py",
@@ -1217,7 +1220,7 @@ def test_deliverables_and_structure():
     assert not missing, f"Missing or empty deliverables: {missing}"
     stale_exp = sorted(p.name for p in (REPO_ROOT / "results").glob("exp*.csv"))
     assert not stale_exp, f"Orphan legacy exp*.csv files remain in results/: {stale_exp}"
-    assert len(EXPECTED_FIGURES) == 4
+    assert len(EXPECTED_FIGURES) == 5
     print(f"[PASS] All {len(required)} deliverables verified non-empty (0 orphan exp*.csv, {len(EXPECTED_FIGURES)} figures)")
 
 
