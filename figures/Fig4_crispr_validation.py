@@ -67,7 +67,7 @@ def main() -> None:
     p_ko = np.array([int(r["is_ko"]) == 1 for r in pap])
     p_u = col_float(pap, "calgep_c_new")
 
-    gs_u = gridspec.GridSpec(1, 2, left=0.055, right=0.495, top=0.915, bottom=0.560, wspace=0.28)
+    gs_u = gridspec.GridSpec(1, 2, left=0.055, right=0.475, top=0.915, bottom=0.560, wspace=0.28)
     ax_a = fig.add_subplot(gs_u[0, 0])
     ax_a.scatter(px[~p_ko], py[~p_ko], c=QUIET_CELL, s=4.0, alpha=0.82, linewidths=0, zorder=1)
     ax_a.scatter(px[p_ko], py[p_ko], c=OI_VERMILION, s=3.6, alpha=0.68, linewidths=0, zorder=2)
@@ -80,8 +80,8 @@ def main() -> None:
         Line2D([0], [0], marker="o", color="none", mfc=QUIET_CELL, mec="none", ms=4.8, label="NT (600)"),
     ]
     fig.legend(
-        handles=h_u, loc="upper center", bbox_to_anchor=(0.250, 0.535),
-        ncol=2, fontsize=7.5, handletextpad=0.22, columnspacing=0.75, frameon=False,
+        handles=h_u, loc="upper center", bbox_to_anchor=(0.245, 0.535),
+        ncol=2, fontsize=8.0, handletextpad=0.25, columnspacing=0.80, frameon=False,
     )
 
     ax_b = fig.add_subplot(gs_u[0, 1])
@@ -90,14 +90,14 @@ def main() -> None:
     ax_b.set_title(r"CalGEP novelty $\|UW\|_2$")
     panel_tag(ax_b, "b", dx=-0.10, dy=1.04)
 
-    cax_u = fig.add_axes([0.506, 0.575, 0.010, 0.315])
+    cax_u = fig.add_axes([0.488, 0.575, 0.010, 0.315])
     cb_u = fig.colorbar(sc_u, cax=cax_u, extend="max")
     style_colorbar(cb_u, r"$\|UW\|_2$", ticks=[0.0, 5.0, 10.0])
 
-    # ---- Row 1 (c): 26-target-group unsupervised ranking cliff ----
+    # ---- Row 1 (c): 26-target-group unsupervised ranking cliff (zero gridlines) ----
     gs_c = gridspec.GridSpec(1, 1, left=0.635, right=0.980, top=0.915, bottom=0.560)
     ax_c = fig.add_subplot(gs_c[0, 0])
-    style_open_axes(ax_c, grid_axis="y")
+    style_open_axes(ax_c, grid_axis=None)
 
     score_col = "mean_novelty_norm" if "mean_novelty_norm" in guide_rows[0] else "mean_c_new"
     guide_rows.sort(key=lambda r: float(r[score_col]), reverse=True)
@@ -108,7 +108,7 @@ def main() -> None:
 
     nt_val = float(next(r[score_col] for r in guide_rows if r["gene_target"] == "NT"))
     ax_c.axhline(nt_val, color=INK, ls="--", lw=0.85, zorder=2)
-    ax_c.text(26.2, nt_val + 0.18, "NT", ha="right", va="bottom", fontsize=7.6, color=INK)
+    ax_c.text(26.2, nt_val + 0.18, "NT", ha="right", va="bottom", fontsize=8.0, color=INK)
 
     for rk, v, tgt, flag in zip(ranks, vals, targets, is_ifngr):
         is_nt = tgt == "NT"
@@ -130,12 +130,12 @@ def main() -> None:
     for rk, v, tgt in zip(ranks, vals, targets):
         if tgt in offsets:
             tx, ty, ha_s, va_s, tcol = offsets[tgt]
-            ax_c.text(tx, ty, tgt, ha=ha_s, va=va_s, fontsize=7.5, style="italic", color=tcol)
+            ax_c.text(tx, ty, tgt, ha=ha_s, va=va_s, fontsize=8.0, style="italic", color=tcol)
 
     ax_c.text(
         26.1, 6.18,
         "Top 5/26 targets\n" + r"$P = 1.52\times 10^{-5}$",
-        ha="right", va="top", fontsize=7.4, fontweight="bold", color=INK,
+        ha="right", va="top", fontsize=8.0, fontweight="bold", color=INK,
     )
 
     ax_c.set_xlim(0.2, 26.8)
@@ -176,9 +176,9 @@ def main() -> None:
     ax_d.set_xlim(-0.6, len(gene_names) - 0.4)
     ax_d.set_ylim(len(sel_guides) - 0.45, -0.55)
     ax_d.set_xticks(np.arange(len(gene_names)))
-    ax_d.set_xticklabels(gene_names, rotation=38, ha="right", fontsize=8.2, style="italic")
+    ax_d.set_xticklabels(gene_names, rotation=38, ha="right", fontsize=8.0, style="italic")
     ax_d.set_yticks(np.arange(len(sel_guides)))
-    ax_d.set_yticklabels(sel_guides, fontsize=8.2)
+    ax_d.set_yticklabels(sel_guides, fontsize=8.0)
     for i, lbl in enumerate(ax_d.get_yticklabels()):
         if sel_guides[i] != "NT":
             lbl.set_style("italic")
@@ -195,10 +195,10 @@ def main() -> None:
 
     ax_sz = fig.add_axes([0.905, 0.145, 0.092, 0.255])
     ax_sz.axis("off")
-    ax_sz.text(0.48, 0.96, "Expressing", ha="center", va="top", fontsize=7.8, fontweight="bold", color=INK)
+    ax_sz.text(0.48, 0.96, "Expressing", ha="center", va="top", fontsize=8.0, fontweight="bold", color=INK)
     for y_s, pct_s, lbl_s in [(0.70, 0.25, "25%"), (0.42, 0.60, "60%"), (0.12, 1.00, "100%")]:
         ax_sz.scatter([0.18], [y_s], s=16.0 + 165.0 * pct_s, color="#94A3B8", edgecolor=INK, lw=0.50)
-        ax_sz.text(0.54, y_s, lbl_s, ha="left", va="center", fontsize=7.6, color=INK)
+        ax_sz.text(0.54, y_s, lbl_s, ha="left", va="center", fontsize=8.0, color=INK)
     ax_sz.set_xlim(0, 1)
     ax_sz.set_ylim(0, 1)
 

@@ -109,7 +109,7 @@ def main() -> None:
     style_colorbar(cb_u, r"$U / P_{98.5}$ (rel. usage)", ticks=[0.0, 0.5, 1.0])
 
     # ---- Row 2 (d): Cross-Tissue Marker DotPlot on UNIFIED raw log(1+CP10K) scale ----
-    gs_dot = gridspec.GridSpec(1, 1, left=0.195, right=0.775, top=0.395, bottom=0.145)
+    gs_dot = gridspec.GridSpec(1, 1, left=0.195, right=0.758, top=0.395, bottom=0.145)
     ax_d = fig.add_subplot(gs_dot[0, 0])
 
     core_rows = [r for r in dot_rows if int(r["group_idx"]) < 5 and int(r["gene_idx"]) < 12]
@@ -149,26 +149,26 @@ def main() -> None:
     ax_d.set_xticks(np.arange(n_gene))
     ax_d.set_xticklabels([g[1] for g in genes], rotation=38, ha="right", fontsize=8.0, style="italic")
     ax_d.set_yticks(np.arange(n_grp))
-    ax_d.set_yticklabels([g[1] for g in groups], fontsize=8.1)
+    ax_d.set_yticklabels([g[1] for g in groups], fontsize=8.0)
     style_matrix_axes(ax_d)
 
     for mlbl, mx in [("Myeloid IFN", 1.5), ("Core ISG", 5.5), ("Unseen acinar", 9.5)]:
-        ax_d.text(mx, -0.78, mlbl, ha="center", va="bottom", fontsize=8.3, fontweight="bold", color=INK)
+        ax_d.text(mx, -0.78, mlbl, ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=INK)
     panel_tag(ax_d, "d", dx=-0.275, dy=1.14)
 
-    cax_d = fig.add_axes([0.796, 0.148, 0.011, 0.244])
+    cax_d = fig.add_axes([0.778, 0.148, 0.011, 0.244])
     cb_d = fig.colorbar(sc_dot, cax=cax_d, extend="max")
     style_colorbar(cb_d, r"Mean $\log(1+\mathrm{CP10K})$", ticks=[0.0, 1.5, 3.0, 4.5])
 
-    ax_sz = fig.add_axes([0.885, 0.125, 0.112, 0.285])
+    ax_sz = fig.add_axes([0.868, 0.125, 0.126, 0.285])
     ax_sz.axis("off")
-    ax_sz.text(0.45, 0.99, "Expressing", ha="center", va="top", fontsize=7.9, fontweight="bold", color=INK)
+    ax_sz.text(0.45, 0.99, "Expressing", ha="center", va="top", fontsize=8.0, fontweight="bold", color=INK)
     for y_s, pct_v, lbl_s in [(0.77, 0.25, "25%"), (0.54, 0.60, "60%"), (0.31, 1.00, "100%")]:
-        ax_sz.scatter([0.16], [y_s], s=12.0 + 140.0 * pct_v, color="#94A3B8", edgecolor=INK, lw=0.50)
-        ax_sz.text(0.44, y_s, lbl_s, ha="left", va="center", fontsize=7.5, color=INK)
-    ax_sz.scatter([0.16], [0.11], marker="x", s=18.0, color="#94A3B8", linewidths=0.85)
-    ax_sz.text(0.44, 0.11, "Unprofiled", ha="left", va="center", fontsize=7.3, color=INK)
-    ax_sz.text(0.05, -0.05, "Blank: <1.5%", ha="left", va="center", fontsize=7.2, color=INK)
+        ax_sz.scatter([0.14], [y_s], s=12.0 + 140.0 * pct_v, color="#94A3B8", edgecolor=INK, lw=0.50)
+        ax_sz.text(0.38, y_s, lbl_s, ha="left", va="center", fontsize=8.0, color=INK)
+    ax_sz.scatter([0.14], [0.11], marker="x", s=18.0, color="#94A3B8", linewidths=0.85)
+    ax_sz.text(0.38, 0.11, "Unprofiled", ha="left", va="center", fontsize=8.0, color=INK)
+    ax_sz.text(0.04, -0.05, "Blank: <1.5%", ha="left", va="center", fontsize=8.0, color=INK)
     ax_sz.set_xlim(0, 1)
     ax_sz.set_ylim(-0.14, 1.04)
 

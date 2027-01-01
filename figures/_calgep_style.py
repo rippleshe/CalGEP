@@ -127,7 +127,7 @@ CMAP_REPRESS = _build_repression_cmap()
 
 
 def apply_cbc_style() -> None:
-    """Apply strict Elsevier CBC typography: pure black Arial >= 8.5 pt, clean vector PDF."""
+    """Apply strict 3-tier Nature/Scanpy editorial Arial typography (10/9/8 pt), zero grid default."""
     mpl.rcParams.update({
         "font.family": "sans-serif",
         "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
@@ -137,20 +137,20 @@ def apply_cbc_style() -> None:
         "mathtext.bf": "Arial:bold",
         "mathtext.sf": "Arial",
         "mathtext.default": "regular",
-        "font.size": 9.0,
-        "axes.titlesize": 9.5,
+        "font.size": 8.0,
+        "axes.titlesize": 9.0,
         "axes.titleweight": "bold",
         "axes.titlepad": 5.5,
         "axes.labelsize": 9.0,
         "axes.labelweight": "normal",
         "axes.labelpad": 4.0,
-        "legend.fontsize": 8.5,
+        "legend.fontsize": 8.0,
         "legend.frameon": False,
-        "legend.handlelength": 1.35,
-        "legend.handletextpad": 0.40,
+        "legend.handlelength": 1.30,
+        "legend.handletextpad": 0.35,
         "legend.columnspacing": 0.95,
-        "xtick.labelsize": 8.5,
-        "ytick.labelsize": 8.5,
+        "xtick.labelsize": 8.0,
+        "ytick.labelsize": 8.0,
         "axes.linewidth": 0.75,
         "axes.edgecolor": INK,
         "text.color": INK,
@@ -230,13 +230,13 @@ def style_umap_frameless(
             clip_on=False,
         )
         ax.text(x0 + arm * 0.50, y0 - 0.025, "UMAP 1", transform=ax.transAxes,
-                ha="center", va="top", fontsize=7.5, color=INK, clip_on=False)
+                ha="center", va="top", fontsize=8.0, color=INK, clip_on=False)
         ax.text(x0 - 0.028, y0 + arm * 0.50, "UMAP 2", transform=ax.transAxes,
-                ha="right", va="center", rotation=90, fontsize=7.5, color=INK, clip_on=False)
+                ha="right", va="center", rotation=90, fontsize=8.0, color=INK, clip_on=False)
 
 
-def panel_tag(ax, letter: str, dx: float = -0.08, dy: float = 1.04, fontsize: float = 11.0) -> None:
-    """Crisp bold lowercase black panel letter outside top-left of axes."""
+def panel_tag(ax, letter: str, dx: float = -0.08, dy: float = 1.04, fontsize: float = 10.0) -> None:
+    """Crisp bold lowercase black panel letter (locked 10 pt) outside top-left of axes."""
     ax.text(
         dx, dy, letter,
         transform=ax.transAxes,
@@ -246,14 +246,14 @@ def panel_tag(ax, letter: str, dx: float = -0.08, dy: float = 1.04, fontsize: fl
     )
 
 
-def style_colorbar(cb, label: str, ticks: list[float] | None = None, labelpad: float = 3.5) -> None:
-    """Crisp black publication colorbar meeting Elsevier CBC >= 8 pt lettering."""
+def style_colorbar(cb, label: str, ticks: list[float] | None = None, labelpad: float = 4.0) -> None:
+    """Crisp black publication colorbar locked to 8 pt ticks / 9 pt label."""
     cb.outline.set_edgecolor(INK)
-    cb.outline.set_linewidth(0.60)
+    cb.outline.set_linewidth(0.65)
     if ticks is not None:
         cb.set_ticks(ticks)
     cb.ax.tick_params(labelsize=8.0, length=2.5, width=0.65, color=INK, labelcolor=INK)
-    cb.set_label(label, fontsize=8.5, color=INK, labelpad=labelpad)
+    cb.set_label(label, fontsize=9.0, color=INK, labelpad=labelpad)
 
 
 def scatter_activity(
