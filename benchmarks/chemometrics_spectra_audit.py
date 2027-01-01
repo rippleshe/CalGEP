@@ -1123,11 +1123,87 @@ def run_blind_opa_and_resolved_spectra(out_dir: Path) -> tuple[pd.DataFrame, pd.
     return df_opa, df_res
 
 
+def _nb1000_papalexi_worker(sd: int) -> list[dict]:
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    os.environ["MKL_NUM_THREADS"] = "1"
+    warnings.filterwarnings("ignore", category=ConvergenceWarning)
+    warnings.filterwarnings("ignore", category=FutureWarning)
+    Xp, _, obsp = load_h5ad_filtered(DATA_RAW_DIR / "papalexi_eccite.h5ad", min_frac=0.0, sparse_csr=True, return_linear=False)
+    tgt = obsp["gene_target"].astype(str).values
+    p_nt = np.where(tgt == "NT")[0]
+    p_ko = np.where(np.isin(tgt, ["IFNGR1", "IFNGR2", "JAK2", "STAT1", "IRF1"]))[0]
+    rng = np.random.default_rng(7500 + sd)
+    perm_c = rng.permutation(p_nt)
+    ref_i, pool_c = perm_c[:1200], perm_c[1200:]
+    gm = ref_gene_mask(Xp[ref_i], min_frac=0.01)
+    Xr = slice_genes(Xp[ref_i], gm, to_dense_f64=True)
+    Cr, Hr, Rr = build_reference_atlas(Xr, k_ref=6, seed=sd)
+    sk = build_reference_sketch(Xr, Hr, C_ref=Cr, seed=sd)
+    out = []
+    for prev in (0.20, 0.50):
+        n_q = 1000
+        n_p = int(round(n_q * prev))
+        qi = np.concatenate([rng.choice(pool_c, n_q - n_p, replace=False), rng.choice(p_ko, n_p, replace=False)])
+        Xq = slice_genes(Xp[qi], gm, to_dense_f64=True)
+        r_1k = _eval_fullgene_vs_sketch_case(
+            "Papalexi_ECCITE", "LowPrev_Power", f"s{sd}_prev{int(prev*100)}", False,
+            7600 + sd * 10 + int(prev * 100), Xq, Hr, Rr, sk, n_draws=1000,
+        )
+        r_1k["n_draws"] = 1000
+        out.append(r_1k)
+        print(f"  [nb1000] Papalexi s{sd}_prev{int(prev*100)}: fg={r_1k['trig_s1_fg']}, sk={r_1k['trig_s1_sk']}, ratio={r_1k['tau_s1_sk_over_fg']:.3f}", flush=True)
+    return out
+
+
+def run_fullgene_nb1000_boundary_audit(out_dir: Path) -> pd.DataFrame:
+    """Verify whether boundary flips in Table S14C (Papalexi 20%/50% and Synth G=512 weak amp=0.55)
+    persist at N_b = 1,000 draws, separating structural BBP-sketch margin from Monte Carlo quantile variance.
+    """
+    t0 = time.perf_counter()
+    warnings.filterwarnings("ignore", category=ConvergenceWarning)
+    warnings.filterwarnings("ignore", category=FutureWarning)
+    rows: list[dict] = []
+    print("[audit_fg_nb1000] Running parallel N_b=1,000 check on Table S14C boundary cases (Synth weak + Papalexi 20%/50%)...", flush=True)
+
+    # 1. Synthetic G=512 weak amp=0.55 (5 seeds)
+    H_ex, W_ex, _ = make_spectral_dictionary(g=512, anchor_mode="exact_compact", overlap_level=0.55)
+    for seed in range(5):
+        sim_ref = simulate_spectral_cohort(H_ex, W_ex, n_ref=400, n_q=250, l_true=0, noise_sigma=0.055, ar_phi=0.55, seed=1000 + seed)
+        Y = sim_ref["Y"]
+        C_y = fit_nnls_batch(Y, H_ex)
+        R_y = Y - C_y @ H_ex
+        sk = build_reference_sketch(Y, H_ex, C_ref=C_y, seed=seed)
+        q_seed = 2000 + seed * 600 + 55 * 30
+        sim_q = simulate_spectral_cohort(
+            H_ex, W_ex, n_ref=10, n_q=250, l_true=1,
+            amp=0.55, frac_active=0.15, noise_sigma=0.055, ar_phi=0.55, seed=q_seed,
+        )
+        r_1k = _eval_fullgene_vs_sketch_case(
+            "Synth_Spectra_G512", "Weak_Pert", f"s{seed}_pert_amp0.55_15pct", False, q_seed,
+            sim_q["X"], H_ex, R_y, sk, n_draws=1000,
+        )
+        r_1k["n_draws"] = 1000
+        rows.append(r_1k)
+    print(f"  [nb1000] Finished 5 synth weak cases in {time.perf_counter() - t0:.1f}s", flush=True)
+
+    # 2. Papalexi ECCITE-seq 20% and 50% (3 seeds in parallel)
+    with ProcessPoolExecutor(max_workers=3) as pool:
+        for res_list in pool.map(_nb1000_papalexi_worker, range(3)):
+            rows.extend(res_list)
+
+    df_1k = pd.DataFrame(rows)
+    df_1k.to_csv(res_path("fullgene_q_vs_sigma1_nb1000.csv", base_dir=out_dir, mkdir=True), index=False)
+    print(f"[audit_fg_nb1000] Saved {len(df_1k)} rows in {time.perf_counter() - t0:.1f}s", flush=True)
+    print(df_1k[["cohort", "scenario", "s1_obs_fg", "tau_s1_fg", "tau_s1_sk", "tau_s1_sk_over_fg", "trig_s1_fg", "trig_s1_sk", "trig_q_fg", "trig_q_sk"]].to_string(index=False))
+    return df_1k
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Synthetic non-negative overlapping spectra benchmark & v1.1.1 audits.")
     parser.add_argument(
         "--suite",
-        choices=["all", "spectra", "audit_v111", "init_audit", "val_null", "fg_q_audit", "blind_opa"],
+        choices=["all", "spectra", "audit_v111", "init_audit", "val_null", "fg_q_audit", "fg_nb1000", "blind_opa"],
         default="all",
     )
     parser.add_argument("--out-dir", type=Path, default=RESULTS_DIR)
@@ -1142,6 +1218,8 @@ def main() -> None:
         run_val_null_gate_audit(args.out_dir)
     if args.suite in ("all", "audit_v111", "fg_q_audit"):
         run_fullgene_q_vs_sigma1_audit(args.out_dir)
+    if args.suite in ("all", "fg_nb1000"):
+        run_fullgene_nb1000_boundary_audit(args.out_dir)
     if args.suite in ("all", "blind_opa"):
         run_blind_opa_and_resolved_spectra(args.out_dir)
 

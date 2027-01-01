@@ -27,13 +27,18 @@ def sync_result_caches() -> None:
         ("null_covariate_stress.csv", "fig2_covariate_stress.csv"),
         ("donor_lodo_null_and_rare.csv", "fig2_lodo_audit.csv"),
         ("ref_q_gate_comparison.csv", "fig1_ref_q_comparison.csv"),
+        ("fullgene_q_vs_sigma1_audit.csv", "fig1_fullgene_parity.csv"),
+        ("fullgene_q_vs_sigma1_nb1000.csv", "fig1_fullgene_nb1000.csv"),
         ("chemometrics_spectra_profiles.csv", "fig1_spectra_profiles.csv"),
         ("chemometrics_spectra_gate.csv", "fig1_spectra_gate.csv"),
         ("chemometrics_spectra_band.csv", "fig1_spectra_band.csv"),
+        ("chemometrics_spectra_beta.csv", "fig1_spectra_beta.csv"),
+        ("chemometrics_spectra_init_summary.csv", "fig1_spectra_init_summary.csv"),
         ("chemometrics_spectra_recovery.csv", "fig1_spectra_recovery.csv"),
         ("chemometrics_spectra_rank.csv", "fig1_spectra_rank.csv"),
         ("chemometrics_spectra_blind_opa.csv", "fig1_spectra_blind_opa.csv"),
         ("chemometrics_spectra_resolved.csv", "fig1_spectra_resolved.csv"),
+        ("wpm_subspace_audit.csv", "fig4_wpm_subspace_audit.csv"),
         ("real_leakage_donor_stats.csv", "fig3_donor_repair.csv"),
         ("lodo_repair_vs_shrinkage.csv", "fig3_lodo_repair_vs_shrinkage.csv"),
         ("monocyte_precision_recall_audit.csv", "fig3_monocyte_pr_audit.csv"),
@@ -723,6 +728,184 @@ def build_supp_caches() -> None:
     }).to_csv(CACHE_DIR / "fig1_spectra_c_parity.csv", index=False)
 
 
+def build_fig3_and_fig4_discovery_caches() -> None:
+    """Build donor-aware lineage usage, tissue-specific expression+W heatmaps (Fig. 3),
+    and full-cohort per-target single-cell novelty + W_pm target strip caches (Fig. 4).
+    """
+    from benchmarks.lib.datasets import (
+        DATA_RAW_DIR,
+        build_reference_atlas,
+        load_baron_donors,
+        load_h5ad_filtered,
+        load_kang_with_donors,
+        ref_gene_mask,
+        slice_genes,
+    )
+
+    print("[discovery] Building Fig. 3 (Baron 6-lineage + Kang 7-lineage donor usage + tissue W/expr heatmaps)...", flush=True)
+    # --- A. Baron pancreas 6-lineage usage (with 4 real human donors) + learned W_acinar strip ---
+    # Align Baron donors to the 2,448-gene main pancreas panel so all metrics match Section 3.3 exactly.
+    ad_p = ad.read_h5ad(DATA_RAW_DIR / "pancreas.h5ad")
+    panel_2448 = set(ad_p.var_names.astype(str))
+    del ad_p
+    Xb_all, genes_b_all, obs_b = load_baron_donors(min_frac=None, sparse_csr=True)
+    keep_panel = np.array([g in panel_2448 for g in genes_b_all], dtype=bool)
+    Xb_pan = slice_genes(Xb_all, keep_panel, to_dense_f64=False)
+    genes_b = genes_b_all[keep_panel]
+    ct_b = obs_b["cell_type"].astype(str).values
+    don_b = obs_b["donor"].astype(str).values
+    six_cts = ["acinar", "ductal", "alpha", "beta", "delta", "gamma"]
+    mb = np.isin(ct_b, six_cts)
+    Xb_6 = Xb_pan[mb].toarray().astype(np.float64)
+    ct_b6, don_b6 = ct_b[mb], don_b[mb]
+    rng_b = np.random.default_rng(42)
+    seen_b = np.where(ct_b6 != "acinar")[0]
+    uns_b = np.where(ct_b6 == "acinar")[0]
+    pb = rng_b.permutation(seen_b)
+    ref_b, held_b = pb[:3000], pb[3000:]
+    Cr_b, Hr_b, _ = build_reference_atlas(Xb_6[ref_b], k_ref=10, seed=42)
+    sk_b = build_reference_sketch(Xb_6[ref_b], Hr_b, C_ref=Cr_b, seed=42)
+    qb_idx = np.concatenate([rng_b.choice(held_b, size=1275, replace=False), rng_b.choice(uns_b, size=225, replace=False)])
+    Xqb = Xb_6[qb_idx]
+    res_b = fit_calgep(Xqb, Hr_b, ref_sketch=sk_b, seed=42)
+    W_ac = res_b["H_new"][0] / max(float(np.linalg.norm(res_b["H_new"][0])), 1e-12)
+    u_ac = res_b["novelty_score"]
+    pd.DataFrame({
+        "donor": don_b6[qb_idx],
+        "cell_type": ct_b6[qb_idx],
+        "is_unseen": (ct_b6[qb_idx] == "acinar").astype(int),
+        "calgep_u": u_ac,
+    }).to_csv(CACHE_DIR / "fig3_baron_lineage_usage.csv", index=False)
+
+    # Select 4 acinar markers + 4 clean seen pancreas markers (ductal & endocrine) present in panel
+    gmap_b = {g: i for i, g in enumerate(genes_b)}
+    ac_genes = [g for g in ["CELA3B", "PLA2G1B", "CELA2A", "CPB1"] if g in gmap_b]
+    seen_cands = ["KRT19", "CFTR", "GAD2", "PCSK1", "SPP1", "SOX9", "CDKN1C", "PEG10"]
+    seen_genes = [g for g in seen_cands if g in gmap_b][:4]
+    pan_genes = ac_genes + seen_genes
+    pan_mods = (["Unseen acinar"] * len(ac_genes)) + (["Seen pancreas"] * len(seen_genes))
+    pan_rows = []
+    pan_groups = [
+        ("Acinar (unseen)", ct_b6[qb_idx] == "acinar"),
+        ("Ductal (seen)", ct_b6[qb_idx] == "ductal"),
+        ("Endocrine (seen)", np.isin(ct_b6[qb_idx], ["alpha", "beta", "delta", "gamma"])),
+    ]
+    for g_idx, (g_nm, mod_nm) in enumerate(zip(pan_genes, pan_mods)):
+        ci = gmap_b[g_nm]
+        for grp_i, (grp_lbl, gmask) in enumerate(pan_groups):
+            pan_rows.append({
+                "group_idx": grp_i,
+                "group": grp_lbl,
+                "gene_idx": g_idx,
+                "gene": g_nm,
+                "module": mod_nm,
+                "mean_expr": float(Xqb[gmask, ci].mean()),
+                "w_loading": float(W_ac[ci]),
+            })
+    pd.DataFrame(pan_rows).to_csv(CACHE_DIR / "fig3_pancreas_heatmap.csv", index=False)
+
+    # --- B. Kang PBMC 7-lineage donor-paired Control vs IFN-beta (U1, U2) + PBMC W/expr heatmap ---
+    Xk_all, genes_k_all, obs_k = load_kang_with_donors(min_frac=0.0, sparse_csr=True)
+    y_k = (obs_k["condition"].astype(str).values == "stimulated").astype(int)
+    ct_k = obs_k["cell_type"].astype(str).values
+    don_k = obs_k["donor"].astype(str).values
+    rng_k = np.random.default_rng(42)
+    ctrl_k, stim_k = np.where(y_k == 0)[0], np.where(y_k == 1)[0]
+    perm_ck = rng_k.permutation(ctrl_k)
+    ref_k, held_ck = perm_ck[:3000], perm_ck[3000:]
+    gk = ref_gene_mask(Xk_all[ref_k], min_frac=0.01)
+    genes_k = genes_k_all[gk]
+    gmap_k = {g: i for i, g in enumerate(genes_k)}
+    Xr_k = slice_genes(Xk_all[ref_k], gk, to_dense_f64=True)
+    Cr_k, Hr_k, _ = build_reference_atlas(Xr_k, k_ref=10, seed=42)
+    sk_k = build_reference_sketch(Xr_k, Hr_k, C_ref=Cr_k, seed=42)
+    qk_idx = np.concatenate([rng_k.choice(held_ck, size=1500, replace=False), rng_k.choice(stim_k, size=1500, replace=False)])
+    Xqk = slice_genes(Xk_all[qk_idx], gk, to_dense_f64=True)
+    res_k = fit_calgep(Xqk, Hr_k, ref_sketch=sk_k, seed=42)
+    C_new_k, H_new_k = res_k["C_new"], res_k["H_new"]
+    mye_m = np.isin(ct_k[qk_idx], ["CD14+Mono", "FCGR3A+Mono", "Dendritic"]) & (y_k[qk_idx] == 1)
+    idx_mye = int(np.argmax([C_new_k[mye_m, j].mean() for j in range(C_new_k.shape[1])]))
+    idx_lym = 1 - idx_mye if C_new_k.shape[1] >= 2 else 0
+    W1_k = H_new_k[idx_mye] / max(float(np.linalg.norm(H_new_k[idx_mye])), 1e-12)
+    W2_k = H_new_k[idx_lym] / max(float(np.linalg.norm(H_new_k[idx_lym])), 1e-12)
+
+    pd.DataFrame({
+        "donor": don_k[qk_idx],
+        "condition": np.where(y_k[qk_idx] == 1, "IFN-beta", "Control"),
+        "cell_type": ct_k[qk_idx],
+        "u1_myeloid": C_new_k[:, idx_mye],
+        "u2_core_isg": C_new_k[:, idx_lym],
+    }).to_csv(CACHE_DIR / "fig3_kang_lineage_usage.csv", index=False)
+
+    pbmc_mye_g = [g for g in ["CXCL10", "APOBEC3A", "IDO1", "RSAD2"] if g in gmap_k]
+    pbmc_isg_g = [g for g in ["ISG15", "IFI6", "IFIT3", "IFIT1"] if g in gmap_k]
+    pbmc_genes = pbmc_mye_g + pbmc_isg_g
+    pbmc_mods = (["Myeloid IFN"] * len(pbmc_mye_g)) + (["Core ISG"] * len(pbmc_isg_g))
+    k_mye_set = {"CD14+Mono", "FCGR3A+Mono", "Dendritic"}
+    pbmc_groups = [
+        ("PBMC unstim.", y_k[qk_idx] == 0),
+        ("PBMC myeloid IFN", (y_k[qk_idx] == 1) & np.isin(ct_k[qk_idx], list(k_mye_set))),
+        ("PBMC lymphoid IFN", (y_k[qk_idx] == 1) & (~np.isin(ct_k[qk_idx], list(k_mye_set)))),
+    ]
+    pbmc_rows = []
+    for g_idx, (g_nm, mod_nm) in enumerate(zip(pbmc_genes, pbmc_mods)):
+        ci = gmap_k[g_nm]
+        for grp_i, (grp_lbl, gmask) in enumerate(pbmc_groups):
+            pbmc_rows.append({
+                "group_idx": grp_i,
+                "group": grp_lbl,
+                "gene_idx": g_idx,
+                "gene": g_nm,
+                "module": mod_nm,
+                "mean_expr": float(Xqk[gmask, ci].mean()),
+                "w1_loading": float(W1_k[ci]),
+                "w2_loading": float(W2_k[ci]),
+            })
+    pd.DataFrame(pbmc_rows).to_csv(CACHE_DIR / "fig3_pbmc_heatmap.csv", index=False)
+
+    # --- C. Papalexi ECCITE-seq full-cohort per-target single-cell novelty & W_pm target strip (Fig. 4) ---
+    print("[discovery] Building Fig. 4 (Papalexi full-cohort per-target novelty distributions + W_pm target strip)...", flush=True)
+    Xp_all, genes_p_all, obs_p = load_h5ad_filtered(DATA_RAW_DIR / "papalexi_eccite.h5ad", min_frac=0.0, sparse_csr=True, return_linear=False)
+    tgt_p = obs_p["gene_target"].astype(str).values
+    rep_p = obs_p["replicate"].astype(str).values
+    rng_p = np.random.default_rng(42)
+    nt_p = np.where(tgt_p == "NT")[0]
+    perm_cp = rng_p.permutation(nt_p)
+    ref_p = perm_cp[:1000]
+    gp = ref_gene_mask(Xp_all[ref_p], min_frac=0.01)
+    genes_p = genes_p_all[gp]
+    Xr_p = slice_genes(Xp_all[ref_p], gp, to_dense_f64=True)
+    Cr_p, Hr_p, _ = build_reference_atlas(Xr_p, k_ref=6, seed=42)
+    sk_p = build_reference_sketch(Xr_p, Hr_p, C_ref=Cr_p, seed=42)
+
+    eval_all_idx = np.where(~np.isin(np.arange(Xp_all.shape[0]), ref_p))[0]
+    X_all25 = slice_genes(Xp_all[eval_all_idx], gp)
+    res_all25 = fit_calgep(X_all25, Hr_p, ref_sketch=sk_p, seed=42)
+    sc_all25 = res_all25["novelty_score"]
+    tgt_ev = tgt_p[eval_all_idx]
+    rep_ev = rep_p[eval_all_idx]
+    key_targets = ["STAT1", "JAK2", "IFNGR2", "IFNGR1", "IRF1", "STAT2", "MYC", "NT"]
+    km = np.isin(tgt_ev, key_targets)
+    pd.DataFrame({
+        "gene_target": tgt_ev[km],
+        "replicate": rep_ev[km],
+        "novelty_norm": sc_all25[km],
+    }).to_csv(CACHE_DIR / "fig4_papalexi_cell_novelty.csv", index=False)
+
+    # W_pm signed loading on the 10 canonical IFNGR target genes (oriented so negative = repression)
+    df_de_p = pd.read_csv(res_path("papalexi_independent_de_genes.csv"))
+    wpm_map = dict(zip(df_de_p["gene"].astype(str), df_de_p["h_signed"].to_numpy(float)))
+    if float(np.corrcoef(df_de_p["ind_rep_logfc"].to_numpy(float), df_de_p["h_signed"].to_numpy(float))[0, 1]) < 0.0:
+        wpm_map = {k: -v for k, v in wpm_map.items()}
+    cand_targets = ["CD74", "HLA-DRA", "TAP1", "GBP1", "GBP5", "WARS", "CXCL10", "IRF1", "STAT1", "PSMB9"]
+    wpm_rows = [
+        {"gene_idx": idx, "gene": g, "w_pm": float(wpm_map.get(g, 0.0))}
+        for idx, g in enumerate(cand_targets)
+    ]
+    pd.DataFrame(wpm_rows).to_csv(CACHE_DIR / "fig4_papalexi_wpm_targets.csv", index=False)
+    print(f"  Saved Fig. 3 (Baron {len(qb_idx)} cells, Kang {len(qk_idx)} cells, {len(pan_genes)}/{len(pbmc_genes)} genes) & Fig. 4 ({int(km.sum())} cells)", flush=True)
+
+
 def main() -> None:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     if "--results-only" in sys.argv:
@@ -731,9 +914,15 @@ def main() -> None:
     if "--fig1-only" in sys.argv:
         build_fig1_and_s1_caches()
         return
+    if "--discovery-caches" in sys.argv:
+        build_fig3_and_fig4_discovery_caches()
+        sync_result_caches()
+        print("[DONE] Discovery & result caches refreshed in", CACHE_DIR, flush=True)
+        return
     if "--fast-caches" in sys.argv:
         build_fig3_dictionary_caches()
         build_fig4_biology_caches()
+        build_fig3_and_fig4_discovery_caches()
         build_supp_caches()
         sync_result_caches()
         print("[DONE] Fast visual caches refreshed in", CACHE_DIR, flush=True)
@@ -742,6 +931,7 @@ def main() -> None:
     build_fig2_multicohort_caches()
     build_fig3_dictionary_caches()
     build_fig4_biology_caches()
+    build_fig3_and_fig4_discovery_caches()
     build_supp_caches()
     sync_result_caches()
     print("[DONE] All visual caches written to", CACHE_DIR, flush=True)

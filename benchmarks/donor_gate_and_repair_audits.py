@@ -1480,8 +1480,10 @@ def run_disjoint_cal_neff_monocyte_audit(out_dir: Path) -> None:
     df_neff = pd.DataFrame(neff_rows)
     df_neff.to_csv(res_path("neff_covariate_audit.csv", base_dir=out_dir, mkdir=True), index=False)
 
-    # --- (C) Full Monocyte Precision / Recall / F1 + Macro-F1 / Micro-F1 on Kang Pure-100% ---
+    # --- (C) Full Monocyte Precision / Recall / F1 + Unified 5-Seed 7x7 Confusion Matrix on Kang Pure-100% ---
     mono_rows: list[dict] = []
+    ct_order_7 = ["CD14+Mono", "FCGR3A+Mono", "Dendritic", "CD4T", "CD8T", "B", "NK"]
+    conf_counts: dict[str, np.ndarray] = {}
     for seed in range(5):
         rng_m = np.random.default_rng(8400 + seed)
         perm_c = rng_m.permutation(ctrl_k)
@@ -1516,6 +1518,13 @@ def run_disjoint_cal_neff_monocyte_audit(out_dir: Path) -> None:
             macro_f1 = float(f1_score(ct_true, pred, average="macro", zero_division=0))
             micro_f1 = float(f1_score(ct_true, pred, average="micro", zero_division=0))
 
+            if mname not in conf_counts:
+                conf_counts[mname] = np.zeros((len(ct_order_7), len(ct_order_7)), dtype=np.int64)
+            ct_idx_map = {c: idx for idx, c in enumerate(ct_order_7)}
+            for tc, pc in zip(ct_true, pred):
+                if tc in ct_idx_map and pc in ct_idx_map:
+                    conf_counts[mname][ct_idx_map[tc], ct_idx_map[pc]] += 1
+
             def _prf(lbl: str) -> tuple[float, float, float]:
                 yt = (ct_true == lbl).astype(int)
                 yp = (pred == lbl).astype(int)
@@ -1536,7 +1545,27 @@ def run_disjoint_cal_neff_monocyte_audit(out_dir: Path) -> None:
 
     df_mono = pd.DataFrame(mono_rows)
     df_mono.to_csv(res_path("monocyte_precision_recall_audit.csv", base_dir=out_dir, mkdir=True), index=False)
-    print(f"[exp7_p1] Saved disjoint_cal ({len(df_disj)}), neff ({len(df_neff)}), monocyte PR ({len(df_mono)}) in {time.perf_counter() - t0:.1f}s", flush=True)
+
+    # Export unified 5-seed pooled 7x7 confusion matrix (exact 10,000 stimulated cells across 5 seeds)
+    mf1_by_m = df_mono.groupby("method")["macro_f1"].mean().to_dict()
+    mic_by_m = df_mono.groupby("method")["micro_f1"].mean().to_dict()
+    conf_rows: list[dict] = []
+    for mname, mat_c in conf_counts.items():
+        row_tot = np.maximum(mat_c.sum(axis=1), 1)
+        for i, tc in enumerate(ct_order_7):
+            for j, pc in enumerate(ct_order_7):
+                conf_rows.append({
+                    "method": mname,
+                    "true_ct": tc,
+                    "pred_ct": pc,
+                    "count_5seed": int(mat_c[i, j]),
+                    "true_total_5seed": int(mat_c[i].sum()),
+                    "frac": float(mat_c[i, j] / row_tot[i]),
+                    "macro_f1_mean": float(mf1_by_m[mname]),
+                    "micro_f1_mean": float(mic_by_m[mname]),
+                })
+    pd.DataFrame(conf_rows).to_csv(res_path("kang_stim_confusion_5seed.csv", base_dir=out_dir, mkdir=True), index=False)
+    print(f"[exp7_p1] Saved disjoint_cal ({len(df_disj)}), neff ({len(df_neff)}), monocyte PR ({len(df_mono)}), unified 5-seed confusion ({len(conf_rows)}) in {time.perf_counter() - t0:.1f}s", flush=True)
     print("\n--- Disjoint Y_dict/Y_cal ---")
     print(df_disj.groupby(["cohort", "cal_split_mode", "scenario"])[["triggered", "s1_over_tau"]].mean().round(3))
     print("\n--- N_e / N_0 ---")

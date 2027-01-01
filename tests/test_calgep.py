@@ -49,9 +49,10 @@ from benchmarks.lib import (
 )
 
 EXPECTED_FIGURES = [
-    "Fig1_pbmc_rescue",
-    "Fig2_crosstissue_discovery",
-    "Fig3_crispr_validation",
+    "Fig1_method_tradeoffs",
+    "Fig2_pbmc_rescue",
+    "Fig3_crosstissue_discovery",
+    "Fig4_crispr_validation",
 ]
 
 EXPECTED_BENCHMARKS = [
@@ -1173,11 +1174,14 @@ def test_deliverables_and_structure():
         "results/theory/chemometrics_spectra_blind_opa.csv",
         "results/theory/chemometrics_spectra_resolved.csv",
         "results/theory/monocyte_precision_recall_audit.csv",
+        "results/theory/kang_stim_confusion_5seed.csv",
         "results/calibration/ref_q_gate_comparison.csv",
         "results/calibration/fullgene_q_vs_sigma1_audit.csv",
+        "results/calibration/fullgene_q_vs_sigma1_nb1000.csv",
         "results/calibration/disjoint_dict_cal_audit.csv",
         "results/calibration/neff_covariate_audit.csv",
         "results/calibration/qc_doublet_ambient_stress.csv",
+        "results/biology/wpm_subspace_audit.csv",
         "results/SUMMARY_TABLES.md",
         "results/umap/umap_multimethod_kang.csv",
         "results/umap/umap_multimethod_metrics.csv",
@@ -1213,7 +1217,7 @@ def test_deliverables_and_structure():
     assert not missing, f"Missing or empty deliverables: {missing}"
     stale_exp = sorted(p.name for p in (REPO_ROOT / "results").glob("exp*.csv"))
     assert not stale_exp, f"Orphan legacy exp*.csv files remain in results/: {stale_exp}"
-    assert len(EXPECTED_FIGURES) == 3
+    assert len(EXPECTED_FIGURES) == 4
     print(f"[PASS] All {len(required)} deliverables verified non-empty (0 orphan exp*.csv, {len(EXPECTED_FIGURES)} figures)")
 
 

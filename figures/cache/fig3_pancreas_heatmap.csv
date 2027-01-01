@@ -1,0 +1,25 @@
+group_idx,group,gene_idx,gene,module,mean_expr,w_loading
+0,Acinar (unseen),0,CELA3B,Unseen acinar,4.688219349649217,0.3278618625519207
+1,Ductal (seen),0,CELA3B,Unseen acinar,0.3797405693266127,0.3278618625519207
+2,Endocrine (seen),0,CELA3B,Unseen acinar,0.18008143722842165,0.3278618625519207
+0,Acinar (unseen),1,PLA2G1B,Unseen acinar,4.495541985564762,0.31545471263951474
+1,Ductal (seen),1,PLA2G1B,Unseen acinar,0.4539005508025487,0.31545471263951474
+2,Endocrine (seen),1,PLA2G1B,Unseen acinar,0.1746474349690114,0.31545471263951474
+0,Acinar (unseen),2,CELA2A,Unseen acinar,3.7881747759713065,0.3030569560089616
+1,Ductal (seen),2,CELA2A,Unseen acinar,0.21294056513795145,0.3030569560089616
+2,Endocrine (seen),2,CELA2A,Unseen acinar,0.09539595930164327,0.3030569560089616
+0,Acinar (unseen),3,CPB1,Unseen acinar,3.786069719791412,0.24723798863788146
+1,Ductal (seen),3,CPB1,Unseen acinar,0.4529479620633302,0.24723798863788146
+2,Endocrine (seen),3,CPB1,Unseen acinar,0.17442403135713933,0.24723798863788146
+0,Acinar (unseen),4,KRT19,Seen pancreas,0.46511486503813004,0.0
+1,Ductal (seen),4,KRT19,Seen pancreas,2.709671320738616,0.0
+2,Endocrine (seen),4,KRT19,Seen pancreas,0.10431458763743032,0.0
+0,Acinar (unseen),5,CFTR,Seen pancreas,0.0,0.0
+1,Ductal (seen),5,CFTR,Seen pancreas,1.0772899948060513,0.0
+2,Endocrine (seen),5,CFTR,Seen pancreas,0.007060282009744329,0.0
+0,Acinar (unseen),6,GAD2,Seen pancreas,0.05661135964923435,0.0
+1,Ductal (seen),6,GAD2,Seen pancreas,0.059612604754942435,0.0
+2,Endocrine (seen),6,GAD2,Seen pancreas,1.5673934656905046,0.0
+0,Acinar (unseen),7,PCSK1,Seen pancreas,0.026827228334214952,0.0
+1,Ductal (seen),7,PCSK1,Seen pancreas,0.04490734002104512,0.0
+2,Endocrine (seen),7,PCSK1,Seen pancreas,1.0984493751814053,0.0

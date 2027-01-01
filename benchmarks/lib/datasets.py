@@ -50,6 +50,7 @@ RESULT_CATEGORIES: dict[str, str] = {
     "qc_doublet_ambient_stress.csv": "calibration",
     "ref_q_gate_comparison.csv": "calibration",
     "fullgene_q_vs_sigma1_audit.csv": "calibration",
+    "fullgene_q_vs_sigma1_nb1000.csv": "calibration",
     "disjoint_dict_cal_audit.csv": "calibration",
     "neff_covariate_audit.csv": "calibration",
     # Benchmarks & ablations
@@ -106,6 +107,7 @@ RESULT_CATEGORIES: dict[str, str] = {
     "papalexi_loro_26target_ranking.csv": "biology",
     "papalexi_independent_de_genes.csv": "biology",
     "papalexi_independent_de_validation.csv": "biology",
+    "wpm_subspace_audit.csv": "biology",
     "lee2020_clinical_severity_patients.csv": "biology",
     "lee2020_clinical_severity_stats.csv": "biology",
     "lee2020_lopo_and_rbc_audit.csv": "biology",

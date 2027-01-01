@@ -1,22 +1,29 @@
-"""Build all 3 CalGEP real-data publication main figures for Elsevier CILS & CBC."""
+"""Build all 4 publication-grade CalGEP figures (CILS & CBC) from pure-CSV caches."""
 
 from __future__ import annotations
 
-import Fig1_pbmc_rescue
-import Fig2_crosstissue_discovery
-import Fig3_crispr_validation
+import importlib
+from pathlib import Path
+import sys
+
+FIG_DIR = Path(__file__).resolve().parent
+REPO_ROOT = FIG_DIR.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+SCRIPTS = [
+    "figures.Fig1_method_tradeoffs",
+    "figures.Fig2_pbmc_rescue",
+    "figures.Fig3_crosstissue_discovery",
+    "figures.Fig4_crispr_validation",
+]
 
 
 def main() -> None:
-    builders = [
-        ("Fig 1 (Kang PBMC K=10 dual-matrix lineage rescue & W marker de-theft)", Fig1_pbmc_rescue.main),
-        ("Fig 2 (Cross-tissue 3-UMAP discovery & unified-scale marker DotPlot)", Fig2_crosstissue_discovery.main),
-        ("Fig 3 (Papalexi CRISPR UMAPs, 26-group cliff & repression DotPlot)", Fig3_crispr_validation.main),
-    ]
-    for label, fn in builders:
-        print(f"[BUILD] {label}...", flush=True)
-        fn()
-    print("[DONE] All 3 Elsevier CILS & CBC main figures built cleanly.", flush=True)
+    for mod_name in SCRIPTS:
+        mod = importlib.import_module(mod_name)
+        mod.main()
+    print("All 4 CalGEP publication figures built and synced.")
 
 
 if __name__ == "__main__":

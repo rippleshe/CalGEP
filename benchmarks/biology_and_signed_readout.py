@@ -685,11 +685,129 @@ def run_deep_bio_validation_suite(out_dir: Path, seed: int = 42) -> None:
     print(f"[deep_bio] Saved Papalexi independent DE, 25-guide ranking, and 3-fold LORO CSVs to {out_dir}")
 
 
+def run_wpm_subspace_audit(out_dir: Path, seed: int = 42) -> pd.DataFrame:
+    """Audit empirical in-subspace energy ||P R||_F^2 / ||R||_F^2 of Stage-1 NNLS residual R
+    and compare post-hoc W_pm regressed on R vs explicitly orthogonalized R P^perp against held-out DE.
+    """
+    rows: list[dict] = []
+
+    def _subspace_eval(cohort_name: str, X_q: np.ndarray, H_ref: np.ndarray, res: dict, gt_de: np.ndarray, canon_mask: np.ndarray | None = None) -> dict:
+        C0 = fit_nnls_batch(X_q, H_ref)
+        mu = np.asarray(res["mu_ref"], dtype=np.float64).ravel()
+        R = X_q - C0 @ H_ref - mu[None, :]
+        # Exact orthonormal basis Q of row(H_ref) via thin QR of H_ref.T
+        Q, _ = np.linalg.qr(H_ref.T, mode="reduced")  # (G, K)
+        R_in = (R @ Q) @ Q.T
+        R_perp = R - R_in
+        tot_sq = float(np.sum(R * R))
+        in_frac = float(np.sum(R_in * R_in) / max(tot_sq, 1e-12))
+        U = res["C_new"]
+        lam = 1e-8
+        G_u = U.T @ U + lam * np.eye(U.shape[1])
+        W_pm_raw = np.linalg.solve(G_u, U.T @ R)
+        W_pm_perp = np.linalg.solve(G_u, U.T @ R_perp)
+        u_bar = U.mean(axis=0)
+        agg_raw = u_bar @ W_pm_raw
+        agg_perp = u_bar @ W_pm_perp
+        r_raw = float(pearsonr(agg_raw, gt_de)[0])
+        r_perp = float(pearsonr(agg_perp, gt_de)[0])
+        if r_raw < 0:
+            agg_raw, agg_perp = -agg_raw, -agg_perp
+            r_raw, r_perp = -r_raw, -r_perp
+        cos_w = float(np.dot(agg_raw, agg_perp) / max(np.linalg.norm(agg_raw) * np.linalg.norm(agg_perp), 1e-12))
+        # Also compare against P^perp gt_de
+        gt_perp = gt_de - Q @ (Q.T @ gt_de)
+        r_raw_p = float(pearsonr(agg_raw, gt_perp)[0])
+        r_perp_p = float(pearsonr(agg_perp, gt_perp)[0])
+        rec = {
+            "cohort": cohort_name,
+            "n_cells": int(X_q.shape[0]),
+            "n_genes": int(X_q.shape[1]),
+            "k_ref": int(H_ref.shape[0]),
+            "k_new": int(U.shape[1]),
+            "in_subspace_energy_frac": in_frac,
+            "wpm_raw_vs_perp_cos": cos_w,
+            "r_raw_vs_de": r_raw,
+            "r_perp_vs_de": r_perp,
+            "r_raw_vs_perp_de": r_raw_p,
+            "r_perp_vs_perp_de": r_perp_p,
+            "canon_auroc_raw": float(roc_auc_score(canon_mask, -agg_raw)) if canon_mask is not None else float("nan"),
+            "canon_auroc_perp": float(roc_auc_score(canon_mask, -agg_perp)) if canon_mask is not None else float("nan"),
+        }
+        return rec
+
+    # 1. Kang PBMC Mixed 50% (held-out disjoint DE)
+    rng_k = np.random.default_rng(seed)
+    Xk_all, _, obs_k = load_h5ad_filtered(DATA_RAW_DIR / "kang_pbmc.h5ad", min_frac=0.0, sparse_csr=True, return_linear=False)
+    y_k = (obs_k["condition"].astype(str).values == "stimulated").astype(int)
+    ctrl_k, stim_k = np.where(y_k == 0)[0], np.where(y_k == 1)[0]
+    perm_ck, perm_sk = rng_k.permutation(ctrl_k), rng_k.permutation(stim_k)
+    ref_k = perm_ck[:3000]
+    gk = ref_gene_mask(Xk_all[ref_k], min_frac=0.01)
+    Xr_k = slice_genes(Xk_all[ref_k], gk, to_dense_f64=True)
+    Cr_k, Hr_k, _ = build_reference_atlas(Xr_k, k_ref=10, seed=seed)
+    sk_k = build_reference_sketch(Xr_k, Hr_k, C_ref=Cr_k, seed=seed)
+    q_k = np.concatenate([perm_ck[3000:4500], perm_sk[:1500]])
+    Xq_k = slice_genes(Xk_all[q_k], gk, to_dense_f64=True)
+    res_k = fit_calgep(Xq_k, Hr_k, ref_sketch=sk_k, seed=seed)
+    de_c = slice_genes(Xk_all[perm_ck[4500:]], gk, to_dense_f64=True).mean(axis=0)
+    de_s = slice_genes(Xk_all[perm_sk[1500:]], gk, to_dense_f64=True).mean(axis=0)
+    rows.append(_subspace_eval("Kang_PBMC_Mix50", Xq_k, Hr_k, res_k, de_s - de_c))
+    del Xk_all, Xr_k, Xq_k
+    gc.collect()
+
+    # 2. Papalexi ECCITE-seq (exact same split as deep_bio disjoint DE)
+    rng_p = np.random.default_rng(seed)
+    Xp_all, genes_p_all, obs_p = load_h5ad_filtered(DATA_RAW_DIR / "papalexi_eccite.h5ad", min_frac=0.0, sparse_csr=True, return_linear=False)
+    tgt_p = obs_p["gene_target"].astype(str).values
+    rep_p = obs_p["replicate"].astype(str).values
+    ifngr_set = {"IFNGR1", "IFNGR2", "JAK2", "STAT1", "IRF1"}
+    nt_p = np.where(tgt_p == "NT")[0]
+    ko_p = np.where(np.isin(tgt_p, list(ifngr_set)))[0]
+    perm_cp = rng_p.permutation(nt_p)
+    ref_p, held_cp = perm_cp[:1000], perm_cp[1000:]
+    gp = ref_gene_mask(Xp_all[ref_p], min_frac=0.01)
+    genes_p = genes_p_all[gp]
+    Xr_p = slice_genes(Xp_all[ref_p], gp, to_dense_f64=True)
+    Cr_p, Hr_p, _ = build_reference_atlas(Xr_p, k_ref=6, seed=seed)
+    sk_p = build_reference_sketch(Xr_p, Hr_p, C_ref=Cr_p, seed=seed)
+    q_p = np.concatenate([rng_p.choice(held_cp, size=600, replace=False), rng_p.choice(ko_p, size=600, replace=False)])
+    Xq_p = slice_genes(Xp_all[q_p], gp, to_dense_f64=True)
+    res_p = fit_calgep(Xq_p, Hr_p, ref_sketch=sk_p, seed=seed)
+    used_mask = np.zeros(Xp_all.shape[0], dtype=bool)
+    used_mask[ref_p] = True
+    used_mask[q_p] = True
+    ind_nt = np.where((tgt_p == "NT") & (~used_mask))[0]
+    ind_ko = np.where(np.isin(tgt_p, list(ifngr_set)) & (~used_mask))[0]
+    X_in_nt = slice_genes(Xp_all[ind_nt], gp, to_dense_f64=True)
+    X_in_ko = slice_genes(Xp_all[ind_ko], gp, to_dense_f64=True)
+    rep_lfcs = [
+        X_in_ko[rep_p[ind_ko] == rid].mean(axis=0) - X_in_nt[rep_p[ind_nt] == rid].mean(axis=0)
+        for rid in sorted(np.unique(rep_p))
+        if (rep_p[ind_nt] == rid).sum() >= 20 and (rep_p[ind_ko] == rid).sum() >= 20
+    ]
+    ind_lfc = np.mean(np.vstack(rep_lfcs), axis=0)
+    canon_set = {
+        "CD74", "HLA-DRA", "HLA-DRB1", "HLA-DPA1", "HLA-DPB1", "HLA-DQA1", "HLA-DQB1",
+        "STAT1", "IRF1", "TAP1", "PSMB8", "PSMB9", "CXCL10", "GBP1", "GBP4", "WARS",
+        "IDO1", "CD274", "IFI27", "IFI6", "SOCS1", "B2M", "GBP2", "APOL6", "SERPING1",
+    }
+    in_canon = np.array([g.upper() in canon_set for g in genes_p], dtype=int)
+    # Orient W_pm so negative corresponds to repression (match ind_lfc sign)
+    rows.append(_subspace_eval("Papalexi_IFNGR_KO", Xq_p, Hr_p, res_p, ind_lfc, canon_mask=in_canon))
+
+    df_sub = pd.DataFrame(rows)
+    df_sub.to_csv(res_path("wpm_subspace_audit.csv", base_dir=out_dir, mkdir=True), index=False)
+    print("[wpm_subspace_audit]")
+    print(df_sub.to_string(index=False))
+    return df_sub
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Biology manifold, enrichment, and signed readout diagnostics.")
     parser.add_argument(
         "--suite",
-        choices=["all", "umap_enrichment", "umap_comparison", "repression_probe", "signed_r_diagnosis", "deep_bio"],
+        choices=["all", "umap_enrichment", "umap_comparison", "repression_probe", "signed_r_diagnosis", "deep_bio", "wpm_subspace"],
         default="all",
     )
     parser.add_argument("--out-dir", type=Path, default=RESULTS_DIR)
@@ -706,6 +824,8 @@ def main() -> None:
         run_signed_r_diagnosis(args.out_dir)
     if args.suite in ("all", "deep_bio"):
         run_deep_bio_validation_suite(args.out_dir)
+    if args.suite in ("all", "wpm_subspace"):
+        run_wpm_subspace_audit(args.out_dir)
 
 
 if __name__ == "__main__":
