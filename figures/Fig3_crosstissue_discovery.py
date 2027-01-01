@@ -1,10 +1,11 @@
-"""Fig. 4 (CILS & CBC): Prior-free cross-tissue discovery — 3 compact UMAPs and raw-expression marker DotPlot.
+"""Fig. 3 (CILS & CBC): Prior-free cross-tissue discovery — 3 compact UMAPs and raw-expression marker DotPlot.
 
-Compressed from 6 redundant UMAPs to 3 high-signal unsupervised UMAPs + honest unified-scale DotPlot (190 mm):
-  - Row 1 (a-c): Unsupervised CalGEP novel usage U across Baron pancreas (acinar island outlined, 64x, PR-AUC 0.991)
-    and Kang PBMC autonomous split into myeloid chemokine (U1) and pan-lineage core ISG (U2), normalized by 98.5th pct.
-  - Row 2 (d): Full-width cross-tissue marker DotPlot colored on ONE unified raw mean log(1 + CP10K) scale [0, 4.5]
-    (eliminating 2-row per-gene min-max distortion on pancreatic acinar markers).
+Unified 2-tier editorial architecture (190 mm double-column, pure-black Arial):
+  - Row 1 (a-c): Unsupervised CalGEP novel usage U across Baron pancreas (acinar island outlined,
+    PR-AUC 0.991) and Kang PBMC autonomous split into myeloid chemokine (U1) and pan-lineage core
+    ISG (U2), normalized by 98.5th pct. Zero floating corner text inside UMAP plots.
+  - Row 2 (d): Full-width cross-tissue marker DotPlot colored on ONE unified raw mean log(1 + CP10K)
+    scale [0, 4.5].
 """
 
 from __future__ import annotations
@@ -37,24 +38,23 @@ from figures._calgep_style import (
 )
 
 FIG_DIR = Path(__file__).resolve().parent
-OUT_LOCAL_PDF = FIG_DIR / "Fig4_crosstissue_discovery.pdf"
+OUT_LOCAL_PDF = FIG_DIR / "Fig3_crosstissue_discovery.pdf"
 
 
 def _norm_q(v: np.ndarray, q: float = 98.5) -> np.ndarray:
     return np.clip(v / max(float(np.percentile(v, q)), 1e-6), 0.0, 1.0)
 
 
-def _draw_cluster_ellipse(ax, x: np.ndarray, y: np.ndarray, mask: np.ndarray, pct: float = 92.0) -> tuple[float, float]:
+def _draw_cluster_ellipse(ax, x: np.ndarray, y: np.ndarray, mask: np.ndarray, pct: float = 92.0) -> None:
     xm, ym = x[mask], y[mask]
     cx, cy = float(np.median(xm)), float(np.median(ym))
     d = np.hypot(xm - cx, ym - cy)
     core = d <= float(np.percentile(d, pct))
     xc, yc = xm[core], ym[core]
     ex, ey = 0.5 * (float(np.min(xc)) + float(np.max(xc))), 0.5 * (float(np.min(yc)) + float(np.max(yc)))
-    ew = max((float(np.max(xc)) - float(np.min(xc))) * 1.18, 0.8)
-    eh = max((float(np.max(yc)) - float(np.min(yc))) * 1.18, 0.8)
-    ax.add_patch(Ellipse((ex, ey), width=ew, height=eh, fill=False, edgecolor=INK, ls="--", lw=0.75, alpha=0.80, zorder=6))
-    return ex, ey - 0.5 * eh
+    ew = max((float(np.max(xc)) - float(np.min(xc))) * 1.16, 0.8)
+    eh = max((float(np.max(yc)) - float(np.min(yc))) * 1.16, 0.8)
+    ax.add_patch(Ellipse((ex, ey), width=ew, height=eh, fill=False, edgecolor=INK, ls="--", lw=0.65, alpha=0.80, zorder=6))
 
 
 def main() -> None:
@@ -65,8 +65,8 @@ def main() -> None:
 
     fig = plt.figure(figsize=(CBC_FULL_IN, 4.95))
 
-    # ---- Row 1 (a-c): Three compact unsupervised UMAPs with dashed ground-truth outlines ----
-    gs_u = gridspec.GridSpec(1, 3, left=0.055, right=0.878, top=0.920, bottom=0.535, wspace=0.16)
+    # ---- Row 1 (a-c): Three aligned unsupervised UMAPs with subtle dashed target outlines ----
+    gs_u = gridspec.GridSpec(1, 3, left=0.055, right=0.878, top=0.915, bottom=0.535, wspace=0.16)
 
     bx = col_float(baron, "expr_u1")
     by = col_float(baron, "expr_u2")
@@ -78,10 +78,8 @@ def main() -> None:
     sc_u = scatter_activity(ax_a, bx, by, _norm_q(b_u), vmax=1.0, s=4.5)
     _draw_cluster_ellipse(ax_a, bx, by, b_unseen, pct=92.0)
     style_umap_frameless(ax_a, bx, by, show_axes_L=True, pad_frac=0.08)
-    ax_a.text(0.98, 0.03, "Dashed: true acinar\n64× · PR-AUC 0.991", transform=ax_a.transAxes,
-              ha="right", va="bottom", fontsize=7.2, color=INK)
-    ax_a.set_title(r"Pancreas: unsupervised $U$")
-    panel_tag(ax_a, "a", dx=-0.12, dy=1.04)
+    ax_a.set_title("Pancreas: unseen acinar")
+    panel_tag(ax_a, "a", dx=-0.10, dy=1.04)
 
     kx = col_float(kang, "umap1")
     ky = col_float(kang, "umap2")
@@ -96,8 +94,6 @@ def main() -> None:
     scatter_activity(ax_b, kx, ky, _norm_q(u1_mye), vmax=1.0, s=4.0)
     _draw_cluster_ellipse(ax_b, kx, ky, k_mye_s, pct=90.0)
     style_umap_frameless(ax_b, kx, ky, show_axes_L=False, pad_frac=0.08)
-    ax_b.text(0.98, 0.03, "Dashed: stim. myeloid", transform=ax_b.transAxes,
-              ha="right", va="bottom", fontsize=7.2, color=INK)
     ax_b.set_title(r"PBMC IFN-$\beta$: $U_1$ (myeloid)")
     panel_tag(ax_b, "b", dx=-0.06, dy=1.04)
 
@@ -105,8 +101,6 @@ def main() -> None:
     scatter_activity(ax_c, kx, ky, _norm_q(u2_lym), vmax=1.0, s=4.0)
     _draw_cluster_ellipse(ax_c, kx, ky, k_lym_s, pct=90.0)
     style_umap_frameless(ax_c, kx, ky, show_axes_L=False, pad_frac=0.08)
-    ax_c.text(0.98, 0.03, "Dashed: stim. lymphoid", transform=ax_c.transAxes,
-              ha="right", va="bottom", fontsize=7.2, color=INK)
     ax_c.set_title(r"PBMC IFN-$\beta$: $U_2$ (core ISG)")
     panel_tag(ax_c, "c", dx=-0.06, dy=1.04)
 
@@ -179,9 +173,9 @@ def main() -> None:
     ax_sz.set_ylim(-0.14, 1.04)
 
     fig.savefig(OUT_LOCAL_PDF)
-    sync_manuscript_copy(fig, OUT_LOCAL_PDF, "Fig4")
+    sync_manuscript_copy(fig, OUT_LOCAL_PDF, "Fig3")
     plt.close(fig)
-    print(f"Saved {OUT_LOCAL_PDF} + synced CILS & CBC Fig4")
+    print(f"Saved {OUT_LOCAL_PDF} + synced CILS & CBC Fig3")
 
 
 if __name__ == "__main__":

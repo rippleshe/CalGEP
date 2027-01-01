@@ -680,6 +680,48 @@ def build_supp_caches() -> None:
     pd.DataFrame(rows).to_csv(CACHE_DIR / "figS2_fpr_curve.csv", index=False)
     print(f"  FigS2d 800-null calibration aggregated: {len(df_cal)} rows, ScreeNOT pooled FPR={scr_all:.3f}", flush=True)
 
+    # Export exact seed-0 blind-OPA synthetic concentration parity matching fig1_spectra_resolved.csv
+    from benchmarks.chemometrics_spectra_audit import make_spectral_dictionary, simulate_spectral_cohort
+    from calgep.solver import _run_anchored_cone_hals
+
+    H_b, Wt_b, _ = make_spectral_dictionary(g=512, anchor_mode="exact_compact", overlap_level=0.55)
+    sim = simulate_spectral_cohort(
+        H_b, Wt_b, n_ref=400, n_q=300, l_true=1,
+        amp=1.6, frac_active=0.50, coupled_precursor=True,
+        noise_sigma=0.045, ar_phi=0.55, seed=6000,
+    )
+    X_s, C_tr, U_tr = sim["X"], sim["C_q_true"], sim["U_true"]
+    act_s = U_tr[:, 0] > 0.0
+    C0_s = fit_nnls_batch(X_s, H_b)
+    mu0_s = np.zeros(X_s.shape[1], dtype=np.float64)
+    row_i = int(np.argsort(-np.linalg.norm(X_s - C0_s @ H_b, axis=1))[0])
+    w0_s = np.maximum(X_s[row_i], 0.0).copy()
+    w0_s /= max(float(np.linalg.norm(w0_s)), 1e-12)
+    u0_s = np.maximum(X_s @ w0_s, 1e-6)[:, None]
+    H_mcr_s = w0_s[None, :].copy()
+    for _ in range(45):
+        C_all_s = fit_nnls_batch(X_s, np.vstack([H_b, H_mcr_s]))
+        Cr_ms, Cn_ms = C_all_s[:, :3], C_all_s[:, 3:]
+        den_s = max(float(np.dot(Cn_ms[:, 0], Cn_ms[:, 0])), 1e-12)
+        H_mcr_s = np.maximum((Cn_ms[:, 0] @ (X_s - Cr_ms @ H_b)) / den_s, 0.0)[None, :]
+        nrm_s = float(np.linalg.norm(H_mcr_s[0]))
+        if nrm_s > 1e-12:
+            H_mcr_s[0] /= nrm_s
+            Cn_ms[:, 0] *= nrm_s
+    Us_s = u0_s / max(float(np.linalg.norm(u0_s)), 1e-12)
+    Ss_s = np.array([float(np.linalg.norm(u0_s))], dtype=np.float64)
+    Cr_b1_s, _, _, _, _ = _run_anchored_cone_hals(X_s, H_b, C0_s, mu0_s, Us_s, Ss_s, w0_s[None, :], 1, ortho_beta=1.0, n_iter=60, tol=1e-6)
+    Cr_b025_s, _, _, _, _ = _run_anchored_cone_hals(X_s, H_b, C0_s, mu0_s, Us_s, Ss_s, w0_s[None, :], 1, ortho_beta=0.25, n_iter=60, tol=1e-6)
+    pd.DataFrame({
+        "sample_idx": np.arange(X_s.shape[0]),
+        "is_active": act_s.astype(int),
+        "C1_true": C_tr[:, 0],
+        "C1_nnls": C0_s[:, 0],
+        "C1_mcr": Cr_ms[:, 0],
+        "C1_calgep_b1": Cr_b1_s[:, 0],
+        "C1_calgep_b025": Cr_b025_s[:, 0],
+    }).to_csv(CACHE_DIR / "fig1_spectra_c_parity.csv", index=False)
+
 
 def main() -> None:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
