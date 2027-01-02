@@ -76,12 +76,12 @@ Shuo She\,\orcidlink{0009-0003-9446-9618}\\[4pt]
 \toprule
 \textbf{Section} & \textbf{Contents} \\
 \midrule
-\hyperref[sec:noteS1]{\textbf{Supplementary Note S1}} & Complete step-by-step mathematical proofs of Theorems~1--3 and explicit $K = 2$ counterexample \\
+\hyperref[sec:noteS1]{\textbf{Supplementary Note S1}} & Complete step-by-step mathematical proofs of Theorems~1--4 and explicit $K = 2$ counterexample \\
 \hyperref[sec:noteS2]{\textbf{Supplementary Note S2}} & Algorithmic specification: thin-QR/SVD NNLS, $\sqrt{N_0}$-truncated $k$-NN weights, BBP shrinkage, unbalanced ANOVA donor blocks, mixing-invariant score, overlap-regularized HALS, and complexity \\
 \hyperref[sec:part1]{\textbf{Supplementary Tables S1--S4}} & 400-null calibration, $N$/$K$ sensitivity \& disjoint $Y_{\mathrm{dict}}/Y_{\mathrm{cal}}$ split (S1), 19 covariate shifts, $N_e/N_0$ \& QC stress (S2), 12-donor LODO, same-$R_Y$ 3-gate \& simulated donor power (S3), and prevalence floors \& rank recovery (S4) \\
 \hyperref[sec:part2]{\textbf{Supplementary Tables S5--S8}} & Spike-in recovery, 8-fold LODO shrinkage control \& $2\times 2$ factorial incl.\ Fixed-$H$ MCR-ALS (S5), paired ablation stats, $7\times 7$ confusion, monocyte P/R/F1 \& $\beta$ stability (S6), per-task core-6 benchmark \& Harmony erasure (S7), and cross-paradigm comparisons (S8) \\
-\hyperref[sec:part3]{\textbf{Supplementary Tables S9--S11}} & Theorem~1--3 verification, dictionary robustness \& near-orthogonal/near-$H$ shared background (S9), Kang $L=2$ restart stability, training-replicate Papalexi LORO \& replicate-null diagnostics (S10), and CPU scaling \& Track~1/2 runtimes incl.\ Fixed-$H$ MCR-ALS (S11) \\
-\hyperref[sec:noteS3]{\textbf{Supplementary Note S3 \& Tables S14--S15}} & Reproducibility protocol (Table~S12), baseline settings (Table~S13), synthetic overlapping spectra, Reference $Q$-gate \& full-gene agreement (Table~S14, Fig.~S1), and three-scenario NB operating-limit stress tests (Table~S15, Fig.~S2) \\
+\hyperref[sec:part3]{\textbf{Supplementary Tables S9--S11}} & Theorems~1--4 verification, dictionary robustness \& near-orthogonal/near-$H$ shared background (S9), Kang $L=2$ restart stability, training-replicate Papalexi LORO \& replicate-null diagnostics (S10), and CPU scaling \& Track~1/2 runtimes incl.\ Fixed-$H$ MCR-ALS (S11) \\
+\hyperref[sec:noteS3]{\textbf{Supplementary Note S3 \& Tables S12--S15}} & Reproducibility protocol (Table~S12), baseline settings (Table~S13), synthetic overlapping spectra, Reference $Q$-gate \& full-gene agreement (Table~S14, Fig.~S1), and three-scenario NB operating-limit stress tests (Table~S15, Fig.~S2) \\
 \bottomrule
 \end{tabularx}
 
@@ -91,29 +91,29 @@ Shuo She\,\orcidlink{0009-0003-9446-9618}\\[4pt]
 \setlength{\abovedisplayskip}{2.4pt plus 1pt minus 1pt}
 \setlength{\belowdisplayskip}{2.4pt plus 1pt minus 1pt}
 \setlength{\parskip}{1.2pt}
-\section*{Supplementary Note S1: Complete Mathematical Proofs of Theorems 1--3}
+\section*{Supplementary Note S1: Complete Mathematical Proofs of Theorems 1--4}
 \label{sec:noteS1}
 
-We follow the single-letter notation of Main Section~2.1. Let $X = C^* H + U^* W^* + E \in \mathbb{R}_{\ge 0}^{N \times G}$, where $H \in \mathbb{R}_{\ge 0}^{K \times G}$ is frozen with full row rank $\sigma_{\min}(H) > 0$ and unit-$\ell_2$ rows. Set $\Gamma = H H^\top \succ 0$, $P_H = H^\top \Gamma^{-1} H$, $P_H^\perp = I - P_H$, $M = H W^{*\top} \in \mathbb{R}_{\ge 0}^{K \times L}$, and $\bar{H} = H / \|H\|_2$ with $\|\bar{H}\|_2 \equiv 1$. Lowercase symbols denote column vectors. Dropping the cell index, $x, e \in \mathbb{R}^G$, $c^* \in \mathbb{R}_{\ge 0}^K$, $u^* \in \mathbb{R}_{\ge 0}^L$, $v = W^{*\top} u^* \in \mathbb{R}_{\ge 0}^G$, $c_0 \in \mathbb{R}_{\ge 0}^K$, $\delta = c_0 - c^* \in \mathbb{R}^K$, and $r_0 = x - H^\top c_0 \in \mathbb{R}^G$. For programs $k \in \{1,\dots,K\}$ and $m \in \{1,\dots,L\}$, $h_k, w_m^*, w_m \in \mathbb{R}_{\ge 0}^G$ denote transposed rows of $H, W^*, W$, and $u_m \in \mathbb{R}_{\ge 0}^N$ denotes column $m$ of $U$. Asterisks denote ground truth exclusively.
+We follow the single-letter notation of Main Section~2.1. Let $X = C^* H + U^* W^* + E \in \mathbb{R}_{\ge 0}^{N \times G}$, where $H \in \mathbb{R}_{\ge 0}^{K \times G}$ is frozen with full row rank $\sigma_{\min}(H) > 0$ and unit-$\ell_2$ rows. Set $\Gamma = H H^\top \succ 0$, $P_H = H^\top \Gamma^{-1} H$, $P_H^\perp = I_G - P_H$, $M = H W^{*\top} \in \mathbb{R}_{\ge 0}^{K \times L}$, and $\bar{H} = H / \|H\|_2$ with $\|\bar{H}\|_2 = 1$. Lowercase symbols denote column vectors. Dropping the cell index, $x \in \mathbb{R}_{\ge 0}^G$, $e \in \mathbb{R}^G$, $c^* \in \mathbb{R}_{\ge 0}^K$, $u^* \in \mathbb{R}_{\ge 0}^L$, and $v = W^{*\top} u^* \in \mathbb{R}_{\ge 0}^G$. For the noiseless profile $x_0 = H^\top c^* + v$, let $c_0 \in \mathbb{R}_{\ge 0}^K$ be its closed-set estimate, with coordinate leakage $\delta = c_0 - c^* \in \mathbb{R}^K$ and residual $r_0 = x_0 - H^\top c_0 \in \mathbb{R}^G$. For programs $k \in \{1,\dots,K\}$ and $m \in \{1,\dots,L\}$, $h_k, w_m^*, w_m \in \mathbb{R}_{\ge 0}^G$ denote transposed rows of $H, W^*, W$, and $u_m \in \mathbb{R}_{\ge 0}^N$ denotes column $m$ of $U$. Asterisks denote ground truth exclusively.
 
 \subsection*{Proof of Theorem 1: Leakage--Truncation Conservation, Paradox, and Noise Stability}
 
-Fix any query cell with $x = H^\top c^* + v$ and $E = 0$. The closed-set problem
+Fix any query cell with noiseless profile $x_0 = H^\top c^* + v$ ($E = 0$). The closed-set problem
 \[
-c_0 = \arg\min_{c \in \mathbb{R}_{\ge 0}^K} f(c), \qquad f(c) = \frac{1}{2}\|x - H^\top c\|_2^2,
+c_0 = \arg\min_{c \in \mathbb{R}_{\ge 0}^K} f(c), \qquad f(c) = \frac{1}{2}\|x_0 - H^\top c\|_2^2,
 \]
 has Hessian $\nabla^2 f(c) = \Gamma \succ 0$, so $f$ is strictly convex on $\mathbb{R}_{\ge 0}^K$ and possesses a unique global minimizer characterized by the Karush--Kuhn--Tucker conditions \citep{boyd2004convex}:
 \begin{equation}
 \nabla f(c_0) = -H r_0 \ge 0, \qquad c_0 \ge 0, \qquad c_0^\top H r_0 = 0,
 \label{eq:s1_kkt}
 \end{equation}
-where $r_0 = x - H^\top c_0 = v - H^\top \delta$.
+where $r_0 = x_0 - H^\top c_0 = v - H^\top \delta$.
 
 \textbf{Part 1. Universal Karush--Kuhn--Tucker leakage bound.} Substituting $r_0 = v - H^\top \delta$ into $-H r_0 \ge 0$ gives
 \[
 H(H^\top \delta - v) \ge 0 \quad\Longleftrightarrow\quad \Gamma \delta \ge H W^{*\top} u^* = M u^* \ge 0
 \]
-entrywise, since $H \ge 0$, $W^* \ge 0$, and $u^* \ge 0$. If $M u^* = 0$, then $c = c^* \ge 0$ has residual $x - H^\top c^* = v$, satisfying $-H v = -M u^* = 0$ and $c^{*\top} H v = 0$; by strict convexity, $c_0 = c^*$ and $\delta = 0$. Conversely, if $M u^* \neq 0$, entrywise non-negativity $\Gamma \delta \ge M u^* \ge 0$ implies $\|\Gamma \delta\|_2 \ge \|M u^*\|_2 > 0$. Since $\|\Gamma \delta\|_2 \le \|\Gamma\|_2 \|\delta\|_2 = \|H\|_2^2 \|\delta\|_2$, it follows that
+entrywise, since $H \ge 0$, $W^* \ge 0$, and $u^* \ge 0$. If $M u^* = 0$, then $c = c^* \ge 0$ has residual $x_0 - H^\top c^* = v$, satisfying $-H v = -M u^* = 0$ and $c^{*\top} H v = 0$; by strict convexity, $c_0 = c^*$ and $\delta = 0$. Conversely, if $M u^* \neq 0$, entrywise non-negativity $\Gamma \delta \ge M u^* \ge 0$ implies $\|\Gamma \delta\|_2 \ge \|M u^*\|_2 > 0$. Since $\|\Gamma \delta\|_2 \le \|\Gamma\|_2 \|\delta\|_2 = \|H\|_2^2 \|\delta\|_2$, it follows that
 \[
 \|\delta\|_2 \ge \frac{\|M u^*\|_2}{\|H\|_2^2} > 0.
 \]
@@ -130,13 +130,13 @@ where non-negativity follows from $c^* \ge 0$ and $-H r_0 \ge 0$. Moreover, when
 
 \textbf{Part 3. Interior closed form and rank-1 paradox.} Suppose $\tilde{c} = c^* + \Gamma^{-1} M u^* \ge 0$. Its residual is
 \[
-\tilde{r} = x - H^\top \tilde{c} = v - H^\top \Gamma^{-1} H v = (I - P_H)v = P_H^\perp v,
+\tilde{r} = x_0 - H^\top \tilde{c} = v - H^\top \Gamma^{-1} H v = (I_G - P_H)v = P_H^\perp v,
 \]
-which obeys $H \tilde{r} = H P_H^\perp v = 0$. Hence $\tilde{c}$ satisfies all conditions in Eq.~\eqref{eq:s1_kkt}, so $c_0 = \tilde{c}$, $\delta = \Gamma^{-1} M u^*$, and $r_0 = P_H^\perp v$. For rank-1 $v = u^* w^*$ with $u^* > 0$ and $\rho = \|P_H w^*\|_2 / \|w^*\|_2 \in [0, 1)$, Pythagoras gives $\|P_H^\perp w^*\|_2 = \sqrt{1 - \rho^2}\,\|w^*\|_2 > 0$. Thus $\|H^\top \delta\|_2 = \|P_H v\|_2 = \rho \|v\|_2$, $\|r_0\|_2 = \|P_H^\perp v\|_2 = \sqrt{1 - \rho^2}\,\|v\|_2$, and
+which obeys $H \tilde{r} = H P_H^\perp v = 0$. Hence $\tilde{c}$ satisfies all conditions in Eq.~\eqref{eq:s1_kkt}, so $c_0 = \tilde{c}$, $\delta = \Gamma^{-1} M u^*$, and $r_0 = P_H^\perp v$. Under this interior condition, for rank-1 $v = u^* w^*$ with $u^* > 0$ and $\rho = \|P_H w^*\|_2 / \|w^*\|_2 \in [0, 1)$, Pythagoras gives $\|P_H^\perp w^*\|_2 = \sqrt{1 - \rho^2}\,\|w^*\|_2 > 0$. Thus $\|H^\top \delta\|_2 = \|P_H v\|_2 = \rho \|v\|_2$, $\|r_0\|_2 = \|P_H^\perp v\|_2 = \sqrt{1 - \rho^2}\,\|v\|_2$, and
 \[
 \cos(r_0, w^*) = \frac{\langle P_H^\perp w^*, w^* \rangle}{\|P_H^\perp w^*\|_2 \|w^*\|_2} = \frac{\|P_H^\perp w^*\|_2}{\|w^*\|_2} = \sqrt{1 - \rho^2}.
 \]
-At the boundary $\rho = 1$, where $w^* \in \mathrm{row}(H)$, $\|r_0\|_2 = 0$ and $\|H^\top \delta\|_2 = \|v\|_2$ identically.
+Under the same interior condition, at the boundary $\rho = 1$ (where $w^* \in \mathrm{row}(H)$), $\|r_0\|_2 = 0$ and $\|H^\top \delta\|_2 = \|v\|_2$ identically.
 
 \textbf{Part 4. Noise stability.} Let $x_0 = H^\top c^* + v$ be the noiseless profile with closed-set usage $c_0$, and let $x = x_0 + e$ be the noisy observation with closed-set estimate $\hat{c}_0 = \arg\min_{c \ge 0} \frac{1}{2}\|x - H^\top c\|_2^2$. Let $\mathcal{K} = \{H^\top c : c \in \mathbb{R}_{\ge 0}^K\} \subseteq \mathrm{row}(H)$ be the closed convex cone spanned by the rows of $H$, and let $\Pi_{\mathcal{K}}$ denote Euclidean projection onto $\mathcal{K}$. For any $y \in \mathbb{R}^G$ and any $z \in \mathcal{K} \subseteq \mathrm{row}(H)$, Pythagoras gives $\|y - z\|_2^2 = \|P_H y - z\|_2^2 + \|P_H^\perp y\|_2^2$, so $\Pi_{\mathcal{K}}(y) = \Pi_{\mathcal{K}}(P_H y)$. Because Euclidean projection onto a closed convex set is non-expansive \citep{boyd2004convex},
 \[
@@ -144,7 +144,7 @@ At the boundary $\rho = 1$, where $w^* \in \mathrm{row}(H)$, $\|r_0\|_2 = 0$ and
 \]
 Using $\|H^\top(\hat{c}_0 - c_0)\|_2 \ge \sigma_{\min}(H)\|\hat{c}_0 - c_0\|_2$ completes the bound $\|\hat{c}_0 - c_0\|_2 \le \|P_H e\|_2 / \sigma_{\min}(H)$. \hfill$\square$
 
-\subsection*{Proof of Theorem 2A: Spectral Detectability and Prevalence Centering}
+\subsection*{Proof of Theorem 2: Interior Spectral Detectability and Prevalence Centering}
 
 Assume the noisy interior condition $c^* + \Gamma^{-1} H(v + e) \ge 0$ holds for every query cell. By the same optimality check as Theorem~1, Part~3, each cell's residual equals $P_H^\perp(v + e)$, so in matrix form
 \[
@@ -152,27 +152,27 @@ R = X - C_0 H - \mathbf{1}\mu^\top = U^* W^* P_H^\perp + E P_H^\perp - \mathbf{1
 \]
 where $S = U^* W^* P_H^\perp$ and $E_0 = E P_H^\perp - \mathbf{1}\mu^\top$.
 
-\textbf{Part 1. Weyl detectability bound and exact-rank sufficiency.} By Weyl's singular-value inequality \citep[Theorem~3.3.16]{horn2012matrix}, for every $k \in \{1,\dots,L\}$,
+\textbf{Part 1. Weyl detectability bound and exact-rank sufficiency.} For $L \ge 1$, Weyl's singular-value inequality \citep[Theorem~3.3.16]{horn2012matrix} gives, for every $k \in \{1,\dots,L\}$,
 \[
 \sigma_k(R) = \sigma_k(S + E_0) \ge \sigma_k(S) - \sigma_1(E_0) \ge \sigma_L(S) - \sigma_1(E_0).
 \]
-Hence $\sigma_L(S) > \tau_\alpha + \sigma_1(E_0)$ ensures $\sigma_k(R) > \tau_\alpha$ for all $k \le L$. Because $\mathrm{rank}(S) \le L$ implies $\sigma_{L+1}(S) = 0$, Weyl's inequality also gives $\sigma_{L+1}(R) \le \sigma_{L+1}(S) + \sigma_1(E_0) = \sigma_1(E_0)$. Therefore, whenever $L \le K_{\max}$, $\sigma_L(S) > \tau_\alpha + \sigma_1(E_0)$, and $\tau_\alpha > \sigma_1(E_0)$, thresholding recovers exact novel rank $\hat{L} = L$; calibrating $\tau_\alpha$ under $L = 0$ governs the global null alarm event $\hat{L} > 0$. When $L = 1$, $S = u^*(P_H^\perp w^*)^\top$ has rank at most $1$ with $\sigma_1(S) = \|u^*\|_2 \|P_H^\perp w^*\|_2 = \sqrt{1 - \rho^2}\,\|u^*\|_2 \|w^*\|_2$, which vanishes whenever $\rho = 1$.
+Hence $\sigma_L(S) > \tau_\alpha + \sigma_1(E_0)$ ensures $\sigma_k(R) > \tau_\alpha$ for all $k \le L$. Because $\mathrm{rank}(S) \le L$ implies $\sigma_{L+1}(S) = 0$, Weyl's inequality also gives $\sigma_{L+1}(R) \le \sigma_{L+1}(S) + \sigma_1(E_0) = \sigma_1(E_0)$. Therefore, whenever $L \le K_{\max}$, $\sigma_L(S) > \tau_\alpha + \sigma_1(E_0)$, and $\tau_\alpha > \sigma_1(E_0)$, thresholding recovers exact novel rank $\hat{L} = L$; calibrating $\tau_\alpha$ under $L = 0$ governs the global null alarm event $\hat{L} > 0$. When $L = 1$ with usage column $u^* \in \mathbb{R}_{\ge 0}^N$ and program $w^* \in \mathbb{R}_{\ge 0}^G$, $S = u^*(P_H^\perp w^*)^\top$ has rank at most $1$ with $\sigma_1(S) = \|u^*\|_2 \|P_H^\perp w^*\|_2 = \sqrt{1 - \rho^2}\,\|u^*\|_2 \|w^*\|_2$, which vanishes whenever $\rho = 1$.
 
 \textbf{Part 2. Reference-mean versus query-mean centering.} Let $L = 1$ and $u^* = \gamma \mathbf{1}_p \in \{0, \gamma\}^N$ with $p N$ active cells for $p \in (0, 1]$. Under reference-mean centering, $\|u^*\|_2 = \gamma \sqrt{p N}$, giving
 \[
 \sigma_1(S) = \gamma \sqrt{p N (1 - \rho^2)}\,\|w^*\|_2.
 \]
-Under query-mean centering with projector $J = I - N^{-1}\mathbf{1}\mathbf{1}^\top$, the mean of $\mathbf{1}_p$ is $p$, so $J \mathbf{1}_p$ has $p N$ entries equal to $1 - p$ and $(1 - p)N$ entries equal to $-p$. Therefore
+Under query-mean centering with projector $J = I_N - N^{-1}\mathbf{1}\mathbf{1}^\top$, the mean of $\mathbf{1}_p$ is $p$, so $J \mathbf{1}_p$ has $p N$ entries equal to $1 - p$ and $(1 - p)N$ entries equal to $-p$. Therefore
 \[
 \|J \mathbf{1}_p\|_2^2 = p N (1 - p)^2 + (1 - p) N p^2 = p(1 - p) N,
 \]
 and consequently $\sigma_1(J S) = \|J u^*\|_2 \|P_H^\perp w^*\|_2 = \gamma \sqrt{p(1 - p) N (1 - \rho^2)}\,\|w^*\|_2$, which vanishes identically at $p = 1$.
 
-\emph{Remark on cone-boundary scope.} Outside the interior condition $c^* + \Gamma^{-1} H(v + e) \ge 0$, the non-negativity constraint can create an in-subspace residual $P_H r \in \mathrm{row}(H)$ even when $E = 0$: for $h_1 = (1, 0)$, $h_2 = (1, 1)/\sqrt{2}$, and noiseless $x = (0, 1)$, $P_H = I$ so $P_H^\perp x = 0$, yet NNLS yields $c_0 = (0, 1/\sqrt{2})^\top$ and $r_0 = (-1/2, 1/2)^\top \neq 0$. Accordingly, Theorem~2A applies to the interior regime $R = S + E_0$. \hfill$\square$
+\emph{Remark on cone-boundary scope.} Outside the interior condition $c^* + \Gamma^{-1} H(v + e) \ge 0$, the non-negativity constraint can create an in-subspace residual $P_H r \in \mathrm{row}(H)$ even when $E = 0$: for $h_1 = (1, 0)$, $h_2 = (1, 1)/\sqrt{2}$, and noiseless $x_0 = (0, 1)$, $P_H = I_2$ so $P_H^\perp x_0 = 0$, yet NNLS yields $c_0 = (0, 1/\sqrt{2})^\top$ and $r_0 = (-1/2, 1/2)^\top \neq 0$. Accordingly, Theorem~2 applies to the interior regime $R = S + E_0$. \hfill$\square$
 
-\subsection*{Proof of Theorem 2B: Block-Triangular Invariance and Anchor Identifiability}
+\subsection*{Proof of Theorem 3: Block-Triangular Invariance and Anchor Identifiability}
 
-Let $X = C^* H + U^* W^*$ with $E = 0$ have $\mathrm{rank}(X) = K + L$.
+Let $X = C^* H + U^* W^*$ with $E = 0$, $L \ge 1$, $\mathrm{rank}(X) = K + L$, and fixed $H$.
 
 \textbf{Part 1. Block-triangular invariance.} Write $X = [C^*, U^*]\begin{bmatrix}H \\ W^*\end{bmatrix} = [C, U]\begin{bmatrix}H \\ W\end{bmatrix}$ for any exact non-negative factorization with $H \in \mathbb{R}_{\ge 0}^{K \times G}$ frozen and $W \in \mathbb{R}_{\ge 0}^{L \times G}$. Since both inner dimensions equal $K + L = \mathrm{rank}(X)$, both stacked dictionaries $\begin{bmatrix}H \\ W^*\end{bmatrix}$ and $\begin{bmatrix}H \\ W\end{bmatrix}$ have full row rank $K + L$ and share $\mathrm{row}(X)$, while both $[C^*, U^*]$ and $[C, U]$ have full column rank $K + L$. Thus there exists a unique invertible $(K+L)\times(K+L)$ matrix $Q$ such that $\begin{bmatrix}H \\ W\end{bmatrix} = Q \begin{bmatrix}H \\ W^*\end{bmatrix}$. Fixing the top $K$ rows to $H$ forces $Q$ into block-triangular form:
 \[
@@ -185,7 +185,7 @@ U = U^* B^{-1} \ge 0, \qquad C = C^* - U^* B^{-1} A = C^* - U A \ge 0.
 \]
 Since $[C, U]$ has full column rank, $U$ has full column rank $L$, so $C = C^* \iff U A = 0 \iff A = 0$.
 
-\textbf{Part 2. Opposing ambiguity cones.} Choosing $A \ge 0$ and $B = I_L$, or any admissible non-negative $B$ preserving feasibility, yields $W = A H + W^* \ge 0$ automatically and remains feasible whenever $C^* - U^* A \ge 0$, corresponding to marker transfer. Conversely, choosing $A \le 0$ and $B = I_L$ preserves $C = C^* - U^* A \ge 0$ automatically. Moreover, support inclusion $\mathrm{supp}(h_k) \subseteq \mathrm{supp}(w_m^*)$ for some $(k, m)$ is a sufficient condition for non-identifiability: setting $\varepsilon_0 = \min_{g \in \mathrm{supp}(h_k)} (W^*_{m,g} / H_{k,g}) > 0$, $B = I_L$, and $A = -\varepsilon e_m e_k^\top$ for $0 < \varepsilon \le \varepsilon_0$ preserves $W = W^* - \varepsilon e_m h_k^\top \ge 0$ and $C = C^* + \varepsilon u_m^* e_k^\top \ge 0$ with exact reconstruction and strictly lower cross-dictionary overlap for every $N$.
+\textbf{Part 2. Opposing ambiguity cones.} Choosing $A \ge 0$ and any admissible $B \ge 0$ with $U = U^* B^{-1} \ge 0$ yields $W = A H + B W^* \ge 0$ automatically and remains feasible whenever $C^* - U A \ge 0$, corresponding to marker transfer. Conversely, choosing $A \le 0$ and any admissible $B \ge 0$ preserves $C = C^* - U A \ge 0$ automatically. Moreover, support inclusion $\mathrm{supp}(h_k) \subseteq \mathrm{supp}(w_m^*)$ for some pair $(k, m)$ is a sufficient condition for non-identifiability: setting $\varepsilon_0 = \min_{g \in \mathrm{supp}(h_k)} (W^*_{m,g} / H_{k,g}) > 0$, $B = I_L$, and $A = -\varepsilon e_m e_k^\top$ for $0 < \varepsilon \le \varepsilon_0$ preserves $W = W^* - \varepsilon e_m h_k^\top \ge 0$ and $C = C^* + \varepsilon u_m^* e_k^\top \ge 0$ with exact reconstruction and strictly lower cross-dictionary overlap for every $N$.
 
 \textbf{Part 3. Prior-free $C^*$ identifiability and $L \ge 2$ scope.} Let $(C, U, W)$ be any exact non-negative factorization parametrized by $(A, B)$.
 \begin{itemize}\setlength{\itemsep}{2pt}
@@ -204,19 +204,19 @@ Compare $(C, U, W)$ against $(C^*, U, \tilde{W})$ with $\tilde{W} = B W^*$. Feas
 \]
 Because $U$ has full column rank $L$, $\|u_m\|_2^2 > 0$ for every $m$, and because $\bar{H} H^\top = \|H\|_2^{-1}\Gamma \succ 0$, $A \neq 0$ implies $p_m \neq 0$ for at least one $m$. Since $\langle p_m, q_m \rangle \ge 0$ and $\|p_m\|_2^2 > 0$, $\mathcal{P}(U, W) > \mathcal{P}(U, \tilde{W})$ whenever $A \neq 0$. Thus every global minimizer of $\mathcal{P}$ over exact non-negative factorizations uniquely satisfies $A = 0$ and $C = C^*$. For $L \ge 2$, any invertible $B \ge 0$ with $U^* B^{-1} \ge 0$ remains admissible at $A = 0$ \citep{gillis2020nonnegative,gillis2023partial}, while $U W = U^* W^*$ and hence $a_i = \|(U W)_{i,:}\|_2$ are strictly invariant to $B$. \hfill$\square$
 
-\subsection*{Proof of Theorem 3: Monotonic Descent, Single-Reference Law, and $K = 2$ Counterexample}
+\subsection*{Proof of Theorem 4: Monotonic Descent, Single-Reference Law, and $K = 2$ Counterexample}
 
 \textbf{Part 1. Scale invariance and monotonic descent.} Replacing $(u_m, w_m) \mapsto (\xi u_m, \xi^{-1} w_m)$ for any $\xi > 0$ leaves $u_m w_m^\top$ and $\|u_m\|_2^2 \|\bar{H} w_m\|_2^2$ unchanged, so unit-$\ell_2$ row rescaling preserves $\mathcal{J}_\beta$. Holding all blocks fixed except $w_m \in \mathbb{R}_{\ge 0}^G$ with $d_m = \|u_m\|_2^2 > 0$, expanding $\mathcal{J}_\beta$ yields
 \[
 \mathcal{J}_\beta(w_m) = \mathrm{const} + d_m\,\phi(w_m), \qquad \phi(w_m) = \frac{1}{2}\|w_m - t_m\|_2^2 + \frac{\beta}{2}\|\bar{H} w_m\|_2^2,
 \]
-with gradient $\nabla \phi(w_m) = w_m + \beta \bar{H}^\top \bar{H} w_m - t_m$ and constant Hessian $\nabla^2 \phi = I_G + \beta \bar{H}^\top \bar{H}$ having maximum eigenvalue $\tilde{L}_h = 1 + \beta \|\bar{H}\|_2^2 = 1 + \beta$. For $w_m^+ = [w_m - \tilde{L}_h^{-1}\nabla \phi(w_m)]_+$, the projection inequality $\langle w_m - \tilde{L}_h^{-1}\nabla\phi(w_m) - w_m^+, w_m - w_m^+ \rangle \le 0$ rearranges to $\langle \nabla\phi(w_m), w_m^+ - w_m \rangle \le -\tilde{L}_h \|w_m^+ - w_m\|_2^2$, and the quadratic upper bound yields
+with gradient $\nabla \phi(w_m) = w_m + \beta \bar{H}^\top \bar{H} w_m - t_m$ and constant Hessian $\nabla^2 \phi = I_G + \beta \bar{H}^\top \bar{H}$ having maximum eigenvalue $L_w = 1 + \beta \|\bar{H}\|_2^2 = 1 + \beta$. For $w_m^+ = [w_m - L_w^{-1}\nabla \phi(w_m)]_+$, the projection inequality $\langle w_m - L_w^{-1}\nabla\phi(w_m) - w_m^+, w_m - w_m^+ \rangle \le 0$ rearranges to $\langle \nabla\phi(w_m), w_m^+ - w_m \rangle \le -L_w \|w_m^+ - w_m\|_2^2$, and the quadratic upper bound yields
 \[
-\phi(w_m^+) \le \phi(w_m) - \frac{\tilde{L}_h}{2}\|w_m^+ - w_m\|_2^2 \le \phi(w_m).
+\phi(w_m^+) \le \phi(w_m) - \frac{L_w}{2}\|w_m^+ - w_m\|_2^2 \le \phi(w_m).
 \]
 Since $d_m > 0$, $\mathcal{J}_\beta$ decreases monotonically on every $w_m$ step. Similarly, each column of $[C, U]$ minimizes a strictly convex 1D nonnegative quadratic in closed form via HALS \citep{cichocki2009fast,gillis2012accelerated}, ensuring monotonic non-increase of $\mathcal{J}_\beta$ across all positive-norm iterates and exact zero projections $w_m^+ = 0$. In finite-precision code, zeroing a degenerate iterate with $0 < \|w_m^+\|_2 \le 10^{-12}$ serves as a numerical zero-norm clamp.
 
-\textbf{Part 2. Exact single-reference anchor--overlap law.} Let $K = L = 1$ with arbitrary $N \ge 1$, $\bar{H} = h^\top$ where $\|h\|_2 = \|w^*\|_2 = 1$, $E = 0$, and $X = c^* h^\top + u^* w^{*\top} \in \mathbb{R}_{\ge 0}^{N \times G}$ with $u^* \in \mathbb{R}_{\ge 0}^N \setminus \{0\}$, $c^* \in \mathbb{R}_{\ge 0}^N$, and $\rho = h^\top w^* \in [0, 1)$. Partition $\{1,\dots,G\}$ into unperturbed anchors $\mathcal{A}$ with $w^*_{\mathcal{A}} = 0$ and $\|h_{\mathcal{A}}\|_2^2 = 1 - s$ and shared support $\mathcal{A}^c$ with $\|h_{\mathcal{A}^c}\|_2^2 = s$, assuming $(1 - s) + \beta s > 0$. Define the jointly convex per-unit objective
+\textbf{Part 2. Exact single-reference anchor--overlap law.} Let $K = L = \hat{L} = 1$ with arbitrary $N \ge 1$, $\bar{H} = h^\top$ where $\|h\|_2 = \|w^*\|_2 = 1$, $E = 0$, and $X = c^* h^\top + u^* w^{*\top} \in \mathbb{R}_{\ge 0}^{N \times G}$ with $u^* \in \mathbb{R}_{\ge 0}^N \setminus \{0\}$, $c^* \in \mathbb{R}_{\ge 0}^N$, and $\rho = h^\top w^* \in [0, 1)$. Partition $\{1,\dots,G\}$ into unperturbed anchors $\mathcal{A}$ with $w^*_{\mathcal{A}} = 0$ and $\|h_{\mathcal{A}}\|_2^2 = 1 - s$ and shared support $\mathcal{A}^c$ with $\|h_{\mathcal{A}^c}\|_2^2 = s$, assuming $(1 - s) + \beta s > 0$. Define the jointly convex per-unit objective
 \[
 f(\delta, w) = \frac{1}{2}\|\delta h + w - w^*\|_2^2 + \frac{\beta}{2}(h^\top w)^2, \qquad (\delta, w) \in \mathbb{R} \times \mathbb{R}_{\ge 0}^G.
 \]
@@ -238,7 +238,7 @@ Second, if $u^{*\top} u > 0$, rescale by Part~1's scale invariance so that $u = 
 \[
 \mathcal{J}_\beta(c, u, w) = \|u^*\|_2^2\, f(\delta, w) + \frac{1}{2}\|\Delta c_\perp h^\top + u_\perp w^\top\|_F^2 + \frac{\beta}{2}\|u_\perp\|_2^2 (h^\top w)^2 \ge \|u^*\|_2^2 f(\delta_\beta, w_\beta),
 \]
-with equality at $(c_\beta, u_\beta, w_\beta)$. Hence $(c_\beta, u_\beta, w_\beta)$ is a global minimizer for every $N \ge 1$, though multiple minimizers can arise when $\beta = 0$ and $s < 1$. Denoting closed-set NNLS scalar leakage by $\delta_{\mathrm{closed}} = \rho$ gives $\delta_\beta / \delta_{\mathrm{closed}} = \beta s / [(1 - s) + \beta s]$ whenever $\rho > 0$.
+with equality at $(c_\beta, u_\beta, w_\beta)$. Hence $(c_\beta, u_\beta, w_\beta)$ is a global minimizer for every $N \ge 1$, though multiple minimizers can arise when $\beta = 0$ and $s < 1$. Denoting the closed-set NNLS scalar leakage factor by $\delta_0 = \rho$ gives $\delta_\beta / \delta_0 = \beta s / [(1 - s) + \beta s]$ whenever $\rho > 0$.
 
 \textbf{Remark S1. Explicit $K = 2$ counterexample.} For correlated multi-reference dictionaries with $K > 1$, substituting $\beta_{\mathrm{eff}}(q) = \beta\|\bar{H} q\|_2^2$ into Main Eq.~10 serves as an empirical 1D approximation. Let
 \[
@@ -246,19 +246,19 @@ H = \frac{1}{\sqrt{2}}\begin{bmatrix}1 & 1 & 0 & 0 \\ 1 & 0 & 1 & 0\end{bmatrix}
 w^* = \frac{1}{\sqrt{2}}(0, 1, 0, 1)^\top, \qquad
 c^* = (10, 10)^\top, \qquad u^* = 1, \qquad \beta = 1.
 \]
-Here $s = 1/2$ and $\beta_{\mathrm{eff}} = \|\bar{H} h_1\|_2^2 = 5/6$, so the 1D formula predicts $\delta_{\beta,1} / \delta_{\mathrm{closed},1} = 5/11 \approx 0.4545$, whereas exact joint minimization gives $\delta_{\mathrm{closed}} = (2/3, -1/3)^\top$ and $\delta_\beta = (5/9, -4/9)^\top$, yielding $\delta_{\beta,1} / \delta_{\mathrm{closed},1} = 5/6 \approx 0.8333$. \hfill$\square$
+Here $s = 1/2$ and $\beta_{\mathrm{eff}} = \|\bar{H} h_1\|_2^2 = 5/6$, so the 1D formula predicts $\delta_{\beta,1} / \delta_{0,1} = 5/11 \approx 0.4545$, whereas exact joint minimization gives $\delta_0 = (2/3, -1/3)^\top$ and $\delta_\beta = (5/9, -4/9)^\top$, yielding $\delta_{\beta,1} / \delta_{0,1} = 5/6 \approx 0.8333$ (because negative spillover $\delta_{\beta,2} = -4/9$ activates positive weight $w_{\beta,3} = 1/(3\sqrt{2})$ on the anchor gene of $h_2$). \hfill$\square$
 \endgroup
 
 \clearpage
 \section*{Supplementary Note S2: Algorithmic Specification \& Complexity}
 \label{sec:noteS2}
 
-Items~1--6 map to the three sequential stages in Main Section~2.2: \textbf{Stage~1} executes Item~1 and reference centering; \textbf{Stage~2} executes Items~2--4 alongside the Reference $Q$-gate comparator in Item~5; and \textbf{Stage~3} executes Item~6 whenever $\hat{L} > 0$.
+Items~1--6 map to the three sequential stages in Main Section~2.1 and Algorithm~1: \textbf{Stage~1} executes Item~1 and reference centering; \textbf{Stage~2} executes Items~2--4 alongside the Reference $Q$-gate comparator in Item~5; and \textbf{Stage~3} executes Item~6 whenever $\hat{L} > 0$.
 
 \begin{enumerate}\setlength{\itemsep}{6pt}
-\item \textbf{Exact Thin-QR/SVD Active-Set NNLS:} Factor $H^\top = Q R_H$ via thin QR with orthonormal $Q \in \mathbb{R}^{G \times K}$ and upper-triangular $R_H \in \mathbb{R}^{K \times K}$, and verify numerical conditioning via the exact singular values of $R_H$. Whenever $\sigma_{\min}(R_H) \le 10^{-10}\sigma_{\max}(R_H)$, the solver falls back to thin SVD $H = U_H \Sigma_H V_H^\top$ with $R_H = \Sigma_H U_H^\top$ and zero ridge jitter, avoiding upper-triangular diagonal blind spots such as Kahan matrices. This maps each cell's $G$-dimensional problem to the equivalent $K$-dimensional system $c_0 = \arg\min_{c \ge 0}\|R_H c - Q^\top x\|_2^2$ \citep{lawson1995solving,kim2011fast}, agreeing with full-gene NNLS to $< 10^{-14}$ without squaring the condition number of $H$.
+\item \textbf{Exact Thin-QR/SVD Active-Set NNLS:} Factor $H^\top = Q R_H$ via thin QR with orthonormal $Q \in \mathbb{R}^{G \times K}$ and upper-triangular $R_H \in \mathbb{R}^{K \times K}$, and verify numerical conditioning via the exact singular values of $R_H$. Whenever $\sigma_{\min}(R_H) \le 10^{-10}\sigma_{\max}(R_H)$, the solver falls back to thin SVD $H = U_H \Sigma_H V_H^\top$ with $Q = V_H$, $R_H = \Sigma_H U_H^\top$, and zero ridge jitter, avoiding upper-triangular diagonal blind spots such as Kahan matrices. This maps each cell's $G$-dimensional problem to the equivalent $K$-dimensional system $c_0 = \arg\min_{c \ge 0}\|R_H c - Q^\top x\|_2^2$ \citep{lawson1995solving,kim2011fast}, agreeing with full-gene NNLS to $< 10^{-14}$ without squaring the condition number of $H$.
 
-\item \textbf{Truncated $k$-NN Importance Weights and Offline Index Caching:} Offline, standardize $[C_Y, \|C_Y\|_1]$, fit the $k$-NN index at $k_{\mathrm{nn}} = 15$, and cache each reference cell's self-inclusive in-degree $d_0(i) \ge 1$ inside the compact sketch, avoiding $O(N_0^2)$ online neighbor recomputation. Online, given query-to-reference hits $d_q(i)$, compute Ionides's $\sqrt{N_0}$-truncated importance weights \citep{ionides2008truncated}:
+\item \textbf{Truncated $k$-NN Importance Weights and Offline Index Caching:} Offline, standardize $[C_Y,\, C_Y \mathbf{1}]$, fit the $k$-NN index at $k_{\mathrm{nn}} = 15$, and cache each reference cell's self-inclusive in-degree $d_0(i) \ge 1$ inside the compact sketch, avoiding $O(N_0^2)$ online neighbor recomputation. Online, given query-to-reference hits $d_q(i)$, compute Ionides's $\sqrt{N_0}$-truncated importance weights \citep{ionides2008truncated}:
 \[
 \tilde{\omega}_i = \min\!\left(\frac{N_0}{N}\,\frac{d_q(i)}{d_0(i)},\; \sqrt{N_0}\right), \qquad \pi_i = \frac{\tilde{\omega}_i}{\sum_{j=1}^{N_0} \tilde{\omega}_j}.
 \]
@@ -287,16 +287,16 @@ With $s_b^2 = [\lambda_{\max}(G^{(b)})]_+$, each null draw is evaluated via the 
 \[
 \tilde{\sigma}_b = \max\!\left\{\sqrt{s_b^2 + \bar{e}_\pi(1 + \phi_r + \kappa) + \frac{\phi_r \bar{e}_\pi^2}{\max(s_b^2,\; \bar{e}_\pi)}},\;\; \sqrt{\bar{e}_\pi\bigl((1 + \sqrt{\phi_r})^2 + \kappa\bigr)}\right\}.
 \]
-Empirically, this compact sketch yields thresholds at $\tau_{\mathrm{BBP}}/\tau_{\mathrm{ex}} = 0.76$--$0.92$ on Kang and Baron LODO and matched nulls in Table~\ref{tab:S3}B and $0.61$--$1.05$ across 34 cross-cohort trials, including $0.689$ on external Zheng-68k and $0.836$ on Papalexi in Table~\ref{tab:S14}C. Unshrunk Raw Sketch tracks full-gene thresholds slightly more closely on LODO while BBP shrinkage serves as compact variance stabilization. Finite-reference with-replacement sampling leverage accounts for the empirical conservative margin $\mathrm{FPR} < \alpha$ across $\alpha \in [0.005, 0.50]$ in Table~\ref{tab:S1}. Threshold $\tau_\alpha$ is computed via linear quantile interpolation at level $q_\alpha = \min(1, \lceil(1 - \alpha)(N_b + 1)\rceil / N_b)$, giving $q_{0.01} = 0.995$ by linear interpolation between the 199th and 200th order statistics at $N_b = 200$ and $q_{0.005} = 1.0$ at the maximum draw, following the finite-draw convention of \citep{phipson2010permutation}. Strict exceedance $\hat{L} = \sum_{j=1}^{K_{\max}} \mathbb{I}(\sigma_j > \tau_\alpha)$ avoids ties triggering at endpoint quantiles, and singular values of $R$ are truncated at $K_{\max} = \min(20, N - 1, G - 1)$ by default.
+Empirically, this compact sketch yields thresholds at $\tau_{\mathrm{BBP}}/\tau_{\mathrm{ex}} = 0.76$--$0.92$ on Kang and Baron LODO and matched nulls in Table~\ref{tab:S3}B and $0.61$--$1.05$ across 34 cross-cohort trials, including $0.689$ on external Zheng-68k and $0.836$ on Papalexi in Table~\ref{tab:S14}C. Unshrunk Raw Sketch tracks full-gene thresholds slightly more closely on LODO while BBP shrinkage serves as compact variance stabilization. Finite-reference with-replacement sampling leverage accounts for the empirical conservative margin $\mathrm{FPR} < \alpha$ across $\alpha \in [0.005, 0.50]$ in Table~\ref{tab:S1}. Threshold $\tau_\alpha$ is computed via linear quantile interpolation at level $q_\alpha = \min(1, \lceil(1 - \alpha)(N_b + 1)\rceil / N_b)$, giving $q_{0.01} = 0.995$ by linear interpolation between the 199th and 200th order statistics at $N_b = 200$ and $q_{0.005} = 1.0$ at the maximum draw, following the finite-draw permutation convention \citep{phipson2010permutation}. Strict exceedance $\hat{L} = \sum_{j=1}^{K_{\max}} \mathbb{I}(\sigma_j > \tau_\alpha)$ avoids ties triggering at endpoint quantiles, and singular values of $R$ are truncated at $K_{\max} = \min(20, N - 1, G - 1)$ by default.
 
 \item \textbf{ANOVA Shrinkage of Donor Offsets, Within-Donor Energy, and Sparse Aggregation:}
 \emph{Offline donor preprocessing.} Given $D \ge 2$ valid reference donors with $n_d \ge 50$ and $D \ge 6$ recommended, let $\mu_d = n_d^{-1}\sum_{i \in \mathcal{D}_d} \tilde{r}_i$ denote donor $d$'s unweighted mean of centered reference residuals $\tilde{R}$. Offline preprocessing computes unweighted donor residual offsets $\Delta_d = \mu_d - D^{-1}\sum_{d'=1}^D \mu_{d'}$, stores their orthogonal Gram matrix $G_{\perp,\mathrm{don}} \in \mathbb{R}^{D \times D}$ with entries $(\Delta_{\perp,d})^\top \Delta_{\perp,d'}$, splits pooled within-donor variance into subspace $\hat{\sigma}_{\mathrm{sub}}^2$ and orthogonal $\hat{\sigma}_\perp^2$ components, and records per-cell orthogonal energy computed strictly within each donor, $e_{i,\mathrm{win}} = \|\tilde{r}_i - \mu_{d(i)}\|_2^2 - \|\tilde{z}_{i,\mathrm{win}}\|_2^2 \ge 0$, where $\tilde{z}_{i,\mathrm{win}}$ is the BBP-shrunk within-donor score. This prevents double-counting of between-donor orthogonal variance already carried by $P_{\mathrm{don}}$.
 
 \emph{Online donor-block resampling.} Let $\bar{z}_d$ be donor $d$'s usage-weighted subspace mean with effective sample size $n_{\mathrm{eff},d} = \max(1/\|\tilde{\pi}_d\|_2^2, 1)$, and set total squared energy of centered donor offsets $q_d = \|\bar{z}_d - D^{-1}\sum_{d'} \bar{z}_{d'}\|_2^2 + (G_{\perp,\mathrm{don}})_{dd}$. With unbalanced within-donor contrast weight $c_d^{\mathrm{win}}(\mathbf{n}) = (1 - 2/D)/n_d + D^{-2}\sum_{d'=1}^D 1/n_{d'}$, ANOVA radial shrinkage sets
 \[
-\psi_d = \sqrt{\frac{\bigl[q_d - c_d^{\mathrm{win}}(n_{\mathrm{eff}})\hat{\sigma}_{\mathrm{sub}}^2 - c_d^{\mathrm{win}}(n)\hat{\sigma}_\perp^2\bigr]_+}{(1 - 1/D)\, q_d}}.
+\psi_d = \sqrt{\frac{\bigl[q_d - c_d^{\mathrm{win}}(\mathbf{n}_{\mathrm{eff}})\hat{\sigma}_{\mathrm{sub}}^2 - c_d^{\mathrm{win}}(\mathbf{n})\hat{\sigma}_\perp^2\bigr]_+}{(1 - 1/D)\, q_d}}.
 \]
-For unweighted donor means, the pre-truncation variance estimator is unbiased for between-donor variance $\sigma_{\mathrm{don}}^2$ on both balanced and unbalanced donor cell counts, as confirmed by Monte Carlo simulation. In online usage-weighted mode, combining weighted subspace offsets with offline unweighted orthogonal Gram $G_{\perp,\mathrm{don}}$, applying global BBP shrinkage factors $\eta$ to within-donor scores $\tilde{Z}_w$, pooling within-donor cell resampling across donors via $\pi$, and keeping the orthogonal reference-mean factor $\kappa = N / N_e$ in the BBP singular-value formula act as practical compact-sketch approximations. Applying $\psi_d$ yields shrunk subspace offsets $\tilde{Z}_{\mathrm{don}} \in \mathbb{R}^{D \times r}$, within-donor BBP-shrunk cell scores $\tilde{Z}_w \in \mathbb{R}^{N_0 \times r}$, and orthogonal donor Gram square root $P_{\mathrm{don}} \in \mathbb{R}^{D \times D}$ satisfying $P_{\mathrm{don}} P_{\mathrm{don}}^\top = \mathrm{diag}(\psi)\,G_{\perp,\mathrm{don}}\,\mathrm{diag}(\psi)$. Let $n_q = (n_{q,1},\dots,n_{q,D_q})^\top$ denote query cell counts per donor, defaulting to $D_q = 1$ and $n_{q,1} = N$ when omitted. In each draw $b = 1,\dots,N_b$, sample $D_q$ query and $D$ reference donor indices uniformly with replacement from $\{1,\dots,D\}$, center resampled donor blocks against the sampled reference donor mean to form $Z_d^{(b)} \in \mathbb{R}^{D_q \times r}$ and $P_d^{(b)} \in \mathbb{R}^{D_q \times D}$, and for each query donor $j = 1,\dots,D_q$ draw $\nu_j^{(b)} \sim \mathrm{Multinomial}(n_{q,j}, \pi)$, accumulating $\nu_{\mathrm{tot}} = \sum_{j=1}^{D_q} \nu_j^{(b)}$ and row $j$ of $S_w^{(b)} \in \mathbb{R}^{D_q \times r}$ directly over the non-zero support of $\nu_j^{(b)}$ without dense $D_q \times N_0$ allocation. Assemble the symmetric $(r + D)\times(r + D)$ block Gram matrix
+For unweighted donor means, the pre-truncation variance estimator is unbiased for between-donor variance $\sigma_{\mathrm{don}}^2$ on both balanced and unbalanced donor cell counts, as confirmed by Monte Carlo simulation. In online usage-weighted mode, combining weighted subspace offsets with offline unweighted orthogonal Gram $G_{\perp,\mathrm{don}}$, applying global BBP shrinkage factors $\eta$ to within-donor scores $\tilde{Z}_w$, pooling within-donor cell resampling across donors via $\pi$, and keeping the orthogonal reference-mean factor $\kappa = N / N_e$ in the BBP singular-value formula act as practical compact-sketch approximations. Applying $\psi_d$ yields shrunk subspace offsets $\tilde{Z}_{\mathrm{don}} \in \mathbb{R}^{D \times r}$, within-donor BBP-shrunk cell scores $\tilde{Z}_w \in \mathbb{R}^{N_0 \times r}$, and orthogonal donor Gram square root $P_{\mathrm{don}} \in \mathbb{R}^{D \times D}$ satisfying $P_{\mathrm{don}} P_{\mathrm{don}}^\top = \mathrm{diag}(\psi)\,G_{\perp,\mathrm{don}}\,\mathrm{diag}(\psi)$. Let $n_q = (n_{q,1},\dots,n_{q,D_q})^\top$ denote query cell counts per donor, defaulting to $D_q = 1$ and $n_{q,1} = N$ when omitted. In each draw $b = 1,\dots,N_b$, sample $D_q$ query and $D$ reference donor indices uniformly with replacement from $\{1,\dots,D\}$, center resampled donor blocks against the sampled reference donor mean to form $Z_d^{(b)} \in \mathbb{R}^{D_q \times r}$ and $P_d^{(b)} \in \mathbb{R}^{D_q \times D}$, and for each query donor $j = 1,\dots,D_q$ draw $\nu_j^{(b)} \sim \mathrm{Multinomial}(n_{q,j}, \pi)$, accumulating $\nu_{\mathrm{tot}} = \sum_{j=1}^{D_q} \nu_j^{(b)}$ and row $j$ of $S_w^{(b)} \in \mathbb{R}^{D_q \times r}$, namely $(S_w^{(b)})_{j,:} = \nu_j^{(b)\top} \tilde{Z}_w$, directly over the non-zero support of $\nu_j^{(b)}$ without dense $D_q \times N_0$ allocation. Assemble the symmetric $(r + D)\times(r + D)$ block Gram matrix
 \[
 G^{(b)} = \begin{bmatrix}
 \tilde{Z}_w^\top \mathrm{diag}(\nu_{\mathrm{tot}}) \tilde{Z}_w + S_w^{(b)\top} Z_d^{(b)} + Z_d^{(b)\top} S_w^{(b)} + Z_d^{(b)\top}\mathrm{diag}(n_q) Z_d^{(b)} & \bigl(S_w^{(b)} + \mathrm{diag}(n_q) Z_d^{(b)}\bigr)^\top P_d^{(b)} \\[4pt]
@@ -320,9 +320,9 @@ Because the compact sketch stores per-cell orthogonal energies rather than indiv
 \[
 \Omega = \begin{bmatrix} H H^\top & H W^\top \\ W H^\top & W W^\top + \beta\,\mathrm{diag}\bigl(\|\bar{H} w_m\|_2^2\bigr) \end{bmatrix}
 \]
-and sweep columns $k = 1,\dots,K + \hat{L}$ of $F = [C, U]$ with guard $\Omega_{kk} > 10^{-12}$ via $F_{:,k} \leftarrow [(X [H; W]^\top)_{:,k} - \sum_{\ell \neq k} F_{:,\ell}\Omega_{\ell k}]_+ / \Omega_{kk}$. Second, sweep novel programs $m = 1,\dots,\hat{L}$ with guard $d_m = \|u_m\|_2^2 > 10^{-12}$ via Main Eq.~9, renormalizing $w_m \leftarrow w_m / \|w_m\|_2$ and $u_m \leftarrow \|w_m\|_2 u_m$ whenever $\|w_m\|_2 > 10^{-12}$, and clamping degenerate iterates with $\|w_m\|_2 \le 10^{-12}$ to zero alongside their cached Gram columns. Monotonic descent of the non-convex objective converges to a stationary point. Compute the intra-block mixing-invariant novelty score $a_i = \|(U W)_{i,:}\|_2 = \sqrt{(U (W W^\top) U^\top)_{ii}}$. Post-hoc signed loadings $W_\pm = (U^\top U + \lambda I)^{-1} U^\top R$ with $\lambda = 10^{-8}$ are computed separately on Stage-1 $R$ and depend on the learned basis $U$.
+and sweep columns $k = 1,\dots,K + \hat{L}$ of $F = [C, U]$ with guard $\Omega_{kk} > 10^{-12}$ via $F_{:,k} \leftarrow [(X [H^\top, W^\top])_{:,k} - \sum_{\ell \neq k} F_{:,\ell}\Omega_{\ell k}]_+ / \Omega_{kk}$. Second, sweep novel programs $m = 1,\dots,\hat{L}$ with guard $d_m = \|u_m\|_2^2 > 10^{-12}$ via Main Eq.~9, renormalizing $w_m \leftarrow w_m / \|w_m\|_2$ and $u_m \leftarrow \|w_m\|_2 u_m$ whenever $\|w_m\|_2 > 10^{-12}$, and clamping degenerate iterates with $\|w_m\|_2 \le 10^{-12}$ to zero alongside their cached Gram columns. Because each block subproblem is strongly convex on positive-norm iterates, monotonic descent reduces $\mathcal{J}_\beta$ toward a stationary point. Compute the intra-block mixing-invariant novelty score $a_i = \|(U W)_{i,:}\|_2 = \sqrt{(U (W W^\top) U^\top)_{ii}}$. Post-hoc signed loadings $W_\pm = (U^\top U + \lambda I_{\hat{L}})^{-1} U^\top R$ with $\lambda = 10^{-8}$ are computed separately on Stage-1 $R$ and depend on the learned basis $U$.
 
-\item \textbf{Complexity:} Stage~1 costs $O(\mathrm{nnz}(X)K + N K^3 + \mathrm{nnz}(X)K_{\max} + (N + G)K_{\max}^2)$. Stage~2 costs $O(N_b[\min(N_0, N) r^2 + \min(N, D_q N_0) r + (r + D)^3])$ plus cached $k$-NN query lookup, eliminating $O(N_0^2)$ online reference indexing. Stage~3 costs $O(T[\mathrm{nnz}(X)K_{\mathrm{all}} + (N + G)K_{\mathrm{all}}^2])$ with $O(\mathrm{nnz}(X) + (N_0 + G)r + (N + G)K_{\mathrm{all}})$ memory for $K_{\mathrm{all}} = K + \hat{L}$.
+\item \textbf{Complexity:} Stage~1 costs $O(\mathrm{nnz}(X)K + N K^3)$ plus cached $k$-NN query lookup, eliminating $O(N_0^2)$ online reference indexing. Stage~2 costs $O(\mathrm{nnz}(X)K_{\max} + (N + G)K_{\max}^2 + N_b[\min(N_0, N) r^2 + \min(N, D_q N_0) r + (r + D)^3])$. Stage~3 costs $O(T[\mathrm{nnz}(X)K_{\mathrm{all}} + (N + G)K_{\mathrm{all}}^2])$ with $O(\mathrm{nnz}(X) + (N_0 + G)r + (N + G)K_{\mathrm{all}})$ memory for $K_{\mathrm{all}} = K + \hat{L}$.
 \end{enumerate}
 
 \clearpage
@@ -585,14 +585,29 @@ CalGEP ($\beta = 0$) & 2.95 (18.1\%) & 0.805 & 0.709 / 0.775 & 44.7 / 85.2 & 93.
 
 \begin{table}[!htbp]
 \centering
-\caption{Paired statistical contrasts across ten random splits on Kang PBMC and 27 paired spike-in conditions (Panel~A), full $7\times 7$ stimulated PBMC confusion matrices across five seeds (Panel~B), and overlap-penalty $\beta \in [0, 4]$ stability across three seeds (Panel~C).}
+\caption{Ten-split architectural ablations and paired statistical contrasts on Kang PBMC plus 27 paired spike-in conditions (Panel~A), full $7\times 7$ stimulated PBMC confusion matrices across five seeds (Panel~B), and overlap-penalty $\beta \in [0, 4]$ stability across three seeds (Panel~C).}
 \label{tab:S6}
 \scriptsize
-\setlength{\tabcolsep}{2.6pt}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabularx}{\textwidth}{@{}Lcccccc@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textbf{Panel A: Ten-Split Architectural Ablations on Kang PBMC ($K = 10$, 50\% Mixed Queries)$^\dagger$ \& Paired Wilcoxon Contrasts}} \\
+\textbf{Ablation Variant (10 Splits)} & \textbf{LODO FP} & \textbf{Pure-100\% ($L=1$)} & \textbf{Mix50 F1 / Acc} & \textbf{Spike Red.} & \textbf{$\max|\cos|$} & \textbf{Med.\ (s)} \\
+\midrule
+\textbf{CalGEP Full ($\beta = 1$, default)} & \textbf{1/10} & \textbf{10/10} & \textbf{\AblFullFOne\ / \AblFullAcc} & \textbf{\AblFullSpikePct} & \textbf{0.250} & 3.16 \\
+Query-mean centering (no ref.\ $\mu$) & 0/10 & \textbf{0/10} & 0.720 / 0.825 & 54.7\% & 0.245 & 3.31 \\
+Uniform resampling (no $k$-NN weights) & 2/10 & 10/10 & 0.724 / 0.826 & 54.8\% & 0.251 & 3.25 \\
+Cell-level resampling (no donor block) & \textbf{6/10} & 10/10 & 0.724 / 0.826 & 54.8\% & 0.251 & 3.97 \\
+Frozen $C_0$ (2-step residual NMF) & 1/10 & 10/10 & \textbf{0.631} / 0.825 & \textbf{0.0\%} & \textbf{0.662} & 5.16 \\
+Unregularized HALS ($\beta = 0$) & 1/10 & 10/10 & \textbf{0.677 / 0.759} & 53.6\% & \textbf{0.545} & \textbf{2.90} \\
+Legacy MU solver (120 iter.) & 1/10 & 10/10 & 0.717 / 0.831 & \textbf{44.8\%} & 0.326 & \textbf{7.56} \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
 \begin{tabularx}{\textwidth}{@{}Lccccc@{}}
 \toprule
-\multicolumn{6}{@{}l}{\textbf{Panel A: Paired Contrasts Across Random Splits and Spike-In Conditions (SE, 95\% $t$-CI, two-sided Wilcoxon $P$)}} \\
-\textbf{Paired Contrast} & \textbf{Units} & \textbf{Metric} & \textbf{$\Delta \pm \mathrm{SE}$} & \textbf{95\% $t$-CI} & \textbf{2-Sided $P$} \\
+\textbf{Paired Contrast (SE, 95\% $t$-CI, 2-Sided Wilcoxon)} & \textbf{Units} & \textbf{Metric} & \textbf{$\Delta \pm \mathrm{SE}$} & \textbf{95\% $t$-CI} & \textbf{2-Sided $P$} \\
 \midrule
 CalGEP ($\beta = 1$) vs.\ Frozen $C_0$ & 10 seeds & Mix50 Macro-F1 & \textbf{$+0.093 \pm 0.006$} & $[+0.078, +0.107]$ & \textbf{0.0020} \\
 CalGEP ($\beta = 1$) vs.\ Unreg.\ ($\beta = 0$) & 10 seeds & Mix50 Macro-F1 & \textbf{$+0.046 \pm 0.004$} & $[+0.036, +0.056]$ & \textbf{0.0020} \\
@@ -630,7 +645,7 @@ Baron Macro-F1 / PR-AUC & 0.811 / 0.991 & 0.812 / 0.990 & 0.812 / 0.990 & \textb
 Spike-In $\ell_2$ Red.\ ($\max\cos$) & 50.5\% (0.325) & 54.1\% (0.272) & 53.6\% (0.251) & \textbf{52.0\% (0.229)} & 47.9\% (0.205) & 44.9\% (0.181) \\
 \bottomrule
 \end{tabularx}
-\par\vspace{2pt}\raggedright\scriptsize$^*$Unified five-seed pure-stimulated evaluation at $K = 10$ ($N_0 = 3{,}000$ reference, $1{,}500$ disjoint classifier split, $N = 2{,}000$ stimulated query cells per seed; 10,000 pooled cells matching Main Fig.~2a--c and Main Section~3.3 verbatim). Rescuing minority \texttt{CD14+ Mono} (pooled recall $3.7\% \to 67.6\%$, five-seed mean $67.8\%$) and \texttt{Dendritic} ($35.8\% \to 59.8\%$) entails a bidirectional trade-off with majority \texttt{FCGR3A+ Mono} ($99.1\% \to 82.1\%$, five-seed mean $82.0\%$). Across all five frozen-$H$ solvers on these identical five splits, CalGEP ($\beta = 1$) leads both seven-lineage Macro-F1 ($0.755$) and Micro-Accuracy ($0.845$; \texttt{CD14+} P/R/F1 $= 53.4\% / 67.8\% / 0.595$, \texttt{FCGR3A+} P/R/F1 $= 87.2\% / 82.0\% / 0.844$), vs.\ Closed-NNLS ($0.656 / 0.835$; \texttt{CD14+} $71.4\% / 3.7\% / 0.070$; \texttt{FCGR3A+} $73.9\% / 99.1\% / 0.846$), Fixed-$H$ MCR-ALS ($0.723 / 0.790$; \texttt{CD14+} $40.0\% / 90.1\% / 0.554$; \texttt{FCGR3A+} $95.5\% / 53.2\% / 0.683$), Joint-MU ($0.743 / 0.838$; \texttt{CD14+} $54.3\% / 52.6\% / 0.531$; \texttt{FCGR3A+} $84.6\% / 82.0\% / 0.832$), and unregularized $\beta = 0$ ($0.709 / 0.776$; \texttt{CD14+} pooled recall $90.5\%$, \texttt{FCGR3A+} pooled recall $47.7\%$, \texttt{DC} recall $73.2\%$). Across eight-fold LODO (Table~\ref{tab:S5}B), CalGEP likewise lifts both Macro-F1 ($0.661 \to 0.753$) and micro-accuracy ($0.830 \to 0.844$) with \texttt{CD14+} precision $60.4\%$.
+\par\vspace{2pt}\raggedright\scriptsize$^\dagger$In Panel~A, the single borderline LODO excursion for full CalGEP occurs on seed~6 (held-out Kang Donor~107, $\sigma_1/\tau = 1.033$). Switching to query-mean centering collapses uniform 100\%-prevalence rank-1 detection from 10/10 to 0/10 and drops real 100\%-prevalence IFN-$\beta$ estimated rank from $\hat{L} = 2$ to $\hat{L} = 1$ across all ten splits. $^*$Unified five-seed pure-stimulated evaluation at $K = 10$ ($N_0 = 3{,}000$ reference, $1{,}500$ disjoint classifier split, $N = 2{,}000$ stimulated query cells per seed; 10,000 pooled cells matching Main Fig.~2a--c and Main Section~3.3 verbatim). Rescuing minority \texttt{CD14+ Mono} (pooled recall $3.7\% \to 67.6\%$, five-seed mean $67.8\%$) and \texttt{Dendritic} ($35.8\% \to 59.8\%$) entails a bidirectional trade-off with majority \texttt{FCGR3A+ Mono} ($99.1\% \to 82.1\%$, five-seed mean $82.0\%$). Across all five frozen-$H$ solvers on these identical five splits, CalGEP ($\beta = 1$) leads both seven-lineage Macro-F1 ($0.755$) and Micro-Accuracy ($0.845$; \texttt{CD14+} P/R/F1 $= 53.4\% / 67.8\% / 0.595$, \texttt{FCGR3A+} P/R/F1 $= 87.2\% / 82.0\% / 0.844$), vs.\ Closed-NNLS ($0.656 / 0.835$; \texttt{CD14+} $71.4\% / 3.7\% / 0.070$; \texttt{FCGR3A+} $73.9\% / 99.1\% / 0.846$), Fixed-$H$ MCR-ALS ($0.723 / 0.790$; \texttt{CD14+} $40.0\% / 90.1\% / 0.554$; \texttt{FCGR3A+} $95.5\% / 53.2\% / 0.683$), Joint-MU ($0.743 / 0.838$; \texttt{CD14+} $54.3\% / 52.6\% / 0.531$; \texttt{FCGR3A+} $84.6\% / 82.0\% / 0.832$), and unregularized $\beta = 0$ ($0.709 / 0.776$; \texttt{CD14+} pooled recall $90.5\%$, \texttt{FCGR3A+} pooled recall $47.7\%$, \texttt{DC} recall $73.2\%$). Across eight-fold LODO (Table~\ref{tab:S5}B), CalGEP likewise lifts both Macro-F1 ($0.661 \to 0.753$) and micro-accuracy ($0.830 \to 0.844$) with \texttt{CD14+} precision $60.4\%$.
 \end{table}
 
 \clearpage
@@ -642,7 +657,7 @@ Spike-In $\ell_2$ Red.\ ($\max\cos$) & 50.5\% (0.325) & 54.1\% (0.272) & 53.6\% 
 \setlength{\tabcolsep}{2.2pt}
 \begin{tabularx}{\textwidth}{@{}Lcccccc@{}}
 \toprule
-\multicolumn{7}{@{}l}{\textbf{Panel A: Per-Task Core-6 Human Benchmark Breakdown (3 seeds/task; 480 standalone and 360 plug-in runs; Main Table~2)}} \\
+\multicolumn{7}{@{}l}{\textbf{Panel A: Per-Task Core-6 Human Benchmark Breakdown (3 seeds/task; 480 standalone and 360 plug-in runs; Main Table~3)}} \\
 \textbf{Task \& Regimes} & \textbf{Null FP} & $\mathbf{\hat{L}}$ & \textbf{Pert.\ PR ($\Delta$)} & \textbf{Glob.\ PR} & \textbf{Signed $r$} & \textbf{Pert.\ CT F1} \\
 \midrule
 Kang IFN-$\beta$ (0/5/50/100\%) & \textbf{0/3} & 0/1/2/2 & 0.927 ($+.88$) / \textbf{0.997} ($+.50$) & 0.923 / \textbf{0.996} / \textbf{1.000} & 0.939 / \textbf{0.967} / 0.965 & 0.691 / 0.707 / 0.710 \\
@@ -662,7 +677,7 @@ Papalexi KO (0/5/50/100\%) & \textbf{0/3} & 0/0$^\dagger$/1/1 & 0.050 ($+.00$) /
 \midrule
 Null Matched (0\%) & 0.166 & 0.052 & --- & --- & --- & \textbf{0.0 FP ($\hat{L}=0$)} \\
 Rare 5\% IFN-$\beta$ & 6.617 & 5.496 & $-16.9\%$ & 0.970 $\to$ 0.952 & 0.190 $\to$ 0.146 & \textbf{0.932 ($\hat{L}=1$)} \\
-Mixed 50\% IFN-$\beta$ & 6.542 & 3.798 & $-$\HarmonyMixErasePct & 0.997 $\to$ 0.998 & 0.165 $\to$ 0.123 & \textbf{0.993 ($\hat{L}=2$)} \\
+Mixed 50\% IFN-$\beta$ & 6.542 & 3.798 & $-$\HarmonyMixErasePct & 0.997 $\to$ 0.998 & 0.165 $\to$ 0.123 & \textbf{0.994 ($\hat{L}=2$)} \\
 Pure 100\% IFN-$\beta$ & 6.475 & 0.679 & \textbf{$-$\HarmonyPureErasePct} & 0.998 $\to$ \textbf{0.481} & 0.182 $\to$ \textbf{0.003} & \textbf{Detected ($\hat{L}=2$)} \\
 \bottomrule
 \end{tabularx}
@@ -710,7 +725,7 @@ cNMF (\texttt{cnmf==1.7.1}, auto) & 0/2 & 0.881 / 0.971 & 0.846 (0.651) & 0.731 
 
 \begin{table}[!htbp]
 \centering
-\caption{Numerical verification of Theorems~1--3, dictionary robustness, and Stage-2 vs.\ Stage-3 orthogonal background coexistence: anchor-free ($s = 1$) truncation along $\sqrt{1 - \rho^2}$ (Panel~A; 5 seeds), Theorem~3 empirical 1D approximation on noisy $K = 10$ PBMC ($R^2 = \PropThreeRealRSq$; exact $K = 1$ error $< 2\times 10^{-7}$) plus approximate anchor-energy proxy (Panel~B), dictionary construction robustness (Panel~C; 0/18 null FP), and 5-seed Kang PBMC coexistence of persistent orthogonal reference residual $b \perp H$ with IFN-$\beta$ perturbation (Panel~D).}
+\caption{Numerical verification of Theorems~1--4, dictionary robustness, and Stage-2 vs.\ Stage-3 orthogonal background coexistence: anchor-free ($s = 1$) truncation along $\sqrt{1 - \rho^2}$ (Panel~A; 5 seeds), Theorem~4 empirical 1D approximation on noisy $K = 10$ PBMC ($R^2 = \PropThreeRealRSq$; exact $K = 1$ error $< 2\times 10^{-7}$) plus approximate anchor-energy proxy (Panel~B), dictionary construction robustness (Panel~C; 0/18 null FP), and 5-seed Kang PBMC coexistence of persistent orthogonal reference residual $b \perp H$ with IFN-$\beta$ perturbation (Panel~D).}
 \label{tab:S9}
 \scriptsize
 \setlength{\tabcolsep}{2.6pt}
@@ -727,7 +742,7 @@ $\cos(w, w^*)$ at $\beta = 0.00$ & 0.997 & 0.973 & 0.906 & 0.785 & 0.585 & --- \
 \vspace{5pt}
 \begin{tabularx}{\textwidth}{@{}Lccccccc@{}}
 \toprule
-\multicolumn{8}{@{}l}{\textbf{Panel B: Theorem~3 Phase Sweep ($\rho = 0.35$, $\beta = 1$, 5 seeds) \& Approximate Anchor-Energy Proxy (90\% / 95\% / $|\Delta|$)}} \\
+\multicolumn{8}{@{}l}{\textbf{Panel B: Theorem~4 Phase Sweep ($\rho = 0.35$, $\beta = 1$, 5 seeds) \& Approximate Anchor-Energy Proxy (90\% / 95\% / $|\Delta|$)}} \\
 \textbf{Target Shared Energy $s$} & \textbf{Actual $s$} & \textbf{Obs.\ $\delta_\beta/\delta_0$} & \textbf{1D Approx.} & \textbf{CalGEP Red.} & \textbf{Oracle Red.} & \textbf{$\cos(w, w^*)$} & \textbf{Transfer ($\beta = 0 \to 1$)} \\
 \midrule
 $s = 0.15$ (Anchor $0.85$) & 0.169 & \textbf{0.073} & 0.111 & \textbf{\PropThreeSOneFiveRedPct} & 79.2\% & \textbf{\PropThreeSOneFiveCos} & 0.063 $\to$ \textbf{0.016} \\
@@ -876,7 +891,7 @@ Full runnable reproduction commands are documented in \texttt{README.md} and exe
 \toprule
 \textbf{Evaluation Suite} & \textbf{Core Human Cohorts} & \textbf{Disjoint Split \& Gene Filter} & \textbf{Primary Metric / Statistical Unit} \\
 \midrule
-Primary Benchmark (480 + 360) & 6 tasks (Kang IFN-$\beta$, Kang unseen B/NK/DC, Baron acinar, Papalexi) & 4-way cell-disjoint (ref/clf/ctrl/query); ref $\ge 1\%$ & 8 standalone (420 Main T2 + 60 scPNMF) + 6 plug-in (420 rows w/ CalGEP); $\|UW\|_2$ \\
+Primary Benchmark (480 + 360) & 6 tasks (Kang IFN-$\beta$, Kang unseen B/NK/DC, Baron acinar, Papalexi) & 4-way cell-disjoint (ref/clf/ctrl/query); ref $\ge 1\%$ & 8 standalone (420 Main T3 + 60 scPNMF) + 6 plug-in (420 rows w/ CalGEP); $\|UW\|_2$ \\
 400-Null \& Disjoint Split (S1) & Baron, Kang, Papalexi + ext.\ Zheng-68k (1 donor, 8 ch.) & Within-split non-overlapping blocks (70 splits) + disjoint $Y_{\mathrm{dict}}/Y_{\mathrm{cal}}$ & Empirical $p_{\mathrm{boot}}$ vs.\ $\tau_\alpha$; exact block \& split counts \\
 12-Donor LODO \& Ref.\ $Q$-Gate & Kang (8 SLE) + Baron (4 healthy) + 4-cohort nulls/low-prev. & Leave-one-donor-out ($K=7$ in S3A; $K=10$ in Tables~S5B, S6A); identical sketches & CalGEP $\sigma_1$ vs.\ matched Reference $Q$-gate + 34-trial exact full-gene check (S14B--C) \\
 Synthetic Spectra (S14A) & Simulated non-negative spectra ($K=3, G=512$, 5 seeds) & NNDSVD \& 10 blind measured-spectrum starts + structured init. & Gate FPR/power (100 null + 100 val.\ null + 50/amp), init.\ range, rank $L \in \{0,1,2\}$ \\
@@ -898,13 +913,13 @@ CRISPR Screening (S10B) & Papalexi ECCITE-seq (26 target groups, 3 replicates) &
 \textbf{Method / Package} & \textbf{Input Scale} & \textbf{Rank / Latent} & \textbf{Batch / Donor} & \textbf{Key Hyperparameters} & \textbf{Seeds / Tables} \\
 \midrule
 CalGEP (ours) & $\log(1+\mathrm{CP10K})$ & Auto $\hat{L}$ ($\alpha=0.01$) & Optional donor-block & $\beta=1$, $r\le 64$, $k_{\mathrm{nn}}=15$, $N_b=200$, $T=35$ & 3/5/10 seeds; all tables \\
-Closed-NNLS & $\log(1+\mathrm{CP10K})$ & Frozen $K$ ($L=0$) & None & Exact thin-QR/SVD active-set NNLS & 3/5/10 seeds; Main T2, S5 \\
-2Step-ResNMF & $\log(1+\mathrm{CP10K})$ & Known $L$ / CalGEP gate & None & Frozen $C_0$, NMF on $[R]_+$ (120 iter) & 3 seeds; Main T2, S5 \\
-Residual-SVD & $\log(1+\mathrm{CP10K})$ & Known $L$ / Gate / ScreeNOT & None & Frozen $C_0$, truncated SVD on $R$ & 3 seeds; Main T2, S8A \\
-Joint-MU-NMF & $\log(1+\mathrm{CP10K})$ & Known $L$ / CalGEP gate & None & NNDSVD-init.\ multiplicative updates (120 iter), frozen $H$ & 3 seeds; Main T2, Fig.~1b, S5 \\
-Fixed-$H$ MCR-ALS & $\log(1+\mathrm{CP10K})$ / synth. & Known $L$ / CalGEP gate & None & Exact alternating NNLS, NNDSVD init, $\mathrm{tol}=10^{-4}$, frozen $H$, unit-$\ell_2$ $W$ & 3/5 seeds; Main T2, Fig.~1b, S5, S14 \\
+Closed-NNLS & $\log(1+\mathrm{CP10K})$ & Frozen $K$ ($L=0$) & None & Exact thin-QR/SVD active-set NNLS & 3/5/10 seeds; Main T3, S5 \\
+2Step-ResNMF & $\log(1+\mathrm{CP10K})$ & Known $L$ / CalGEP gate & None & Frozen $C_0$, NMF on $[R]_+$ (120 iter) & 3 seeds; Main T3, S5 \\
+Residual-SVD & $\log(1+\mathrm{CP10K})$ & Known $L$ / Gate / ScreeNOT & None & Frozen $C_0$, truncated SVD on $R$ & 3 seeds; Main T3, S8A \\
+Joint-MU-NMF & $\log(1+\mathrm{CP10K})$ & Known $L$ / CalGEP gate & None & NNDSVD-init.\ multiplicative updates (120 iter), frozen $H$ & 3 seeds; Main T3, Fig.~1b, S5 \\
+Fixed-$H$ MCR-ALS & $\log(1+\mathrm{CP10K})$ / synth. & Known $L$ / CalGEP gate & None & Exact alternating NNLS, NNDSVD init, $\mathrm{tol}=10^{-4}$, frozen $H$, unit-$\ell_2$ $W$ & 3/5 seeds; Main T3, Fig.~1b, S5, S14 \\
 Reference $Q$-Gate & $\log(1+\mathrm{CP10K})$ / synth. & Binary ($\alpha=0.01$) & Optional donor-block & Cohort-level SIMCA-like $Q(R)=\|R\|_F^2$ on identical sketch, $\pi$, $\mu$, draws & 5 seeds / 12 LODO; Main Sec.~3.2, S14 \\
-iNMF-MU (custom) & $\log(1+\mathrm{CP10K})$ & $K + L$ (shared+spec.) & Dataset split & Python multiplicative-update solver ($\lambda_{\mathrm{inmf}} = 5.0$, 80 iter) & 3 seeds; Main T2, S11B \\
+iNMF-MU (custom) & $\log(1+\mathrm{CP10K})$ & $K + L$ (shared+spec.) & Dataset split & Python multiplicative-update solver ($\lambda_{\mathrm{inmf}} = 5.0$, 80 iter) & 3 seeds; Main T3, S11B \\
 Harmony / Symphony & $\log(1+\mathrm{CP10K})$ & 20 PCs & Batch / ref-query & \texttt{harmonypy} / \texttt{symphonypy} ridge PCA & 2--3 seeds; S7B, S8A--B \\
 LDVAE / scArches & Raw integer UMI & $K+L$ / 10 latent & Ref vs.\ query batch & \texttt{scvi-tools}; 120/80 ep., GPU (Baron) & 3 seeds; S8B \\
 starCAT / cNMF & Linear TPM (native) & Frozen $K$ / auto $K^*$ & None & Official \texttt{starcat} \& \texttt{cnmf==1.7.1} defaults & Seed 42; S8C \\
@@ -924,7 +939,7 @@ starCAT / cNMF & Linear TPM (native) & Frozen $K$ / auto $K^*$ & None & Official
 \textbf{Evaluation Regime / Solver} & \textbf{Null FP / Rank} & \textbf{Blind / Init.\ $C^*$ NRMSE} & \textbf{Init.\ Span / Pairwise $C$ Diff.} & \textbf{Shape $\cos(W, W^*)$} & \textbf{$\max|\cos(H, W)|$} \\
 \midrule
 Closed-NNLS (exact coupled, $\rho = 0.55$) & --- / --- & \SpecNnlsNrmse & --- & --- & --- \\
-Fixed-$H$ MCR-ALS (NNDSVD / meas.\ / struct.) & Ungated (fixed $L$) & \textbf{0.101} / \SpecOpaMcrMin--\SpecOpaMcrMax\ / \SpecMcrBandMin--\SpecMcrBandMax & 0.187 (meas.) / \textbf{\SpecMcrCDiff} (struct.) & \textbf{0.994} / \SpecOpaMcrCosMin--\SpecOpaMcrCosMax & 0.450 / 0.79--0.82 \\
+Fixed-$H$ MCR-ALS (NNDSVD / meas.\ / struct.) & Ungated (fixed $L$) & \textbf{0.101} / \SpecOpaMcrMin--\SpecOpaMcrMax\ / \SpecMcrBandMin--\SpecMcrBandMax & 0.187 (meas.) / \textbf{\SpecMcrCDiff} (struct.) & \textbf{0.994} / \SpecOpaMcrCosMin--\SpecOpaMcrCosMax & 0.450 / 0.75--0.82 \\
 Unregularized HALS ($\beta = 0$, meas.\ / struct.) & Ungated (fixed $L$) & 0.101 / 0.73--0.78 / \SpecMcrBandMin--\SpecHalsZeroBandMax & 0.018 (meas.) / 0.265 (struct.) & 0.994 / 0.87 & 0.456 / 0.82--0.83 \\
 \textbf{CalGEP ($\beta = 0.25$ / $\beta = 1.0$, exact anchors)} & \textbf{\SpecCalgepNullFP\ / \SpecRankExactFrac} & \SpecOpaBQuarterNrmse\ / \SpecOpaBOneNrmse\ (all starts) & $< 10^{-5}$ / \textbf{$\SpecCalgepBetaOneCDiff$} (100\% conv.) & 0.990 / 0.951 & 0.415 / 0.338 \\
 CalGEP ($\beta = 0.25$ / $\beta = 1.0$, Gaussian tails) & \SpecCalgepNullFP\ / \SpecRankExactFrac & 0.192 / 0.276 (all starts) & $< 4\times 10^{-5}$ / $1.2\times 10^{-4}$ (100\% conv.) & 0.986 / 0.954 & 0.497 / 0.464 \\
@@ -967,7 +982,7 @@ Boundary $N_b = 1{,}000$: Synth.\ Weak / Papalexi (5 / 6) & 0.985 / 0.838 & 2/5 
 \textbf{Pooled Verification (34 trials, $N_b=200$)} & \textbf{0.61--1.05} & \textbf{0/23 Null FP each} & \textbf{\SpecFgQRatioMin--\SpecFgQRatioMax} & \textbf{24/24 real match} & \textbf{30/34 / \SpecFgQAgreeFrac} \\
 \bottomrule
 \end{tabularx}
-\par\vspace{2pt}\raggedright\scriptsize$^\dagger$\textit{Synthetic spectra protocol:} $K = 3, G = 512, N_0 = 400$; reference spectra $H$ combine pairs of raised-cosine peaks (compact-support anchors, half-width $0.085$--$0.095$) or Gaussian peaks ($\sigma = 0.055$--$0.065$), normalized to unit $\ell_2$; $W^*$ overlaps interior reference bands ($\rho = 0.55$ main, $0.43$--$0.63$ rank sweep for $L > 0$; overlap $\rho$ undefined at $L = 0$, Hungarian-matched cosine for $L > 0$). Baseline noise adds stationary AR(1) ($\phi = 0.55$, $\sigma = 0.055$ gate / $0.045$ recovery) plus rank-2 sinusoidal drift ($0.22\sigma\sqrt{G}$), entrywise zero-clipped $[\cdot]_+$. Gate sweep uses $N = 250$, lognormal $C \sim \mathrm{Lognormal}(0.2, 0.45^2)$, 15\% active cells, 100 primary nulls (5 seeds $\times$ 20), 100 independent validation nulls (\SpecValCgNullFP\ $\sigma_1$ vs.\ \SpecValQNullFP\ $Q$), and 50 queries per non-zero amplitude: under validation-calibrated 1\% FPR cutoffs (primary test null FP 3\% $\sigma_1$ vs.\ 1\% $Q$), weak-signal power is 16\% vs.\ 30\% (amp.\ 0.40) and 74\% vs.\ 92\% (amp.\ 0.55; nominal $\alpha=0.01$: 60\% vs.\ 96\%). Recovery/init.\ diagnostics use $N = 300$, three-class concentrations $C$ with interferent activity coupled to reference component $H_1$, 50\% active cells (active-cell $\mathrm{NRMSE} = \|C_{\mathcal{S}} - C^*_{\mathcal{S}}\|_F / \|C^*_{\mathcal{S}}\|_F$; pairwise $C$-diff $= \max_{s < s'}\|C^{(s)}_{\mathcal{S}} - C^{(s')}_{\mathcal{S}}\|_F / \|C^*_{\mathcal{S}}\|_F$) across three initialization protocols: (i) blind NNDSVD from truncated residuals (yielding MCR-ALS NRMSE $0.101, \cos = 0.994$), (ii) blind multi-start runs initialized from the ten highest-residual measured query spectra $x_i / \|x_i\|_2$ (trapping MCR-ALS at NRMSE \SpecOpaMcrMin--\SpecOpaMcrMax, pairwise $C$-diff $0.187$ exact / $0.229$ Gaussian, $\max|\cos(H, W)| = 0.79$--$0.82$), and (iii) structured non-negative transfer starts $W^{(0)} \propto W^* + \zeta H_1$ ($\zeta \in \{0, 0.2, 0.4, 0.6, 0.8\}$; MCR-ALS objective span $\le 1.9\times 10^{-4}$ vs.\ $< 8\times 10^{-8}$ for $\beta > 0$). Multi-component rank recovery ($L \in \{0, 1, 2\}$, four overlap levels $\rho = 0.43, 0.52, 0.59, 0.63$) achieved \SpecRankExactFrac\ exact ranks, with CalGEP $\beta = 1$ NRMSE $0.141$--$0.173$ ($L = 1$, vs.\ NNLS $0.234$--$0.325$) and $0.165$--$0.212$ ($L = 2$, vs.\ NNLS $0.321$--$0.443$, NNDSVD MCR-ALS $0.105$--$0.123$) and spectral cosine $0.951$--$0.967$. Em-dashes (---) denote N/A. $^*$Panel~B evaluates nominal $\alpha = 0.01$ on the tested heterogeneous scRNA-seq cohorts using matched compact-sketch statistics (Note~S2). $^\ddagger$Panel~C computes exact $Q(\tilde{R}^{(b)}) = \|\tilde{R}^{(b)}\|_F^2$ and $\sigma_1(\tilde{R}^{(b)})$ simultaneously on identical explicit full-gene draws $\tilde{R}^{(b)}$: sketch $Q$ reproduces full-gene $Q$ thresholds within $\pm 1.5\%$ (24/24 real-cohort decision agreement, confirming 0/6 Papalexi detections and 1/8 Kang LODO + 1/5 Zheng false alarms under exact full-gene $Q$); exact full-gene $\sigma_1$ matches sketch $\sigma_1$ on all 23/23 nulls and detects 3/3 Papalexi 50\% (0/3 at 20\% vs.\ 3/3 for sketch $\sigma_1$). Increasing draws to $N_b = 1{,}000$ on the 11 boundary trials (5 synthetic weak + 6 Papalexi) confirms identical Papalexi decisions (0/3 full-gene vs.\ 3/3 sketch at 20\%, 3/3 vs.\ 3/3 at 50\%, 0/6 $Q$; $\tau_{\sigma,\mathrm{sk}}/\tau_{\sigma,\mathrm{fg}} = 0.82$--$0.91$ at 20\%), establishing the structural BBP-sketch threshold margin rather than $N_b = 200$ Monte Carlo variance, while removing the single synthetic $Q$-gate tie (11/11 $Q$ agreement; Supplementary Fig.~\ref{fig:S1}).
+\par\vspace{2pt}\raggedright\scriptsize$^\dagger$\textit{Synthetic spectra protocol:} $K = 3, G = 512, N_0 = 400$; reference spectra $H$ combine pairs of raised-cosine peaks (compact-support anchors, half-width $0.085$--$0.095$) or Gaussian peaks ($\sigma = 0.055$--$0.065$), normalized to unit $\ell_2$; $W^*$ overlaps interior reference bands ($\rho = 0.55$ main, $0.43$--$0.63$ rank sweep for $L > 0$; overlap $\rho$ undefined at $L = 0$, Hungarian-matched cosine for $L > 0$). Baseline noise adds stationary AR(1) ($\phi = 0.55$, $\sigma = 0.055$ gate / $0.045$ recovery) plus rank-2 sinusoidal drift ($0.22\sigma\sqrt{G}$), entrywise zero-clipped $[\cdot]_+$. Gate sweep uses $N = 250$, lognormal $C \sim \mathrm{Lognormal}(0.2, 0.45^2)$, 15\% active cells, 100 primary nulls (5 seeds $\times$ 20), 100 independent validation nulls (\SpecValCgNullFP\ $\sigma_1$ vs.\ \SpecValQNullFP\ $Q$), and 50 queries per non-zero amplitude: under validation-calibrated 1\% FPR cutoffs (primary test null FP 3\% $\sigma_1$ vs.\ 1\% $Q$), weak-signal power is 16\% vs.\ 30\% (amp.\ 0.40) and 74\% vs.\ 92\% (amp.\ 0.55; nominal $\alpha=0.01$: 60\% vs.\ 96\%). Recovery/init.\ diagnostics use $N = 300$, three-class concentrations $C$ with interferent activity coupled to reference component $H_1$, 50\% active cells (active-cell $\mathrm{NRMSE} = \|C_{\mathcal{S}} - C^*_{\mathcal{S}}\|_F / \|C^*_{\mathcal{S}}\|_F$; pairwise $C$-diff $= \max_{s < s'}\|C^{(s)}_{\mathcal{S}} - C^{(s')}_{\mathcal{S}}\|_F / \|C^*_{\mathcal{S}}\|_F$) across three initialization protocols: (i) blind NNDSVD from truncated residuals (yielding MCR-ALS NRMSE $0.101, \cos = 0.994$), (ii) blind multi-start runs initialized from the ten highest-residual measured query spectra $x_i / \|x_i\|_2$ (trapping MCR-ALS at NRMSE \SpecOpaMcrMin--\SpecOpaMcrMax, pairwise $C$-diff $0.187$ exact / $0.229$ Gaussian, $\max|\cos(H, W)| = 0.75$--$0.82$), and (iii) structured non-negative transfer starts $W^{(0)} \propto W^* + \zeta H_1$ ($\zeta \in \{0, 0.2, 0.4, 0.6, 0.8\}$; MCR-ALS objective span $< 2\times 10^{-4}$ vs.\ $< 8\times 10^{-8}$ for $\beta > 0$). Multi-component rank recovery ($L \in \{0, 1, 2\}$, four overlap levels $\rho = 0.43, 0.52, 0.59, 0.63$) achieved \SpecRankExactFrac\ exact ranks, with CalGEP $\beta = 1$ NRMSE $0.141$--$0.173$ ($L = 1$, vs.\ NNLS $0.234$--$0.325$) and $0.165$--$0.212$ ($L = 2$, vs.\ NNLS $0.321$--$0.443$, NNDSVD MCR-ALS $0.105$--$0.123$) and spectral cosine $0.951$--$0.967$. Em-dashes (---) denote N/A. $^*$Panel~B evaluates nominal $\alpha = 0.01$ on the tested heterogeneous scRNA-seq cohorts using matched compact-sketch statistics (Note~S2). $^\ddagger$Panel~C computes exact $Q(\tilde{R}^{(b)}) = \|\tilde{R}^{(b)}\|_F^2$ and $\sigma_1(\tilde{R}^{(b)})$ simultaneously on identical explicit full-gene draws $\tilde{R}^{(b)}$: sketch $Q$ reproduces full-gene $Q$ thresholds within $\pm 1.5\%$ (24/24 real-cohort decision agreement, confirming 0/6 Papalexi detections and 1/8 Kang LODO + 1/5 Zheng false alarms under exact full-gene $Q$); exact full-gene $\sigma_1$ matches sketch $\sigma_1$ on all 23/23 nulls and detects 3/3 Papalexi 50\% (0/3 at 20\% vs.\ 3/3 for sketch $\sigma_1$). Increasing draws to $N_b = 1{,}000$ on the 11 boundary trials (5 synthetic weak + 6 Papalexi) confirms identical Papalexi decisions (0/3 full-gene vs.\ 3/3 sketch at 20\%, 3/3 vs.\ 3/3 at 50\%, 0/6 $Q$; $\tau_{\sigma,\mathrm{sk}}/\tau_{\sigma,\mathrm{fg}} = 0.82$--$0.91$ at 20\%), establishing the structural BBP-sketch threshold margin rather than $N_b = 200$ Monte Carlo variance, while removing the single synthetic $Q$-gate tie (11/11 $Q$ agreement; Supplementary Fig.~\ref{fig:S1}).
 \end{table}
 
 \begin{figure}[!htbp]
@@ -1036,10 +1051,10 @@ $D_{\mathrm{aff}} = 8$ (Full) & \textbf{5/5 \,|\, 4/5 \,|\, 4/5 \,|\, 3/5} (16/2
 
 \FloatBarrier
 \begin{enumerate}\setlength{\itemsep}{3pt}
-\item \textbf{Same-Paradigm vs.\ Cross-Paradigm Baselines:} Primary benchmark comparators in Main Table~2 share identical reference-filtered $\log(1+\mathrm{CP10K})$ inputs and fixed $H$, with Joint-MU-NMF using the same NNDSVD initialization and iNMF-MU implemented as a Python multiplicative-update baseline. Cross-paradigm packages in Table~\ref{tab:S8} operate under their native conventions, including 20-PC ridge embeddings for \texttt{symphonypy}, raw integer UMI counts on Baron pancreas for \texttt{LDVAE} and \texttt{scArches}, and native linear TPM spectra for \texttt{starcat} and \texttt{cnmf}.
+\item \textbf{Same-Paradigm vs.\ Cross-Paradigm Baselines:} Primary benchmark comparators in Main Table~3 share identical reference-filtered $\log(1+\mathrm{CP10K})$ inputs and fixed $H$, with Joint-MU-NMF using the same NNDSVD initialization and iNMF-MU implemented as a Python multiplicative-update baseline. Cross-paradigm packages in Table~\ref{tab:S8} operate under their native conventions, including 20-PC ridge embeddings for \texttt{symphonypy}, raw integer UMI counts on Baron pancreas for \texttt{LDVAE} and \texttt{scArches}, and native linear TPM spectra for \texttt{starcat} and \texttt{cnmf}.
 \item \textbf{Donor-Block Calibration Boundary:} Unbalanced ANOVA donor-block resampling with within-donor orthogonal energy reduces held-out donor false alarms across Kang and Baron from \CoreLodoCellFPFrac\ to \CoreLodoFPFrac\ in Table~\ref{tab:S3}A. Because between-donor variance inflation lowers moderate-signal power when $D \le 4$ in Table~\ref{tab:S3}C, donor-block gating is recommended when $D \ge 6$ reference donors are available.
 \item \textbf{Leaked-$C_0$ Matching and Projected Mean $\hat{\mu}$:} Fixed-composition stress tests in Table~\ref{tab:S2}C confirm that $\tau_\alpha$ shifts by $\le 4.0\%$ up to $\rho = 0.9$ at amplitude $4.0$ with zero missed detections. Substituting rank-$r$ projected $\hat{\mu}$ for exact $\mu$ produces \MeanDiscFlips\ detection flips across all 54 LODO and covariate tests and \LodoRankAgreeFrac\ exact rank agreement across Kang LODO in Table~\ref{tab:S3}B. Compact sketches retain low-rank residual summaries rather than raw single-cell matrices; formal differential privacy is outside the current scope.
-\item \textbf{Non-Negative Additive Bilinear Model vs.\ Post-Hoc Signed Gene Loadings:} Theorems~1--3 model additive non-negative programs with $W^* \ge 0$. On pooled CRISPR perturbations covering Papalexi \textit{IFNGR} guide groups that pool constituent sgRNAs, $U$ captures residual energy and compensatory activation while post-hoc signed loadings $W_\pm$ on Stage-1 $R$ decode guide-associated transcriptional repression independently of Theorem~2B. In practical workflows on droplet datasets with strong ambient RNA background, upstream count-level decontamination via CellBender \citep{fleming2023unsupervised} or SoupX \citep{young2020soupx} is recommended prior to log-normalization.
+\item \textbf{Non-Negative Additive Bilinear Model vs.\ Post-Hoc Signed Gene Loadings:} Theorems~1--4 model additive non-negative programs with $W^* \ge 0$. On pooled CRISPR perturbations covering Papalexi \textit{IFNGR} guide groups that pool constituent sgRNAs, $U$ captures residual energy and compensatory activation while post-hoc signed loadings $W_\pm$ on Stage-1 $R$ decode guide-associated transcriptional repression independently of Theorem~3. In practical workflows on droplet datasets with strong ambient RNA background, upstream count-level decontamination via CellBender \citep{fleming2023unsupervised} or SoupX \citep{young2020soupx} is recommended prior to log-normalization.
 \end{enumerate}
 
 {\small

@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use CalGEP in your research, please cite it as below."
-title: "CalGEP: calibrated detection and mitigation of coordinate leakage in fixed-dictionary single-cell gene program mapping"
-version: "1.2.1"
-date-released: "2027-01-01"
+title: "CalGEP: calibrated detection and mitigation of coordinate leakage in single-cell gene program mapping with fixed dictionaries"
+version: "1.2.2"
+date-released: "2027-01-03"
 license: MIT
 repository-code: "https://github.com/rippleshe/CalGEP"
 keywords:

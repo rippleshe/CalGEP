@@ -100,8 +100,11 @@ def main() -> None:
                          linewidths=0.50, zorder=5)
 
     ax_a.axvline(0.5, color="#CBD5E1", ls=":", lw=0.85, zorder=1)
-    ac_q90 = float(np.percentile([float(r["calgep_u"]) for r in baron_u if r["cell_type"] == "acinar"], 90))
-    ax_a.text(0.0, ac_q90 + 0.55, "64x", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=INK)
+    ac_vals = np.array([float(r["calgep_u"]) for r in baron_u if r["cell_type"] == "acinar"])
+    non_ac_vals = np.array([float(r["calgep_u"]) for r in baron_u if r["cell_type"] != "acinar"])
+    ac_q90 = float(np.percentile(ac_vals, 90))
+    fold_ratio = int(round(float(ac_vals.mean()) / max(float(non_ac_vals.mean()), 1e-12)))
+    ax_a.text(0.0, ac_q90 + 0.55, f"{fold_ratio}x", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=INK)
     ax_a.set_xlim(-0.55, len(b_order) - 0.45)
     ax_a.set_ylim(-0.4, 15.6)
     ax_a.set_xticks(np.arange(len(b_order)))

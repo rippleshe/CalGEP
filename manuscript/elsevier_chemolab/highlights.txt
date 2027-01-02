@@ -1,5 +1,5 @@
-Closed-set NMF couples coordinate leakage directly to residual truncation.
+Fixed-dictionary NNLS couples coordinate leakage to residual truncation.
 Empirical residual gating triggers 0/400 null blocks and 0/12 held-out donors.
-Overlap-regularized HALS removes sensitivity to initialization at fixed H.
+Overlap-regularized HALS suppresses initialization drift at fixed H.
 CalGEP cuts active-cell error 40.0% while retaining 61.6% of state shifts.
 Without priors, CalGEP recovers PBMC lineages, acinar cells, and IFNGR hits.
