@@ -13,6 +13,7 @@ zero background gridlines, zero synthetic waveforms):
 
 from __future__ import annotations
 
+import csv
 from pathlib import Path
 import sys
 
@@ -67,9 +68,13 @@ def main() -> None:
     x_pos = np.array([0.0, 1.35, 2.70, 3.65, 4.60, 5.55, 6.50], dtype=float)
     x_lbls = ["MCR\n(0)", "HALS\n(0)", "0.1", "0.25", "0.5", "1", "2"]
 
-    # Closed-NNLS reference line (0.483)
-    ax_a.axhline(0.483, color=OI_SLATE, ls="--", lw=0.80, zorder=1)
-    ax_a.text(6.95, 0.502, "Closed-NNLS (0.483)", ha="right", va="bottom", fontsize=8.0, color=INK)
+    # Closed-NNLS reference line (exact 5-seed mean on the blind-OPA cohort = 0.481)
+    band_path = REPO_ROOT / "results" / "theory" / "chemometrics_spectra_band.csv"
+    with band_path.open("r", encoding="utf-8", newline="") as f:
+        nnls_vals = [float(r["closed_nnls_nrmse"]) for r in csv.DictReader(f) if r["anchor_mode"] == "exact_compact"]
+    nnls_ref = float(np.mean(nnls_vals))
+    ax_a.axhline(nnls_ref, color=OI_SLATE, ls="--", lw=0.80, zorder=1)
+    ax_a.text(6.95, nnls_ref + 0.019, f"Closed-NNLS ({nnls_ref:.3f})", ha="right", va="bottom", fontsize=8.0, color=INK)
 
     # x=0.0: Fixed-H MCR-ALS (50 blind OPA starts + favorable NNDSVD 0.101)
     mcr_opa = np.array([float(r["c_nrmse_act"]) for r in opa_ex if r["solver"] == "Fixed_H_MCR_ALS"])
