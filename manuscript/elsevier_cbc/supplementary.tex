@@ -331,7 +331,7 @@ and sweep columns $k = 1,\dots,K + \hat{L}$ of $F = [C, U]$ with guard $\Omega_{
 
 \begin{table}[!htbp]
 \centering
-\caption{400 cell-disjoint reference-null calibration blocks across all four human cohorts with split-level counts (Panel~A; within-split non-overlapping queries; Main Table~2), query-size $N$ and atlas-rank $K$ sensitivity (Panel~B), and disjoint dictionary-fitting ($Y_{\mathrm{dict}}$) versus calibration ($Y_{\mathrm{cal}}$) splits (Panel~C). Exact block and split counts are reported because repeated splits resample the same underlying cohort pool (Zheng-68k comprises one healthy donor across eight 10x channels fitted with its own reference $H$); ScreeNOT is included as a single-matrix MSE denoising comparator.}
+\caption{400 cell-disjoint reference-null calibration blocks across all four human cohorts with split-level counts (Panel~A; within-split non-overlapping queries; Main Section~3.2), query-size $N$ and atlas-rank $K$ sensitivity (Panel~B), and disjoint dictionary-fitting ($Y_{\mathrm{dict}}$) versus calibration ($Y_{\mathrm{cal}}$) splits (Panel~C). Exact block and split counts are reported because repeated splits resample the same underlying cohort pool (Zheng-68k comprises one healthy donor across eight 10x channels fitted with its own reference $H$); ScreeNOT is included as a single-matrix MSE denoising comparator.}
 \label{tab:S1}
 \scriptsize
 \setlength{\tabcolsep}{2.4pt}
@@ -516,7 +516,7 @@ Gavish--Donoho / MP & Kang / Baron (50) & 10/10 (100\%) & 0.0 / 0.0\% & 0.0 / 0.
 
 \begin{table}[!htbp]
 \centering
-\caption{Coordinate mitigation across 27 paired Kang spike-in conditions (Panel~A; including gated Fixed-$H$ MCR-ALS), eight-fold Kang LODO cohort drift vs.\ training-fitted shrinkage controls and Fixed-$H$ MCR-ALS (Panel~B; Mixed 50\% mean across 8 held-out donors), and five-seed $2\times 2$ semi-synthetic factorial separation of shared-gene leakage vs.\ prescribed reference-state shifts $\Delta C^* \ge 0$ (Panel~C; matching Main Table~4). Centroid shrinkage pulls closed-set coordinates toward the unstimulated reference centroid using the mean drift factor fitted on training data; scalar shrinkage matches training-fitted $\ell_1$ reduction. On real paired donors (8/8 reduced, $P = \KangDonorWilcoxonP$), CalGEP reduces centroid drift relative to unstimulated controls by \KangDonorMixHealPct\ (Mix50) and \KangDonorPureHealPct\ (Pure100); across all seven lineages (7/7, $P = \KangCtWilcoxonP$), drift falls by \KangMixHealPct--\KangPureHealPct.}
+\caption{Coordinate mitigation across 27 paired Kang spike-in conditions (Panel~A; including gated Fixed-$H$ MCR-ALS), eight-fold Kang LODO cohort drift vs.\ training-fitted shrinkage controls and Fixed-$H$ MCR-ALS (Panel~B; Mixed 50\% mean across 8 held-out donors), and five-seed $2\times 2$ semi-synthetic factorial separation of shared-gene leakage vs.\ prescribed reference-state shifts $\Delta C^* \ge 0$ (Panel~C; visualized in Main Fig.~1b). Centroid shrinkage pulls closed-set coordinates toward the unstimulated reference centroid using the mean drift factor fitted on training data; scalar shrinkage matches training-fitted $\ell_1$ reduction. On real paired donors (8/8 reduced, $P = \KangDonorWilcoxonP$), CalGEP reduces centroid drift relative to unstimulated controls by \KangDonorMixHealPct\ (Mix50) and \KangDonorPureHealPct\ (Pure100); across all seven lineages (7/7, $P = \KangCtWilcoxonP$), drift falls by \KangMixHealPct--\KangPureHealPct.}
 \label{tab:S5}
 \scriptsize
 \setlength{\tabcolsep}{2.2pt}
@@ -642,7 +642,7 @@ Spike-In $\ell_2$ Red.\ ($\max\cos$) & 50.5\% (0.325) & 54.1\% (0.272) & 53.6\% 
 \setlength{\tabcolsep}{2.2pt}
 \begin{tabularx}{\textwidth}{@{}Lcccccc@{}}
 \toprule
-\multicolumn{7}{@{}l}{\textbf{Panel A: Per-Task Core-6 Human Benchmark Breakdown (3 seeds/task; 480 standalone and 360 plug-in runs; Main Table~3)}} \\
+\multicolumn{7}{@{}l}{\textbf{Panel A: Per-Task Core-6 Human Benchmark Breakdown (3 seeds/task; 480 standalone and 360 plug-in runs; Main Table~2)}} \\
 \textbf{Task \& Regimes} & \textbf{Null FP} & $\mathbf{\hat{L}}$ & \textbf{Pert.\ PR ($\Delta$)} & \textbf{Glob.\ PR} & \textbf{Signed $r$} & \textbf{Pert.\ CT F1} \\
 \midrule
 Kang IFN-$\beta$ (0/5/50/100\%) & \textbf{0/3} & 0/1/2/2 & 0.927 ($+.88$) / \textbf{0.997} ($+.50$) & 0.923 / \textbf{0.996} / \textbf{1.000} & 0.939 / \textbf{0.967} / 0.965 & 0.691 / 0.707 / 0.710 \\
@@ -815,7 +815,7 @@ Papalexi ECCITE (\textit{IFNGR}-KO) & Homeostatic / S100A / Lysozyme & $+$ & 8/2
 \multicolumn{7}{@{}p{\textwidth}@{}}{\raggedright\textit{Stage-1 residual in-subspace fraction $\|P_H R\|_F^2 / \|R\|_F^2$ and explicit $R P_H^\perp$ projection comparison:} Kang PBMC Mix50 ($N = 3{,}000, K = 10$): $\|P_H R\|_F^2 / \|R\|_F^2 = \mathbf{0.59\%}$, $\cos(W_\pm, W_\pm^\perp) = 0.991$, full-DE $r = 0.957$ (raw) vs.\ $0.915$ (explicit $P_H^\perp$), $P_H^\perp \Delta_{\mathrm{DE}}$ $r = 0.988$ vs.\ $0.997$. Papalexi \textit{IFNGR}-KO ($N = 1{,}200, K = 6$): $\|P_H R\|_F^2 / \|R\|_F^2 = \mathbf{0.14\%}$, $\cos(W_\pm, W_\pm^\perp) = 0.998$, disjoint-DE $r = 0.778$ vs.\ $0.754$, $P_H^\perp \Delta_{\mathrm{DE}}$ $r = 0.930$ vs.\ $0.931$, canonical \textit{IFNGR} AUROC $= 0.957$ vs.\ $0.956$.} \\
 \bottomrule
 \end{tabularx}
-\par\vspace{2pt}\raggedright\scriptsize$^*$Exact $P$ values evaluate the pre-specified five-target \textit{IFNGR} set under exchangeable group ranks across the 26 target groups and are corroborated by three-fold LORO and the 5,281-cell disjoint DE split (Main Table~6). In every LORO fold, gene filtering ($\ge 1\%$ in training \texttt{NT}), $H$, $\mu$, calibration thresholds, and $W_{\mathrm{train}}$ ($\hat{L}_{\mathrm{train}} = 1$ in 3/3 folds) are estimated on the two training replicates alone and held fixed during out-of-replicate projection, recovering \PapLoroFrozenHits\ top-5 hits across the three unseen replicates (\texttt{rep1} places all four upstream targets at ranks 1--4/26 with cell-level AUROC $0.84$--$0.90$, exact rank-sum $P = 6.08\times 10^{-5}$, and reduces \texttt{rep1} \texttt{NT} batch elevation $5.81 \to 0.71$). Rightmost column reports held-out unperturbed \texttt{NT} cross-replicate null $\sigma_1/\tau$ (cell-level / replicate-block), showing a baseline cross-replicate shift in \texttt{rep1} while \texttt{rep2} and \texttt{rep3} stay silent under replicate-block gating.
+\par\vspace{2pt}\raggedright\scriptsize$^*$Exact $P$ values evaluate the pre-specified five-target \textit{IFNGR} set under exchangeable group ranks across the 26 target groups and are corroborated by three-fold LORO and the 5,281-cell disjoint DE split (Main Fig.~4 and Section~3.5). In every LORO fold, gene filtering ($\ge 1\%$ in training \texttt{NT}), $H$, $\mu$, calibration thresholds, and $W_{\mathrm{train}}$ ($\hat{L}_{\mathrm{train}} = 1$ in 3/3 folds) are estimated on the two training replicates alone and held fixed during out-of-replicate projection, recovering \PapLoroFrozenHits\ top-5 hits across the three unseen replicates (\texttt{rep1} places all four upstream targets at ranks 1--4/26 with cell-level AUROC $0.84$--$0.90$, exact rank-sum $P = 6.08\times 10^{-5}$, and reduces \texttt{rep1} \texttt{NT} batch elevation $5.81 \to 0.71$). Rightmost column reports held-out unperturbed \texttt{NT} cross-replicate null $\sigma_1/\tau$ (cell-level / replicate-block), showing a baseline cross-replicate shift in \texttt{rep1} while \texttt{rep2} and \texttt{rep3} stay silent under replicate-block gating.
 \end{table}
 
 \clearpage
@@ -876,9 +876,9 @@ Full runnable reproduction commands are documented in \texttt{README.md} and exe
 \toprule
 \textbf{Evaluation Suite} & \textbf{Core Human Cohorts} & \textbf{Disjoint Split \& Gene Filter} & \textbf{Primary Metric / Statistical Unit} \\
 \midrule
-Primary Benchmark (480 + 360) & 6 tasks (Kang IFN-$\beta$, Kang unseen B/NK/DC, Baron acinar, Papalexi) & 4-way cell-disjoint (ref/clf/ctrl/query); ref $\ge 1\%$ & 8 standalone (420 Main T3 + 60 scPNMF) + 6 plug-in (420 rows w/ CalGEP); $\|UW\|_2$ \\
+Primary Benchmark (480 + 360) & 6 tasks (Kang IFN-$\beta$, Kang unseen B/NK/DC, Baron acinar, Papalexi) & 4-way cell-disjoint (ref/clf/ctrl/query); ref $\ge 1\%$ & 8 standalone (420 Main T2 + 60 scPNMF) + 6 plug-in (420 rows w/ CalGEP); $\|UW\|_2$ \\
 400-Null \& Disjoint Split (S1) & Baron, Kang, Papalexi + ext.\ Zheng-68k (1 donor, 8 ch.) & Within-split non-overlapping blocks (70 splits) + disjoint $Y_{\mathrm{dict}}/Y_{\mathrm{cal}}$ & Empirical $p_{\mathrm{boot}}$ vs.\ $\tau_\alpha$; exact block \& split counts \\
-12-Donor LODO \& Ref.\ $Q$-Gate & Kang (8 SLE) + Baron (4 healthy) + 4-cohort nulls/low-prev. & Leave-one-donor-out ($K=7$ in S3A; $K=10$ in Main Table~5, S5B); identical sketches & CalGEP $\sigma_1$ vs.\ matched Reference $Q$-gate + 34-trial exact full-gene check (S14B--C) \\
+12-Donor LODO \& Ref.\ $Q$-Gate & Kang (8 SLE) + Baron (4 healthy) + 4-cohort nulls/low-prev. & Leave-one-donor-out ($K=7$ in S3A; $K=10$ in Tables~S5B, S6A); identical sketches & CalGEP $\sigma_1$ vs.\ matched Reference $Q$-gate + 34-trial exact full-gene check (S14B--C) \\
 Synthetic Spectra (S14A) & Simulated non-negative spectra ($K=3, G=512$, 5 seeds) & NNDSVD \& 10 blind measured-spectrum starts + structured init. & Gate FPR/power (100 null + 100 val.\ null + 50/amp), init.\ range, rank $L \in \{0,1,2\}$ \\
 Repair \& Shrinkage (S5) & Kang PBMC (27 spike-in cond.\ $\times$ 6 methods + 8-fold LODO) & Disjoint DE tpl / ref / query; training-fitted shrink & Exact $C^*$ error, 8-donor Wilcoxon ($P = 0.0078$), LODO drift, F1 \& $\max|\cos|$ \\
 Theory Sweeps (35k cells) & Kang PBMC ($K = 10$, 5 seeds) & Disjoint 3k ref / 1k query per seed ($\times 7\,\rho$) & Exact KKT slack, energy identity, $K = 1$ law, $K = 2$ counterexample \\
@@ -898,13 +898,13 @@ CRISPR Screening (S10B) & Papalexi ECCITE-seq (26 target groups, 3 replicates) &
 \textbf{Method / Package} & \textbf{Input Scale} & \textbf{Rank / Latent} & \textbf{Batch / Donor} & \textbf{Key Hyperparameters} & \textbf{Seeds / Tables} \\
 \midrule
 CalGEP (ours) & $\log(1+\mathrm{CP10K})$ & Auto $\hat{L}$ ($\alpha=0.01$) & Optional donor-block & $\beta=1$, $r\le 64$, $k_{\mathrm{nn}}=15$, $N_b=200$, $T=35$ & 3/5/10 seeds; all tables \\
-Closed-NNLS & $\log(1+\mathrm{CP10K})$ & Frozen $K$ ($L=0$) & None & Exact thin-QR/SVD active-set NNLS & 3/5/10 seeds; Main T3, S5 \\
-2Step-ResNMF & $\log(1+\mathrm{CP10K})$ & Known $L$ / CalGEP gate & None & Frozen $C_0$, NMF on $[R]_+$ (120 iter) & 3 seeds; Main T3, S5 \\
-Residual-SVD & $\log(1+\mathrm{CP10K})$ & Known $L$ / Gate / ScreeNOT & None & Frozen $C_0$, truncated SVD on $R$ & 3 seeds; Main T3, S8A \\
-Joint-MU-NMF & $\log(1+\mathrm{CP10K})$ & Known $L$ / CalGEP gate & None & NNDSVD-init.\ multiplicative updates (120 iter), frozen $H$ & 3 seeds; Main T3--T4, S5 \\
-Fixed-$H$ MCR-ALS & $\log(1+\mathrm{CP10K})$ / synth. & Known $L$ / CalGEP gate & None & Exact alternating NNLS, NNDSVD init, $\mathrm{tol}=10^{-4}$, frozen $H$, unit-$\ell_2$ $W$ & 3/5 seeds; Main T3--T4, S5, S14 \\
-Reference $Q$-Gate & $\log(1+\mathrm{CP10K})$ / synth. & Binary ($\alpha=0.01$) & Optional donor-block & Cohort-level SIMCA-like $Q(R)=\|R\|_F^2$ on identical sketch, $\pi$, $\mu$, draws & 5 seeds / 12 LODO; Main Table~2, S14 \\
-iNMF-MU (custom) & $\log(1+\mathrm{CP10K})$ & $K + L$ (shared+spec.) & Dataset split & Python multiplicative-update solver ($\lambda_{\mathrm{inmf}} = 5.0$, 80 iter) & 3 seeds; Main T3, S11B \\
+Closed-NNLS & $\log(1+\mathrm{CP10K})$ & Frozen $K$ ($L=0$) & None & Exact thin-QR/SVD active-set NNLS & 3/5/10 seeds; Main T2, S5 \\
+2Step-ResNMF & $\log(1+\mathrm{CP10K})$ & Known $L$ / CalGEP gate & None & Frozen $C_0$, NMF on $[R]_+$ (120 iter) & 3 seeds; Main T2, S5 \\
+Residual-SVD & $\log(1+\mathrm{CP10K})$ & Known $L$ / Gate / ScreeNOT & None & Frozen $C_0$, truncated SVD on $R$ & 3 seeds; Main T2, S8A \\
+Joint-MU-NMF & $\log(1+\mathrm{CP10K})$ & Known $L$ / CalGEP gate & None & NNDSVD-init.\ multiplicative updates (120 iter), frozen $H$ & 3 seeds; Main T2, Fig.~1b, S5 \\
+Fixed-$H$ MCR-ALS & $\log(1+\mathrm{CP10K})$ / synth. & Known $L$ / CalGEP gate & None & Exact alternating NNLS, NNDSVD init, $\mathrm{tol}=10^{-4}$, frozen $H$, unit-$\ell_2$ $W$ & 3/5 seeds; Main T2, Fig.~1b, S5, S14 \\
+Reference $Q$-Gate & $\log(1+\mathrm{CP10K})$ / synth. & Binary ($\alpha=0.01$) & Optional donor-block & Cohort-level SIMCA-like $Q(R)=\|R\|_F^2$ on identical sketch, $\pi$, $\mu$, draws & 5 seeds / 12 LODO; Main Sec.~3.2, S14 \\
+iNMF-MU (custom) & $\log(1+\mathrm{CP10K})$ & $K + L$ (shared+spec.) & Dataset split & Python multiplicative-update solver ($\lambda_{\mathrm{inmf}} = 5.0$, 80 iter) & 3 seeds; Main T2, S11B \\
 Harmony / Symphony & $\log(1+\mathrm{CP10K})$ & 20 PCs & Batch / ref-query & \texttt{harmonypy} / \texttt{symphonypy} ridge PCA & 2--3 seeds; S7B, S8A--B \\
 LDVAE / scArches & Raw integer UMI & $K+L$ / 10 latent & Ref vs.\ query batch & \texttt{scvi-tools}; 120/80 ep., GPU (Baron) & 3 seeds; S8B \\
 starCAT / cNMF & Linear TPM (native) & Frozen $K$ / auto $K^*$ & None & Official \texttt{starcat} \& \texttt{cnmf==1.7.1} defaults & Seed 42; S8C \\
@@ -914,13 +914,13 @@ starCAT / cNMF & Linear TPM (native) & Frozen $K$ / auto $K^*$ & None & Official
 
 \begin{table}[!htbp]
 \centering
-\caption{Synthetic overlapping-spectra chemometric benchmark (Panel~A; $K = 3, G = 512$, five seeds, AR(1) channel noise $\phi = 0.55$ plus rank-2 drift; Main Table~2), matched-protocol Reference $Q$-residual gate vs.\ CalGEP $\sigma_1$ spectral gate across four real human scRNA-seq cohorts (Panel~B; 132 trials at nominal $\alpha = 0.01$), and exact full-gene explicit $\tilde{R}^{(b)}$ verification comparing compact-sketch vs.\ exact full-gene $Q(\tilde{R}^{(b)}) = \|\tilde{R}^{(b)}\|_F^2$ and $\sigma_1(\tilde{R}^{(b)})$ on identical draws (Panel~C; 34 trials).}
+\caption{Synthetic overlapping-spectra chemometric benchmark (Panel~A; $K = 3, G = 512$, five seeds, AR(1) channel noise $\phi = 0.55$ plus rank-2 drift; Main Fig.~1a and Section~3.1), matched-protocol Reference $Q$-residual gate vs.\ CalGEP $\sigma_1$ spectral gate across four real human scRNA-seq cohorts (Panel~B; 132 trials at nominal $\alpha = 0.01$), and exact full-gene explicit $\tilde{R}^{(b)}$ verification comparing compact-sketch vs.\ exact full-gene $Q(\tilde{R}^{(b)}) = \|\tilde{R}^{(b)}\|_F^2$ and $\sigma_1(\tilde{R}^{(b)})$ on identical draws (Panel~C; 34 trials).}
 \label{tab:S14}
 \scriptsize
 \setlength{\tabcolsep}{2.2pt}
 \begin{tabularx}{\textwidth}{@{}Lccccc@{}}
 \toprule
-\multicolumn{6}{@{}l}{\textbf{Panel A: Synthetic Overlapping-Spectra Simulation ($K = 3, G = 512$, 5 seeds, AR(1) $\phi = 0.55$; Main Table~2)$^\dagger$}} \\
+\multicolumn{6}{@{}l}{\textbf{Panel A: Synthetic Overlapping-Spectra Simulation ($K = 3, G = 512$, 5 seeds, AR(1) $\phi = 0.55$; Main Fig.~1a)$^\dagger$}} \\
 \textbf{Evaluation Regime / Solver} & \textbf{Null FP / Rank} & \textbf{Blind / Init.\ $C^*$ NRMSE} & \textbf{Init.\ Span / Pairwise $C$ Diff.} & \textbf{Shape $\cos(W, W^*)$} & \textbf{$\max|\cos(H, W)|$} \\
 \midrule
 Closed-NNLS (exact coupled, $\rho = 0.55$) & --- / --- & \SpecNnlsNrmse & --- & --- & --- \\
@@ -1036,7 +1036,7 @@ $D_{\mathrm{aff}} = 8$ (Full) & \textbf{5/5 \,|\, 4/5 \,|\, 4/5 \,|\, 3/5} (16/2
 
 \FloatBarrier
 \begin{enumerate}\setlength{\itemsep}{3pt}
-\item \textbf{Same-Paradigm vs.\ Cross-Paradigm Baselines:} Primary benchmark comparators in Main Table~3 share identical reference-filtered $\log(1+\mathrm{CP10K})$ inputs and fixed $H$, with Joint-MU-NMF using the same NNDSVD initialization and iNMF-MU implemented as a Python multiplicative-update baseline. Cross-paradigm packages in Table~\ref{tab:S8} operate under their native conventions, including 20-PC ridge embeddings for \texttt{symphonypy}, raw integer UMI counts on Baron pancreas for \texttt{LDVAE} and \texttt{scArches}, and native linear TPM spectra for \texttt{starcat} and \texttt{cnmf}.
+\item \textbf{Same-Paradigm vs.\ Cross-Paradigm Baselines:} Primary benchmark comparators in Main Table~2 share identical reference-filtered $\log(1+\mathrm{CP10K})$ inputs and fixed $H$, with Joint-MU-NMF using the same NNDSVD initialization and iNMF-MU implemented as a Python multiplicative-update baseline. Cross-paradigm packages in Table~\ref{tab:S8} operate under their native conventions, including 20-PC ridge embeddings for \texttt{symphonypy}, raw integer UMI counts on Baron pancreas for \texttt{LDVAE} and \texttt{scArches}, and native linear TPM spectra for \texttt{starcat} and \texttt{cnmf}.
 \item \textbf{Donor-Block Calibration Boundary:} Unbalanced ANOVA donor-block resampling with within-donor orthogonal energy reduces held-out donor false alarms across Kang and Baron from \CoreLodoCellFPFrac\ to \CoreLodoFPFrac\ in Table~\ref{tab:S3}A. Because between-donor variance inflation lowers moderate-signal power when $D \le 4$ in Table~\ref{tab:S3}C, donor-block gating is recommended when $D \ge 6$ reference donors are available.
 \item \textbf{Leaked-$C_0$ Matching and Projected Mean $\hat{\mu}$:} Fixed-composition stress tests in Table~\ref{tab:S2}C confirm that $\tau_\alpha$ shifts by $\le 4.0\%$ up to $\rho = 0.9$ at amplitude $4.0$ with zero missed detections. Substituting rank-$r$ projected $\hat{\mu}$ for exact $\mu$ produces \MeanDiscFlips\ detection flips across all 54 LODO and covariate tests and \LodoRankAgreeFrac\ exact rank agreement across Kang LODO in Table~\ref{tab:S3}B. Compact sketches retain low-rank residual summaries rather than raw single-cell matrices; formal differential privacy is outside the current scope.
 \item \textbf{Non-Negative Additive Bilinear Model vs.\ Post-Hoc Signed Gene Loadings:} Theorems~1--3 model additive non-negative programs with $W^* \ge 0$. On pooled CRISPR perturbations covering Papalexi \textit{IFNGR} guide groups that pool constituent sgRNAs, $U$ captures residual energy and compensatory activation while post-hoc signed loadings $W_\pm$ on Stage-1 $R$ decode guide-associated transcriptional repression independently of Theorem~2B. In practical workflows on droplet datasets with strong ambient RNA background, upstream count-level decontamination via CellBender \citep{fleming2023unsupervised} or SoupX \citep{young2020soupx} is recommended prior to log-normalization.

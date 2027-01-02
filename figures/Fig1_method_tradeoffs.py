@@ -6,7 +6,7 @@ zero background gridlines, zero synthetic waveforms):
     across 50 blind OPA measured-spectrum starts vs. NNDSVD start for Fixed-H MCR-ALS,
     unregularized HALS (beta = 0), and CalGEP across beta in {0.1, 0.25, 0.5, 1, 2}.
   - b (Coexisting shift & leakage separation): Human PBMC 2x2 factorial coexisting-shift regime
-    (5 seeds; Table 4) plotting genuine shift retention (%) against active-cell C* L2 error
+    (5 seeds; Supplementary Table S5C) plotting genuine shift retention (%) against active-cell C* L2 error
     reduction (%), isolating CalGEP (beta = 1) alone in the upper-right quadrant with clean
     non-overlapping labels and explicit pointers for bottom-baseline methods.
 """
