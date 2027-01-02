@@ -102,6 +102,7 @@ Run the 30 mathematical invariant unit tests and the self-contained synthetic An
 python tests/test_calgep.py --unit
 python tests/quickstart_anndata.py --synthetic
 python benchmarks/chemometrics_spectra_audit.py
+python benchmarks/synthetic_stress_audit.py
 ```
 
 Reproduce all publication figures, synchronized LaTeX macros, and manuscript PDFs:
@@ -144,7 +145,7 @@ CalGEP/
 │   ├── anndata_io.py          # Scanpy / AnnData adapter with gene-alignment and scale guards
 │   └── synthetic.py           # Negative-binomial synthetic open-set scRNA-seq generator
 ├── benchmarks/                # Four-cohort benchmark suites and shared reporting utilities
-├── figures/                   # Matplotlib scripts & caches for Figs. 1–4 and Fig. S1
+├── figures/                   # Matplotlib scripts & caches for Figs. 1–4 and Figs. S1–S2
 ├── results/                   # Structured CSV outputs, SUMMARY_TABLES.md & consistency manifest
 ├── tests/                     # 30 unit tests, hygiene checks, and AnnData quickstart demo
 ├── manuscript/                # Elsevier submission sources & PDFs (CHEMOLAB & CBC)

@@ -81,7 +81,7 @@ Shuo She\,\orcidlink{0009-0003-9446-9618}\\[4pt]
 \hyperref[sec:part1]{\textbf{Supplementary Tables S1--S4}} & 400-null calibration, $N$/$K$ sensitivity \& disjoint $Y_{\mathrm{dict}}/Y_{\mathrm{cal}}$ split (S1), 19 covariate shifts, $N_e/N_0$ \& QC stress (S2), 12-donor LODO, same-$R_Y$ 3-gate \& simulated donor power (S3), and prevalence floors \& rank recovery (S4) \\
 \hyperref[sec:part2]{\textbf{Supplementary Tables S5--S8}} & Spike-in recovery, 8-fold LODO shrinkage control \& $2\times 2$ factorial incl.\ Fixed-$H$ MCR-ALS (S5), paired ablation stats, $7\times 7$ confusion, monocyte P/R/F1 \& $\beta$ stability (S6), per-task core-6 benchmark \& Harmony erasure (S7), and cross-paradigm comparisons (S8) \\
 \hyperref[sec:part3]{\textbf{Supplementary Tables S9--S11}} & Theorem~1--3 verification, dictionary robustness \& near-orthogonal/near-$H$ shared background (S9), Kang $L=2$ restart stability, training-replicate Papalexi LORO \& replicate-null diagnostics (S10), and CPU scaling \& Track~1/2 runtimes incl.\ Fixed-$H$ MCR-ALS (S11) \\
-\hyperref[sec:noteS3]{\textbf{Supplementary Note S3 \& Table S14}} & Reproducibility protocol (Table~S12), baseline settings (Table~S13), and synthetic overlapping spectra, initialization diagnostic, Reference $Q$-gate \& full-gene verification (Table~S14) \\
+\hyperref[sec:noteS3]{\textbf{Supplementary Note S3 \& Tables S14--S15}} & Reproducibility protocol (Table~S12), baseline settings (Table~S13), synthetic overlapping spectra, Reference $Q$-gate \& full-gene parity (Table~S14, Fig.~S1), and three-scenario NB breaking-point stress tests (Table~S15, Fig.~S2) \\
 \bottomrule
 \end{tabularx}
 
@@ -973,6 +973,63 @@ Boundary $N_b = 1{,}000$: Synth.\ Weak / Papalexi (5 / 6) & 0.985 / 0.838 & 2/5 
 \includegraphics[width=\textwidth]{FigS1.pdf}
 \caption{Exact full-gene versus compact-sketch spectral gate parity and Monte Carlo draw stability (Table~\ref{tab:S14}C). (\textbf{a}) Full-gene versus compact-sketch $\sigma_1 / \tau_{0.01}$ ratios across all 34 cross-cohort trials at default $N_b = 200$ (dashed lines at threshold $1.0$): all 23/23 synthetic and human nulls stay silent in both modes, four positive trials agree above threshold, three weak perturbations stay below gate in both modes, and four boundary flips (3/3 Papalexi 20\% plus 1/5 synthetic weak) reflect the compact BBP-sketch threshold margin. (\textbf{b}) Re-evaluating all 11 boundary trials (5 synthetic weak and 6 Papalexi 20\%/50\%) at $N_b = 1{,}000$ draws (open circles: $N_b = 200$; filled markers: $N_b = 1{,}000$): Papalexi 20\% remains 0/3 full-gene versus 3/3 sketch and Papalexi 50\% remains 3/3 agreed, confirming that the Papalexi 20\% flip reflects the structural $0.82$--$0.91\times$ BBP-sketch margin rather than Monte Carlo quantile noise.}
 \label{fig:S1}
+\end{figure}
+
+\clearpage
+\begin{table}[!htbp]
+\centering
+\caption{Three-scenario negative-binomial (NB) single-cell breaking-point stress tests ($G = 1{,}000, K = 6$, five seeds per grid cell, NB count sampling followed by $\log(1+\mathrm{CP10K})$ normalization; visualized in Fig.~\ref{fig:S2}). Panel~A probes nonlinear Michaelis--Menten saturation ($r_{ig} \mapsto r_{ig}/(1+\gamma r_{ig})$, 50\% bystander overlap); Panel~B sweeps median UMI depth $\times$ NB dispersion alongside $k_{\mathrm{nn}}$ density-ratio weighting ($N_e/N_0$); Panel~C evaluates exchangeable multi-donor batch shifts ($D_{\mathrm{ref}} = D_q = 8$, 180 cells/donor) across gene-level batch--$W^*$ cosine $\rho$ and affected query donor count $m$.}
+\label{tab:S15}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabularx}{\textwidth}{@{}Lcccccc@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textbf{Panel A: Nonlinear Michaelis--Menten Expression Saturation ($N_0 = N = 1{,}200$, 3,600 UMI, disp.\ 0.35; 5 seeds/tier)}} \\
+\textbf{Protocol \& Compression} & \textbf{Null FP (CG/$Q$/SN)} & \textbf{Det.\ ($\hat{L}$) CG/$Q$} & \textbf{PR-AUC} & \textbf{Active $C^*$ NRMSE (CG/MCR/NNLS/$\beta=0$)} & \textbf{$\cos(W,W^*)$} & \textbf{$\max|\cos|$ (CG/MCR)} \\
+\midrule
+Matched 0\% ($\gamma = 0$) & \textbf{0/5} / 0/5 / 0/5 & \textbf{5/5 (1.0)} / 1/5 & \textbf{1.000} & \textbf{0.216} / 0.244 / 0.280 / 0.299 & 0.991 & \textbf{0.417} / 0.619 \\
+Matched 20\% compression & \textbf{0/5} / 0/5 / 0/5 & \textbf{5/5 (1.0)} / 0/5 & \textbf{1.000} & \textbf{0.201} / 0.231 / 0.261 / 0.279 & 0.990 & \textbf{0.408} / 0.620 \\
+Matched 50\% compression & \textbf{0/5} / 0/5 / 0/5 & \textbf{5/5 (1.0)} / 0/5 & \textbf{1.000} & \textbf{0.227} / 0.251 / 0.278 / 0.291 & 0.986 & \textbf{0.406} / 0.626 \\
+Matched 70\% compression & \textbf{0/5} / 0/5 / 0/5 & \textbf{5/5 (1.0)} / 0/5 & \textbf{1.000} & \textbf{0.196} / 0.217 / 0.231 / 0.233 & 0.979 & \textbf{0.420} / 0.646 \\
+Matched 80\% compression & \textbf{0/5} / 0/5 / 0/5 & \textbf{5/5 (1.0)} / 0/5 & \textbf{0.999} & \textbf{0.228} / 0.237 / 0.287 / 0.282 & 0.964 & \textbf{0.369} / 0.631 \\
+Query-only (20--80\%)$^*$ & \multicolumn{6}{l}{CalGEP ($k_{\mathrm{new}}=0$): \textbf{0/5} (20\%), \textbf{5/5} (50\%--80\%, $\hat{L}=1$); Ref.\ $Q$: 5/5 throughout; ScreeNOT: 0/5 (20\%), 5/5 (50\%--80\%)} \\
+\bottomrule
+\end{tabularx}
+
+\vspace{4pt}
+\begin{tabularx}{\textwidth}{@{}Lcccccc@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textbf{Panel B: Extreme Sparsity \& Ultra-Low UMI Depth ($4\times 3$ grid, $k_{\mathrm{nn}} = 15$; $k_{\mathrm{nn}}$ weight contrast in footnote)$^\dagger$}} \\
+\textbf{Median UMI (Zero \%)} & \textbf{Null FP (CG/$Q$/SN)} & \textbf{Det.\ (0.35/0.80/1.50)} & \textbf{$Q$ Det.} & \textbf{PR-AUC (0.35/0.80/1.50)} & \textbf{$\cos$ (0.35/0.80/1.50)} & \textbf{$C^*$ NRMSE (CG vs.\ MCR)} \\
+\midrule
+4,000 UMI (18\%--35\%) & \textbf{0/15} / 0/15 / 0/15 & \textbf{5/5} / \textbf{5/5} / \textbf{5/5} & 0/15 & 1.000 / 1.000 / 0.995 & 0.992 / 0.980 / 0.960 & \textbf{0.190--0.328} vs.\ 0.218--0.366 \\
+1,000 UMI (51\%--61\%) & \textbf{0/15} / 0/15 / 0/15 & \textbf{5/5} / \textbf{5/5} / \textbf{5/5} & 1/15 & 0.999 / 0.997 / 0.986 & 0.975 / 0.961 / 0.942 & \textbf{0.365--0.459} vs.\ 0.403--0.502 \\
+500 UMI (68\%--73\%) & \textbf{0/15} / 3/15 / 0/15 & \textbf{5/5} / \textbf{5/5} / \textbf{5/5} & 6/15 & 0.996 / 0.987 / 0.968 & 0.948 / 0.936 / 0.916 & \textbf{0.491--0.557} vs.\ 0.533--0.598 \\
+200 UMI (84\%--86\%) & \textbf{0/15} / 5/15 / 0/15 & \textbf{5/5} / \textbf{5/5} / \textbf{2/5} & 7/15 & 0.963 / 0.939 / \textbf{0.515} & 0.889 / 0.878 / \textbf{0.347} & \textbf{0.657--0.684} vs.\ 0.694--0.708 \\
+\bottomrule
+\end{tabularx}
+
+\vspace{4pt}
+\begin{tabularx}{\textwidth}{@{}Lcccccc@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textbf{Panel C: Collinear Donor Batch ($\rho \in \{0, 0.3, 0.6, 0.9\}$) $\times$ Affected Query Donors ($m \in \{0, 1, 2, 4, 8\}$ of $D_q = 8$)$^\ddagger$}} \\
+\textbf{Affected $m/8$} & \textbf{CalGEP ($\rho=0/0.3/0.6/0.9$)} & \textbf{Cell/$Q$/SN} & \textbf{$\sigma_1/\tau$} & \textbf{PR-AUC} & \textbf{$\cos(W,W^*)$} & \textbf{$C^*$ NRMSE (CG/NNLS/MCR)} \\
+\midrule
+$m = 0$ (Null) & \textbf{0/5 \,|\, 0/5 \,|\, 0/5 \,|\, 0/5} (0/20) & 8 / 0 / 20 & 0.53--0.77 & --- & --- & 0.167 / 0.167 / --- \\
+$m = 1$ (Single) & 0/5 \,|\, 1/5 \,|\, 1/5 \,|\, 0/5 (2/20) & 12 / 0 / 20 & 0.64--0.71 & 0.06--0.25 & 0.00--0.19 & 0.249--0.317 (all equal) \\
+$m = 2$ (Quarter) & 0/5 \,|\, 0/5 \,|\, 0/5 \,|\, 0/5 (0/20) & 16 / 0 / 20 & 0.73--0.81 & 0.12--0.12 & 0.00--0.00 & 0.256--0.325 (all equal) \\
+$m = 4$ (Half) & 2/5 \,|\, 3/5 \,|\, 1/5 \,|\, 2/5 (8/20) & 20 / 0 / 20 & 0.92--1.00 & 0.55 $\to$ 0.48 & 0.39 $\to$ 0.39 & \textbf{0.235--0.291} / 0.250--0.319 / 0.268--0.311 \\
+$m = 8$ (Full) & \textbf{5/5 \,|\, 4/5 \,|\, 4/5 \,|\, 3/5} (16/20) & 19 / 0 / 20 & \textbf{1.30 $\to$ 1.04} & \textbf{1.00 $\to$ 0.77} & \textbf{0.99 $\to$ 0.60} & \textbf{0.209--0.288} / 0.235--0.325 / 0.268--0.311 \\
+\bottomrule
+\end{tabularx}
+\par\vspace{2pt}\raggedright\scriptsize CG = CalGEP ($\beta = 1$), $Q$ = matched Reference $Q$-residual gate, SN = ScreeNOT, MCR = gated Fixed-$H$ MCR-ALS. $^*$In Panel~A, the query-only mismatch arm holds $Y$ linear ($\gamma = 0$) while saturating $X$ at $k_{\mathrm{new}} = 0$, marking the capture-distortion alarm threshold between 20\% and 50\% compression. $^\dagger$In Panel~B, $k_{\mathrm{nn}}$ density-ratio weighting does not smooth expression matrices; across $k_{\mathrm{nn}} \in \{15, 30, \text{uniform off}\}$, null FP stays 0/30 throughout, while at the 200-UMI, dispersion-1.50 breaking cell, higher weight variance at $k_{\mathrm{nn}} = 15$ ($N_e/N_0 = 0.703$, 2/5 det., PR-AUC 0.515) is relieved by $k_{\mathrm{nn}} = 30$ ($N_e/N_0 = 0.813$, 4/5, 0.778) and uniform resampling ($N_e/N_0 = 1.000$, 5/5, 0.906). At $\le 1{,}000$ UMI, NB shot noise dominates $C^*$ NRMSE ($0.35$--$0.68$), whereas CalGEP still holds $0.02$--$0.04$ lower NRMSE than Fixed-$H$ MCR-ALS across all depths. $^\ddagger$In Panel~C, matched Donor-Block Reference $Q$-gating stayed silent on 0/20 nulls yet detected 0/80 perturbed cohorts under multi-donor variance. On detected $m = 4$ runs, single-cell PR-AUC drops from 1.000 ($\rho \le 0.6$) to 0.822 at $\rho = 0.9$ as batch-shifted unperturbed donors activate the collinear gene axis.
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{FigS2.pdf}
+\caption{Negative-binomial single-cell breaking-point stress tests across nonlinear saturation, extreme sparsity, and collinear donor batch confounding (five seeds per cell; full baselines in Table~\ref{tab:S15}). (\textbf{a}) Matched-protocol Michaelis--Menten saturation ($0\%$--$80\%$ 95th-percentile reference marker compression; mean $\pm$ SD active-cell $C^*$ NRMSE): CalGEP ($\beta = 1$) triggers 0/25 null alarms, recovers exact rank $\hat{L} = 1$ in 25/25 perturbed runs, and achieves the lowest $C^*$ NRMSE across all five tiers. (\textbf{b}) Median UMI depth ($4{,}000 \to 200$ UMI/cell, up to $86\%$ zeros) versus NB dispersion ($0.35 \to 1.50$; cell labels show detection count / 5 and mean PR-AUC; null FP $= 0/60$ across all 12 cells): detection holds 5/5 down to 500 UMI across all dispersions and breaks at 200 UMI with dispersion $1.50$ (crimson frame; 2/5, PR-AUC $0.52$). (\textbf{c}) Exchangeable multi-donor structured batch shifts ($D_{\mathrm{ref}} = D_q = 8$) crossed across affected query donor count $m/8$ and gene-level batch--$W^*$ cosine $\rho$ (cell labels show detection / 5 and mean $\cos(W, W^*)$; pure batch null $m = 0$ stays 0/20 for Donor-Block CalGEP vs.\ 8/20 cell-level and 20/20 ScreeNOT): isolated $m = 1$--$2$ events are conservatively filtered, $m = 4$ marks the reproducibility transition, and $m = 8$ traces the monotonic collinearity ceiling ($\sigma_1/\tau = 1.30 \to 1.04$, detection $5/5 \to 3/5$ as $\rho = 0.0 \to 0.9$).}
+\label{fig:S2}
 \end{figure}
 
 \FloatBarrier

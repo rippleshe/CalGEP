@@ -51,6 +51,9 @@ RESULT_CATEGORIES: dict[str, str] = {
     "ref_q_gate_comparison.csv": "calibration",
     "fullgene_q_vs_sigma1_audit.csv": "calibration",
     "fullgene_q_vs_sigma1_nb1000.csv": "calibration",
+    "synthetic_stress_saturation.csv": "calibration",
+    "synthetic_stress_sparsity.csv": "calibration",
+    "synthetic_stress_collinear_batch.csv": "calibration",
     "disjoint_dict_cal_audit.csv": "calibration",
     "neff_covariate_audit.csv": "calibration",
     # Benchmarks & ablations

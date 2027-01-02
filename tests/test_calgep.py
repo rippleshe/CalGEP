@@ -54,10 +54,12 @@ EXPECTED_FIGURES = [
     "Fig3_crosstissue_discovery",
     "Fig4_crispr_validation",
     "FigS1_calibration_boundary",
+    "FigS2_breaking_points",
 ]
 
 EXPECTED_BENCHMARKS = [
     "benchmarks/chemometrics_spectra_audit.py",
+    "benchmarks/synthetic_stress_audit.py",
     "benchmarks/theory_verification.py",
     "benchmarks/null_and_donor_calibration.py",
     "benchmarks/fair_unified_baselines.py",
@@ -1179,6 +1181,9 @@ def test_deliverables_and_structure():
         "results/calibration/ref_q_gate_comparison.csv",
         "results/calibration/fullgene_q_vs_sigma1_audit.csv",
         "results/calibration/fullgene_q_vs_sigma1_nb1000.csv",
+        "results/calibration/synthetic_stress_saturation.csv",
+        "results/calibration/synthetic_stress_sparsity.csv",
+        "results/calibration/synthetic_stress_collinear_batch.csv",
         "results/calibration/disjoint_dict_cal_audit.csv",
         "results/calibration/neff_covariate_audit.csv",
         "results/calibration/qc_doublet_ambient_stress.csv",
@@ -1203,6 +1208,7 @@ def test_deliverables_and_structure():
         "manuscript/elsevier_chemolab/highlights.txt",
         "manuscript/elsevier_chemolab/figures/Fig1.pdf",
         "manuscript/elsevier_chemolab/figures/FigS1.pdf",
+        "manuscript/elsevier_chemolab/figures/FigS2.pdf",
         "manuscript/elsevier_cbc/metrics_macros.tex",
         "manuscript/elsevier_cbc/references.bib",
         "manuscript/elsevier_cbc/main.tex",
@@ -1210,6 +1216,7 @@ def test_deliverables_and_structure():
         "manuscript/elsevier_cbc/highlights.txt",
         "manuscript/elsevier_cbc/figures/Fig1.pdf",
         "manuscript/elsevier_cbc/figures/FigS1.pdf",
+        "manuscript/elsevier_cbc/figures/FigS2.pdf",
         "README.md",
         "pyproject.toml",
         "reproduce.py",
@@ -1220,7 +1227,7 @@ def test_deliverables_and_structure():
     assert not missing, f"Missing or empty deliverables: {missing}"
     stale_exp = sorted(p.name for p in (REPO_ROOT / "results").glob("exp*.csv"))
     assert not stale_exp, f"Orphan legacy exp*.csv files remain in results/: {stale_exp}"
-    assert len(EXPECTED_FIGURES) == 5
+    assert len(EXPECTED_FIGURES) == 6
     print(f"[PASS] All {len(required)} deliverables verified non-empty (0 orphan exp*.csv, {len(EXPECTED_FIGURES)} figures)")
 
 

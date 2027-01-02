@@ -1,4 +1,4 @@
-"""Build all 4 main + 1 supplementary publication-grade CalGEP figures from pure-CSV caches."""
+"""Build all 4 main + 2 supplementary publication-grade CalGEP figures from pure-CSV caches."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ SCRIPTS = [
     "figures.Fig3_crosstissue_discovery",
     "figures.Fig4_crispr_validation",
     "figures.FigS1_calibration_boundary",
+    "figures.FigS2_breaking_points",
 ]
 
 
@@ -24,7 +25,7 @@ def main() -> None:
     for mod_name in SCRIPTS:
         mod = importlib.import_module(mod_name)
         mod.main()
-    print("All 4 main + 1 supplementary CalGEP figures built and synced.")
+    print("All 4 main + 2 supplementary CalGEP figures built and synced.")
 
 
 if __name__ == "__main__":

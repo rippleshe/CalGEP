@@ -13,6 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parent
 
 BENCHMARK_MODULES = [
     "benchmarks/chemometrics_spectra_audit.py",
+    "benchmarks/synthetic_stress_audit.py",
     "benchmarks/theory_verification.py",
     "benchmarks/null_and_donor_calibration.py",
     "benchmarks/fair_unified_baselines.py",
