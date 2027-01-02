@@ -196,7 +196,7 @@ def main() -> None:
     ax_b.set_xticks([30, 40, 50, 60, 70])
     ax_b.set_yticks([0, 10, 20, 30, 40])
     ax_b.set_xlabel("Prescribed reference shift retained (%)")
-    ax_b.set_ylabel(r"Active-cell $C^*$ $L_2$ error reduction (%)")
+    ax_b.set_ylabel(r"Active-cell $C^*$ $\ell_2$ error reduction (%)")
     ax_b.set_title("Coexisting shift & leakage (human PBMC)")
     panel_tag(ax_b, "b", dx=-0.16, dy=1.05)
 
