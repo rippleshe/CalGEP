@@ -267,7 +267,7 @@ def main() -> None:
     ax_cw.set_yticks([0])
     ax_cw.set_yticklabels([r"Post-hoc $W_\pm$"], fontsize=8.0)
     ax_cw.set_xticks([])
-    ax_cw.set_title(r"Post-hoc $W_\pm$ readout and canonical IFNGR target repression ($\Delta$ vs. NT)", pad=6.0)
+    ax_cw.set_title(r"Post-hoc $W_\pm$ loadings and canonical IFNGR target repression ($\Delta$ vs. NT)", pad=6.0)
     style_matrix_axes(ax_cw)
     panel_tag(ax_cw, "c", dx=-0.145, dy=1.22)
 

@@ -105,7 +105,7 @@ def main() -> None:
     ax_a.axvline(2.02, color="#CBD5E1", ls=":", lw=0.85, zorder=1)
 
     h_a = [
-        Line2D([0], [0], marker="o", color="none", mfc=OI_VERMILION, mec="none", ms=4.8, label="Blind OPA starts (50)"),
+        Line2D([0], [0], marker="o", color="none", mfc=OI_VERMILION, mec="none", ms=4.8, label="Measured-spectrum starts (50)"),
         Line2D([0], [0], marker="D", color="none", mfc="white", mec=OI_VERMILION, mew=1.05, ms=5.0, label="NNDSVD start"),
         Line2D([0], [0], marker="o", color=OI_BLUE, mfc=OI_BLUE, mec="white", lw=1.15, ms=5.2, label="CalGEP (all starts)"),
     ]
@@ -195,7 +195,7 @@ def main() -> None:
     ax_b.set_ylim(-6, 51)
     ax_b.set_xticks([30, 40, 50, 60, 70])
     ax_b.set_yticks([0, 10, 20, 30, 40])
-    ax_b.set_xlabel("Genuine reference shift retained (%)")
+    ax_b.set_xlabel("Prescribed reference shift retained (%)")
     ax_b.set_ylabel(r"Active-cell $C^*$ $L_2$ error reduction (%)")
     ax_b.set_title("Coexisting shift & leakage (human PBMC)")
     panel_tag(ax_b, "b", dx=-0.16, dy=1.05)

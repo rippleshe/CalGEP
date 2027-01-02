@@ -214,7 +214,7 @@ def main() -> None:
 
     ax_d.text(1.5, -0.78, "Myeloid IFN", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=INK)
     ax_d.text(5.5, -0.78, "Core ISG", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=INK)
-    ax_d.text(n_ifn + (len(genes) - n_ifn - 1) / 2, -0.78, "Reference-backbone genes",
+    ax_d.text(n_ifn + (len(genes) - n_ifn - 1) / 2, -0.78, "Baseline reference genes",
               ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=INK)
     ax_d.set_title(r"Novel dictionary $W$ loadings across five frozen-$H$ solvers", pad=18.0)
     style_matrix_axes(ax_d)
@@ -251,13 +251,13 @@ def main() -> None:
     ax_q.set_xlim(0.0, 4.60)
     ax_q.set_xticks([0, 1, 2, 3, 4])
     ax_q.set_xlabel("Loading sum")
-    ax_q.set_title("Backbone vs. IFN sum", pad=20.0)
+    ax_q.set_title("Ref. vs. IFN sum", pad=20.0)
 
     # Compact two-item legend centered directly above ax_q under its title
     ax_q.scatter([0.18], [-0.78], s=22, marker="s", color=OI_VERMILION, clip_on=False)
-    ax_q.text(0.44, -0.78, "Backbone", ha="left", va="center", fontsize=8.0, color=INK, clip_on=False)
-    ax_q.scatter([2.65], [-0.78], s=22, marker="o", color=OI_BLUE, clip_on=False)
-    ax_q.text(2.91, -0.78, "IFN", ha="left", va="center", fontsize=8.0, color=INK, clip_on=False)
+    ax_q.text(0.44, -0.78, "Ref. genes", ha="left", va="center", fontsize=8.0, color=INK, clip_on=False)
+    ax_q.scatter([2.90], [-0.78], s=22, marker="o", color=OI_BLUE, clip_on=False)
+    ax_q.text(3.16, -0.78, "IFN", ha="left", va="center", fontsize=8.0, color=INK, clip_on=False)
 
     panel_tag(ax_d, "d", dx=-0.36, dy=1.18)
 

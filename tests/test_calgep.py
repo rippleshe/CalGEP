@@ -1359,7 +1359,7 @@ def test_scripts_and_latex_hygiene():
             dtxt = doc_path.read_text(encoding="utf-8")
             for stale_tok in ("/working_dir", "src/calgep.py", "experiments/"):
                 assert stale_tok not in dtxt, f"Stale path {stale_tok!r} found in {doc_path.name}"
-    print(f"[PASS] {len(scripts)} modular benchmark/figure scripts, dual Elsevier LaTeX suites (72/72 BibTeX), and docs pass hygiene audit")
+    print(f"[PASS] {len(scripts)} modular benchmark/figure scripts, dual Elsevier LaTeX suites ({len(bib_keys)}/{len(bib_keys)} BibTeX), and docs pass hygiene audit")
 
 
 def test_pdf_camera_ready_hygiene():

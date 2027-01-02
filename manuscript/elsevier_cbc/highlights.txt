@@ -1,5 +1,5 @@
-Closed-set NMF projection couples coordinate leakage to residual truncation.
-Reference-residual rank gating triggers 0/400 nulls and 0/12 LODO donors.
-Overlap-regularized HALS curbs Fixed-H MCR-ALS initialization sensitivity.
-CalGEP preserves shift magnitude while cutting coexisting error by 40.0%.
-Prior-free recovery mitigates blood drift, isolates acinar cells, and ranks IFNGR.
+Closed-set NMF couples coordinate leakage directly to residual truncation.
+Empirical residual gating triggers 0/400 null blocks and 0/12 held-out donors.
+Overlap-regularized HALS removes sensitivity to initialization at fixed H.
+CalGEP cuts active-cell error 40.0% while retaining 61.6% of state shifts.
+Without priors, CalGEP recovers PBMC lineages, acinar cells, and IFNGR hits.
